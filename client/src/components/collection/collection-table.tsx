@@ -59,7 +59,7 @@ export function CollectionTable({
 
   const columns = [
     {
-      accessorKey: "legoSet",
+      accessorKey: (row: CollectionItemWithDetails) => row.legoSet.name,
       header: "Set",
       cell: (row: CollectionItemWithDetails) => (
         <div className="flex items-center space-x-3">
@@ -108,7 +108,7 @@ export function CollectionTable({
       },
     },
     {
-      accessorKey: "age",
+      accessorKey: (row: CollectionItemWithDetails) => `${row.legoSet.releaseYear}`,
       header: "Age",
       className: "text-center",
       cell: (row: CollectionItemWithDetails) => (
@@ -123,7 +123,7 @@ export function CollectionTable({
       ),
     },
     {
-      accessorKey: "status",
+      accessorKey: (row: CollectionItemWithDetails) => row.forSale ? "For Sale" : "",
       header: "Status",
       className: "text-center",
       cell: (row: CollectionItemWithDetails) => {
@@ -139,7 +139,7 @@ export function CollectionTable({
       },
     },
     {
-      accessorKey: "actions",
+      accessorKey: (row: CollectionItemWithDetails) => `actions-${row.id}`,
       header: "Actions",
       className: "text-center",
       cell: (row: CollectionItemWithDetails) => (
