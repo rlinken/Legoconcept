@@ -12,13 +12,13 @@ interface MobileNavItemProps {
 function MobileNavItem({ href, icon, label, active }: MobileNavItemProps) {
   return (
     <Link href={href}>
-      <a className={cn(
-        "flex flex-col items-center py-2",
+      <div className={cn(
+        "flex flex-col items-center py-2 cursor-pointer",
         active ? "text-red-600" : "text-neutral-400"
       )}>
         {icon}
         <span className="text-xs mt-1">{label}</span>
-      </a>
+      </div>
     </Link>
   );
 }

@@ -22,15 +22,15 @@ function NavItem({ href, icon, children, active }: NavItemProps) {
   return (
     <li>
       <Link href={href}>
-        <a className={cn(
-          "flex items-center space-x-3 px-3 py-2 rounded-lg font-medium",
+        <div className={cn(
+          "flex items-center space-x-3 px-3 py-2 rounded-lg font-medium cursor-pointer",
           active 
             ? "bg-red-100 text-red-600" 
             : "text-neutral-500 hover:bg-neutral-200"
         )}>
           {icon}
           <span>{children}</span>
-        </a>
+        </div>
       </Link>
     </li>
   );
