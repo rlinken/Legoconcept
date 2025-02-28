@@ -74,7 +74,7 @@ export default function SetDetails() {
   });
   
   // Check if set is in watchlist
-  const { data: watchlistStatus, isLoading: isLoadingWatchlist } = useQuery<{ inWatchlist: boolean }>({
+  const { data: watchlistStatus = { inWatchlist: false }, isLoading: isLoadingWatchlist } = useQuery<{ inWatchlist: boolean }>({
     queryKey: [`/api/watchlist/${userId}/${setId}`],
     enabled: !!setId,
     // Using catch error retry false to handle expected 404s
