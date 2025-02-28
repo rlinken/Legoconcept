@@ -74,7 +74,7 @@ export default function SetDetails() {
   });
   
   // Check if set is in watchlist
-  const { data: watchlistStatus, isLoading: isLoadingWatchlist } = useQuery({
+  const { data: watchlistStatus, isLoading: isLoadingWatchlist } = useQuery<{ inWatchlist: boolean }>({
     queryKey: [`/api/watchlist/${userId}/${setId}`],
     enabled: !!setId,
     // Using catch error retry false to handle expected 404s
@@ -305,7 +305,7 @@ export default function SetDetails() {
                 <Heart 
                   className={`mr-2 h-4 w-4 ${(watchlistStatus && watchlistStatus.inWatchlist) ? 'fill-red-500 text-red-500' : ''}`} 
                 />
-                {watchlistStatus?.inWatchlist ? 'Remove from Watchlist' : 'Add to Watchlist'}
+                {(watchlistStatus && watchlistStatus.inWatchlist) ? 'Remove from Watchlist' : 'Add to Watchlist'}
               </Button>
             </div>
           </div>
