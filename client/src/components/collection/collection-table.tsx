@@ -7,6 +7,7 @@ import { PencilLine, Eye, Trash2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import { useLocation } from "wouter";
 
 interface CollectionTableProps {
   data: CollectionItemWithDetails[];
@@ -20,6 +21,7 @@ export function CollectionTable({
   pagination = true 
 }: CollectionTableProps) {
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
   
   const deleteCollectionMutation = useMutation({
     mutationFn: async (id: number) => {
@@ -62,7 +64,10 @@ export function CollectionTable({
       accessorKey: (row: CollectionItemWithDetails) => row.legoSet.name,
       header: "Set",
       cell: (row: CollectionItemWithDetails) => (
-        <div className="flex items-center space-x-3">
+        <div 
+          className="flex items-center space-x-3 cursor-pointer hover:bg-neutral-50 py-1 px-1 rounded transition-colors"
+          onClick={() => setLocation(`/set/${row.legoSet.id}`)}
+        >
           <div className="w-12 h-12 rounded overflow-hidden flex-shrink-0">
             <img 
               src={row.legoSet.imageUrl} 
@@ -71,7 +76,7 @@ export function CollectionTable({
             />
           </div>
           <div>
-            <div className="font-medium">{row.legoSet.name}</div>
+            <div className="font-medium text-primary-600 hover:underline">{row.legoSet.name}</div>
             <div className="text-xs text-neutral-500">{row.legoSet.theme}</div>
           </div>
         </div>

@@ -10,6 +10,7 @@ import Dashboard from "@/pages/dashboard";
 import Collection from "@/pages/collection";
 import Marketplace from "@/pages/marketplace";
 import Trends from "@/pages/trends";
+import SetDetails from "@/pages/set-details";
 
 import { Header } from "./components/layout/header";
 import { Sidebar } from "./components/layout/sidebar";
@@ -27,6 +28,7 @@ function Router() {
             <Route path="/collection" component={Collection} />
             <Route path="/marketplace" component={Marketplace} />
             <Route path="/trends" component={Trends} />
+            <Route path="/set/:id" component={SetDetails} />
             <Route component={NotFound} />
           </Switch>
         </main>
