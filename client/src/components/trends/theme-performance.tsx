@@ -3,9 +3,9 @@ import { themePerformanceData } from "@/lib/legoData";
 
 export function ThemePerformance() {
   return (
-    <Card className="bg-white rounded-xl shadow-sm">
+    <Card className="dashboard-card">
       <CardContent className="p-5">
-        <h3 className="font-heading font-semibold mb-4">Theme Performance</h3>
+        <h3 className="font-heading font-semibold mb-4 text-primary">Theme Performance</h3>
         
         <div className="space-y-4">
           {themePerformanceData.map((theme) => (
@@ -18,7 +18,7 @@ export function ThemePerformance() {
               </div>
               <div className="w-full bg-neutral-200 rounded-full h-2">
                 <div 
-                  className={`${theme.growth >= 0 ? 'bg-accent' : 'bg-red-500'} h-2 rounded-full`} 
+                  className={`${theme.growth >= 0 ? 'bg-primary' : 'bg-red-500'} h-2 rounded-full`} 
                   style={{ width: `${theme.percentage}%` }}
                 ></div>
               </div>

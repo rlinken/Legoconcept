@@ -43,7 +43,7 @@ export function PortfolioOverview({ stats, loading }: PortfolioOverviewProps) {
 
   return (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-      <Card>
+      <Card className="dashboard-card">
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-3">
             <span className="text-neutral-400 text-sm font-medium">Total Collection Value</span>
@@ -59,7 +59,7 @@ export function PortfolioOverview({ stats, loading }: PortfolioOverviewProps) {
             </TooltipProvider>
           </div>
           <div className="flex items-baseline">
-            <span className="text-3xl font-bold">{formatCurrency(stats.totalValue)}</span>
+            <span className="text-3xl font-bold text-primary">{formatCurrency(stats.totalValue)}</span>
             <span className="ml-2 text-green-500 font-medium text-sm flex items-center">
               <TrendingUp className="mr-1 h-3 w-3" />
               {stats.totalROI.toFixed(1)}%
@@ -71,7 +71,7 @@ export function PortfolioOverview({ stats, loading }: PortfolioOverviewProps) {
         </CardContent>
       </Card>
       
-      <Card>
+      <Card className="dashboard-card">
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-3">
             <span className="text-neutral-400 text-sm font-medium">Total ROI</span>
@@ -87,7 +87,7 @@ export function PortfolioOverview({ stats, loading }: PortfolioOverviewProps) {
             </TooltipProvider>
           </div>
           <div className="flex items-baseline">
-            <span className="text-3xl font-bold">+{stats.totalROI.toFixed(1)}%</span>
+            <span className="text-3xl font-bold text-primary">+{stats.totalROI.toFixed(1)}%</span>
             <span className="ml-2 text-neutral-400 font-medium text-sm">
               Past Year
             </span>
@@ -96,7 +96,7 @@ export function PortfolioOverview({ stats, loading }: PortfolioOverviewProps) {
         </CardContent>
       </Card>
       
-      <Card>
+      <Card className="dashboard-card">
         <CardContent className="p-5">
           <div className="flex items-center justify-between mb-3">
             <span className="text-neutral-400 text-sm font-medium">Collection Size</span>
@@ -112,7 +112,7 @@ export function PortfolioOverview({ stats, loading }: PortfolioOverviewProps) {
             </TooltipProvider>
           </div>
           <div className="flex items-baseline">
-            <span className="text-3xl font-bold">{stats.collectionSize}</span>
+            <span className="text-3xl font-bold text-primary">{stats.collectionSize}</span>
             <span className="ml-2 text-green-500 font-medium text-sm flex items-center">
               <TrendingUp className="mr-1 h-3 w-3" />
               5
