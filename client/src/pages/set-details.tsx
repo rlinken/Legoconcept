@@ -66,6 +66,13 @@ export default function SetDetails() {
   const [hasMinifigures, setHasMinifigures] = useState(false);
   // For parts filtering
   const [activePartsFilter, setActivePartsFilter] = useState('all');
+  // For price history
+  const [timeRange, setTimeRange] = useState('6M');
+  const [activeDataSources, setActiveDataSources] = useState({
+    bricklink: true,
+    ebay: false,
+    amazon: false
+  });
 
   // Fetch set data
   const { data: set, isLoading: isLoadingSet } = useQuery<LegoSet>({
@@ -462,7 +469,8 @@ export default function SetDetails() {
                         key={range} 
                         variant="ghost" 
                         size="sm" 
-                        className={`h-7 rounded-sm text-xs px-2 py-1 ${range === "6M" ? "bg-primary/10 text-primary" : ""}`}
+                        className={`h-7 rounded-sm text-xs px-2 py-1 ${range === timeRange ? "bg-primary/10 text-primary" : ""}`}
+                        onClick={() => setTimeRange(range)}
                       >
                         {range}
                       </Button>
@@ -485,12 +493,27 @@ export default function SetDetails() {
                       <Button 
                         size="sm" 
                         variant="outline" 
-                        className="h-8 bg-primary/10 text-primary border-primary/20"
+                        className={`h-8 ${activeDataSources.bricklink ? "bg-primary/10 text-primary border-primary/20" : ""}`}
+                        onClick={() => setActiveDataSources({...activeDataSources, bricklink: !activeDataSources.bricklink})}
                       >
                         BrickLink
                       </Button>
-                      <Button size="sm" variant="outline" className="h-8">eBay</Button>
-                      <Button size="sm" variant="outline" className="h-8">Amazon</Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className={`h-8 ${activeDataSources.ebay ? "bg-primary/10 text-primary border-primary/20" : ""}`}
+                        onClick={() => setActiveDataSources({...activeDataSources, ebay: !activeDataSources.ebay})}
+                      >
+                        eBay
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline" 
+                        className={`h-8 ${activeDataSources.amazon ? "bg-primary/10 text-primary border-primary/20" : ""}`}
+                        onClick={() => setActiveDataSources({...activeDataSources, amazon: !activeDataSources.amazon})}
+                      >
+                        Amazon
+                      </Button>
                     </div>
                   </div>
                   
