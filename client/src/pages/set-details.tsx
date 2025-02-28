@@ -2,13 +2,13 @@ import { useEffect, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { LegoSet, User, MarketListing } from "@shared/schema";
+import { LegoSet, User, MarketListing, WatchlistItem } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { formatPrice, formatGrowthPercentage } from "@/lib/utils";
 
 import {
   ArrowLeft,
-  Star,
+  Heart,
   History,
   TrendingUp,
   Calendar,
@@ -22,6 +22,7 @@ import {
   ChevronRight,
   Search,
   Plus,
+  Users,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -50,6 +51,9 @@ export default function SetDetails() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const setId = parseInt(params?.id || "0");
+  // In a real app, this would come from auth context
+  const userId = 1; 
+  const [hasMinifigures, setHasMinifigures] = useState(false);
 
   // Fetch set data
   const { data: set, isLoading: isLoadingSet } = useQuery<LegoSet>({
@@ -67,6 +71,63 @@ export default function SetDetails() {
   const { data: priceHistory = [] } = useQuery<PricePoint[]>({
     queryKey: [`/api/price-history/${set?.setNumber}`],
     enabled: !!set?.setNumber,
+  });
+  
+  // Check if set is in watchlist
+  const { data: watchlistStatus, isLoading: isLoadingWatchlist } = useQuery({
+    queryKey: [`/api/watchlist/${userId}/${setId}`],
+    enabled: !!setId,
+    // Using catch error retry false to handle expected 404s
+    retry: false,
+    gcTime: 0,
+    // Using silence to avoid throwing errors on 404 which is expected here
+    throwOnError: false
+  });
+  
+  // Add to watchlist mutation
+  const addToWatchlistMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/watchlist", { 
+        userId,
+        setId
+      });
+      return await res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/watchlist/${userId}/${setId}`] });
+      toast({
+        title: "Added to watchlist",
+        description: "You'll be notified of price changes for this set",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to add to watchlist",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+  
+  // Remove from watchlist mutation
+  const removeFromWatchlistMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("DELETE", `/api/watchlist/${userId}/${setId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/watchlist/${userId}/${setId}`] });
+      toast({
+        title: "Removed from watchlist",
+        description: "Set has been removed from your watchlist",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to remove from watchlist",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
   });
 
   // Simulated price points if real data isn't available
@@ -102,6 +163,31 @@ export default function SetDetails() {
       setSimulatedPricePoints(simulatedPoints);
     }
   }, [set, priceHistory]);
+  
+  // Check if set has minifigures based on theme
+  useEffect(() => {
+    if (set) {
+      // Certain themes almost always include minifigures
+      const minifigThemes = [
+        'Star Wars', 'City', 'Harry Potter', 'Marvel', 'DC', 
+        'Ninjago', 'Friends', 'Disney', 'Castle', 'Minecraft',
+        'Indiana Jones', 'Lord of the Rings', 'Pirates',
+        'Super Heroes', 'Creator Expert', 'Ideas'
+      ];
+      
+      // Technic, Architecture rarely have minifigures
+      const nonMinifigThemes = ['Technic', 'Architecture', 'Art'];
+      
+      if (minifigThemes.some(theme => set.theme.includes(theme))) {
+        setHasMinifigures(true);
+      } else if (nonMinifigThemes.some(theme => set.theme.includes(theme))) {
+        setHasMinifigures(false);
+      } else {
+        // Default to showing tab based on piece count - sets with more pieces likely have minifigs
+        setHasMinifigures(set.pieceCount > 100);
+      }
+    }
+  }, [set]);
 
   // Combined price points (real or simulated)
   const allPricePoints = priceHistory.length > 0 ? priceHistory : simulatedPricePoints;
