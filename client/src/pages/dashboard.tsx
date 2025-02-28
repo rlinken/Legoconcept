@@ -23,7 +23,7 @@ export default function Dashboard() {
     <div className="container mx-auto">
       {/* Portfolio Overview */}
       <div className="mb-6">
-        <h1 className="text-2xl font-heading font-bold mb-6">Portfolio Overview</h1>
+        <h1 className="text-2xl font-heading font-bold mb-6 text-primary">Portfolio Overview</h1>
         
         <PortfolioOverview 
           stats={portfolioStats} 
