@@ -44,6 +44,13 @@ export function GlobalSearch() {
     }
   }, [open]);
   
+  // Open dropdown when there's a search term
+  useEffect(() => {
+    if (debouncedSearchTerm.length >= 2) {
+      setOpen(true);
+    }
+  }, [debouncedSearchTerm]);
+  
   // Search query
   const { data, isLoading, error } = useQuery<{ results: SearchResultItem[], total: number }>({
     queryKey: ['/api/search', debouncedSearchTerm],
@@ -53,7 +60,9 @@ export function GlobalSearch() {
         if (!response.ok) {
           throw new Error(`Search failed with status: ${response.status}`);
         }
-        return await response.json();
+        const data = await response.json();
+        console.log('Search results:', data);
+        return data;
       } catch (error) {
         console.error('Search error:', error);
         throw new Error(error instanceof Error ? error.message : 'Failed to search');
@@ -133,7 +142,7 @@ export function GlobalSearch() {
       
       {/* Search Results */}
       {open && searchTerm.length > 0 && (
-        <div className="absolute top-full left-0 w-full mt-1 bg-white rounded-md shadow-lg border overflow-hidden z-50">
+        <div className="absolute top-full left-0 w-full mt-1 bg-white rounded-md shadow-lg border overflow-hidden z-[100]">
           {/* Loading indicator */}
           {isLoading && (
             <div className="p-4 text-center">
