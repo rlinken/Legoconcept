@@ -199,7 +199,7 @@ export default function SetDetails() {
               </div>
               <div className="flex flex-col">
                 <span className="text-sm text-neutral-500">Piece Count</span>
-                <span className="font-semibold">{set.pieceCount.toLocaleString()}</span>
+                <span className="font-semibold">{set.pieceCount?.toLocaleString() || '0'}</span>
               </div>
             </div>
 
@@ -254,7 +254,7 @@ export default function SetDetails() {
                     <Layers className="h-5 w-5 text-neutral-400" />
                     <div>
                       <p className="font-medium">Piece Count</p>
-                      <p className="text-sm text-neutral-500">{set.pieceCount.toLocaleString()} pieces</p>
+                      <p className="text-sm text-neutral-500">{set.pieceCount?.toLocaleString() || '0'} pieces</p>
                     </div>
                   </div>
                   <div className="flex items-start space-x-3">
@@ -370,7 +370,7 @@ export default function SetDetails() {
             <CardHeader>
               <CardTitle>Parts List</CardTitle>
               <CardDescription>
-                {set.pieceCount.toLocaleString()} pieces in this set
+                {set.pieceCount?.toLocaleString() || '0'} pieces in this set
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -408,8 +408,8 @@ export default function SetDetails() {
                 
                 <div className="flex justify-between">
                   <div>
-                    <p className="text-sm text-neutral-500">Total Parts: {set.pieceCount.toLocaleString()}</p>
-                    <p className="text-sm text-neutral-500">Unique Parts: {Math.floor(set.pieceCount * 0.3).toLocaleString()}</p>
+                    <p className="text-sm text-neutral-500">Total Parts: {set.pieceCount?.toLocaleString() || '0'}</p>
+                    <p className="text-sm text-neutral-500">Unique Parts: {Math.floor((set.pieceCount || 0) * 0.3).toLocaleString()}</p>
                   </div>
                   <div className="text-right">
                     <p className="text-sm text-neutral-500">Parts Value:</p>
