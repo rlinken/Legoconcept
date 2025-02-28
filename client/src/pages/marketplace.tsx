@@ -17,7 +17,7 @@ export default function Marketplace() {
 
   // Get unique themes from listings
   const uniqueThemes = marketListings.length > 0
-    ? ["All", ...new Set(marketListings.map(listing => listing.legoSet.theme))]
+    ? ["All", ...Array.from(new Set(marketListings.map(listing => listing.legoSet.theme)))]
     : ["All"];
 
   // Filter listings
