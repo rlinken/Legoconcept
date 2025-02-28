@@ -61,6 +61,14 @@ export const marketTransactions = pgTable("market_transactions", {
   status: text("status").notNull(), // "completed", "refunded", "disputed"
 });
 
+// User watchlist schema (for tracking sets users are interested in)
+export const watchlistItems = pgTable("watchlist_items", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  setId: integer("set_id").notNull().references(() => legoSets.id),
+  addedDate: timestamp("added_date").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -108,6 +116,11 @@ export const insertMarketTransactionSchema = createInsertSchema(marketTransactio
   status: true,
 });
 
+export const insertWatchlistItemSchema = createInsertSchema(watchlistItems).pick({
+  userId: true,
+  setId: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -124,6 +137,9 @@ export type MarketListing = typeof marketListings.$inferSelect;
 export type InsertMarketTransaction = z.infer<typeof insertMarketTransactionSchema>;
 export type MarketTransaction = typeof marketTransactions.$inferSelect;
 
+export type InsertWatchlistItem = z.infer<typeof insertWatchlistItemSchema>;
+export type WatchlistItem = typeof watchlistItems.$inferSelect;
+
 // Combined types for frontend use
 export type CollectionItemWithDetails = UserCollection & {
   legoSet: LegoSet;
@@ -132,4 +148,8 @@ export type CollectionItemWithDetails = UserCollection & {
 export type MarketListingWithDetails = MarketListing & {
   legoSet: LegoSet;
   seller: User;
+};
+
+export type WatchlistItemWithDetails = WatchlistItem & {
+  legoSet: LegoSet;
 };
