@@ -79,8 +79,36 @@ export async function testApiIntegration(req: Request, res: Response) {
             }
           });
           
-          // Get API counts for stats
-          const countsResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/sets/counts/`, {
+          // Get summary data about the API
+          const apiSummaryResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/`, {
+            headers: {
+              'Authorization': `key ${REBRICKABLE_API_KEY}`
+            }
+          });
+          
+          // Check total number of sets
+          const setsResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/sets/?page_size=1`, {
+            headers: {
+              'Authorization': `key ${REBRICKABLE_API_KEY}`
+            }
+          });
+          
+          // Get some theme counts
+          const themesResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/themes/?page_size=1`, {
+            headers: {
+              'Authorization': `key ${REBRICKABLE_API_KEY}`
+            }
+          });
+          
+          // Get some minifig counts
+          const minifigsResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/minifigs/?page_size=1`, {
+            headers: {
+              'Authorization': `key ${REBRICKABLE_API_KEY}`
+            }
+          });
+          
+          // Get some part counts
+          const partsResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/parts/?page_size=1`, {
             headers: {
               'Authorization': `key ${REBRICKABLE_API_KEY}`
             }
@@ -93,10 +121,10 @@ export async function testApiIntegration(req: Request, res: Response) {
             sample: setResponse.data,
             recentSets: response.data.results.slice(0, 3),
             stats: {
-              totalSets: countsResponse.data.set_num || "Unknown",
-              partsTracked: countsResponse.data.part_num || "Unknown",
-              themesAvailable: countsResponse.data.theme_num || "Unknown",
-              minifigsTracked: countsResponse.data.fig_num || "Unknown",
+              totalSets: setsResponse.data.count.toLocaleString() || "Unknown",
+              partsTracked: partsResponse.data.count.toLocaleString() || "Unknown",
+              themesAvailable: themesResponse.data.count.toLocaleString() || "Unknown",
+              minifigsTracked: minifigsResponse.data.count.toLocaleString() || "Unknown",
               latestUpdate: new Date().toISOString(),
               apiVersion: '3.0'
             }
