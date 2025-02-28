@@ -64,6 +64,8 @@ export default function SetDetails() {
   // In a real app, this would come from auth context
   const userId = 1; 
   const [hasMinifigures, setHasMinifigures] = useState(false);
+  // For parts filtering
+  const [activePartsFilter, setActivePartsFilter] = useState('all');
 
   // Fetch set data
   const { data: set, isLoading: isLoadingSet } = useQuery<LegoSet>({
@@ -833,16 +835,13 @@ export default function SetDetails() {
                     set.pieceCount = totalPieces;
                   }
                   
-                  // Track the currently active filter
-                  const [activeFilter, setActiveFilter] = useState('all');
-                  
                   // Filter parts based on active category
-                  const filteredParts = activeFilter === 'all' 
+                  const filteredParts = activePartsFilter === 'all' 
                     ? allParts 
-                    : partsByCategory[activeFilter as keyof typeof partsByCategory] || [];
+                    : partsByCategory[activePartsFilter as keyof typeof partsByCategory] || [];
                   
                   return (
-                    <Tabs value={activeFilter} onValueChange={setActiveFilter} className="w-full">
+                    <Tabs value={activePartsFilter} onValueChange={setActivePartsFilter} className="w-full">
                       <TabsList className="mb-4 flex flex-wrap gap-2">
                         <TabsTrigger value="all" className="px-3 py-1.5 text-xs">All Parts</TabsTrigger>
                         <TabsTrigger value="bricks" className="px-3 py-1.5 text-xs">Bricks</TabsTrigger>
