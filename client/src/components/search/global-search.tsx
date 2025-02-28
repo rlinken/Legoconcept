@@ -47,6 +47,13 @@ export function GlobalSearch() {
   // Search query
   const { data, isLoading } = useQuery<{ results: SearchResultItem[], total: number }>({
     queryKey: ['/api/search', debouncedSearchTerm],
+    queryFn: async () => {
+      const response = await fetch(`/api/search?q=${encodeURIComponent(debouncedSearchTerm)}`);
+      if (!response.ok) {
+        throw new Error('Search failed');
+      }
+      return await response.json();
+    },
     enabled: debouncedSearchTerm.length >= 2,
     staleTime: 60 * 1000, // 1 minute
     // Initial data to avoid undefined issues

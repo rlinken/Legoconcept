@@ -827,13 +827,15 @@ export default function SetDetails() {
                   // Flatten the parts array for "all" category
                   const allParts = Object.values(partsByCategory).flat();
                   
-                  // Calculate total pieces for use throughout the component
-                  const totalPieces = allParts.reduce((sum, part) => sum + part.quantity, 0);
+                  // Calculate total pieces for display in parts section
+                  const displayedPiecesCount = allParts.reduce((sum, part) => sum + part.quantity, 0);
                   
-                  // Simulate setting pieceCount from our calculated value
-                  if (set && !set.pieceCount) {
-                    set.pieceCount = totalPieces;
-                  }
+                  // Get the true piece count from the set data
+                  // These are just sample parts for display purposes
+                  const actualPieceCount = set?.pieceCount || 0;
+                  
+                  // For large sets like the Millennium Falcon (75192-1) which has 7500+ parts,
+                  // we're only showing a small sample in the UI for performance reasons
                   
                   // Filter parts based on active category
                   const filteredParts = activePartsFilter === 'all' 
