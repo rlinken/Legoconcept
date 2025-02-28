@@ -14,7 +14,7 @@ function MobileNavItem({ href, icon, label, active }: MobileNavItemProps) {
     <Link href={href}>
       <a className={cn(
         "flex flex-col items-center py-2",
-        active ? "text-accent" : "text-neutral-400"
+        active ? "text-red-600" : "text-neutral-400"
       )}>
         {icon}
         <span className="text-xs mt-1">{label}</span>
