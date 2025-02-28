@@ -83,7 +83,11 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
 
   const addCollectionMutation = useMutation({
     mutationFn: async (data: FormValues) => {
-      return await apiRequest("POST", "/api/collections", data);
+      console.log("Submitting form data:", data);
+      const response = await apiRequest("POST", "/api/collections", data);
+      const responseData = await response.json();
+      console.log("Response data:", responseData);
+      return responseData;
     },
     onSuccess: () => {
       toast({
@@ -94,12 +98,17 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
       setSelectedSet(null);
       setSearchTerm("");
       onOpenChange(false);
+      
+      // Invalidate the collections query to refresh the data
+      queryClient.invalidateQueries({ queryKey: ['/api/collections/1'] });
+      
       if (onSuccess) onSuccess();
     },
-    onError: (error) => {
+    onError: (error: any) => {
+      console.error("Form submission error:", error);
       toast({
         title: "Error",
-        description: `Failed to add set: ${error.message}`,
+        description: error.message || "Failed to add set",
         variant: "destructive",
       });
     },
@@ -459,7 +468,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
               </Button>
               <Button 
                 type="submit"
-                className="bg-accent text-white hover:bg-accent/90"
+                variant="default"
                 disabled={addCollectionMutation.isPending || !selectedSet || saveSetMutation.isPending}
               >
                 {addCollectionMutation.isPending || saveSetMutation.isPending ? "Adding..." : "Add to Collection"}
