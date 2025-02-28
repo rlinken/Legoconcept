@@ -475,22 +475,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Rebrickable API Integration Routes
-  app.get("/api/sets/search", async (req, res) => {
+  app.get("/api/rebrickable/sets/search", async (req, res) => {
     try {
       const query = req.query.q as string;
       if (!query) {
         return res.status(400).json({ message: "Query parameter 'q' is required" });
       }
       
+      console.log("Searching for sets with query:", query);
+      console.log("Using API key:", process.env.REBRICKABLE_API_KEY ? "API key is set" : "API key is NOT set");
+      
       const result = await rebrickableApi.searchSets(query);
+      console.log("Search results:", JSON.stringify(result).substring(0, 100) + "...");
       res.json(result);
     } catch (error) {
       console.error("Error searching sets:", error);
-      res.status(500).json({ message: "Failed to search sets" });
+      res.status(500).json({ message: "Failed to search sets", error: String(error) });
     }
   });
 
-  app.get("/api/sets/:setNumber", async (req, res) => {
+  app.get("/api/rebrickable/sets/:setNumber", async (req, res) => {
     try {
       const setNumber = req.params.setNumber;
       const set = await rebrickableApi.getSetByNumber(setNumber);
@@ -506,7 +510,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/sets/:setNumber/parts", async (req, res) => {
+  app.get("/api/rebrickable/sets/:setNumber/parts", async (req, res) => {
     try {
       const setNumber = req.params.setNumber;
       const parts = await rebrickableApi.getSetParts(setNumber);
@@ -518,7 +522,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/sets/:setNumber/minifigures", async (req, res) => {
+  app.get("/api/rebrickable/sets/:setNumber/minifigures", async (req, res) => {
     try {
       const setNumber = req.params.setNumber;
       const minifigs = await rebrickableApi.getSetMinifigures(setNumber);
@@ -530,7 +534,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get("/api/themes/:themeId", async (req, res) => {
+  app.get("/api/rebrickable/themes/:themeId", async (req, res) => {
     try {
       const themeId = parseInt(req.params.themeId);
       const theme = await rebrickableApi.getThemeById(themeId);
