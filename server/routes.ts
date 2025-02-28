@@ -113,12 +113,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const newSet = await storage.createLegoSet({
         setNumber,
         name,
-        description: description || `${name} (${setNumber})`,
         theme,
-        releaseYear,
-        numParts,
         retailPrice,
         currentValue,
+        releaseYear,
+        pieceCount: numParts, // Convert to our schema field name
         imageUrl,
         isRetired: isRetired || false,
       });
@@ -156,16 +155,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           id: 0, // This is a placeholder as we don't have these in our DB yet
           setNumber: set.set_num,
           name: set.name,
-          description: `${set.name} - Released in ${set.year}`,
           theme: themeName,
           releaseYear: set.year,
-          numParts: set.num_parts,
+          pieceCount: set.num_parts,
           retailPrice: estimateRetailPrice(set.num_parts), // Function to estimate based on parts
           currentValue: estimateCurrentValue(set.num_parts, set.year, isRetired),
           imageUrl: set.set_img_url || `https://img.bricklink.com/ItemImage/SN/0/${set.set_num.split('-')[0]}.png`,
-          isRetired: isRetired,
-          lastUpdated: new Date().toISOString(),
-          source: 'rebrickable'
+          isRetired: isRetired
         };
       }));
       

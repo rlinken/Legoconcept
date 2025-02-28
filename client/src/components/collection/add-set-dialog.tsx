@@ -126,7 +126,8 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
   // Add mutation to save a set from Rebrickable to our database
   const saveSetMutation = useMutation({
     mutationFn: async (set: LegoSet) => {
-      return await apiRequest("POST", "/api/sets", set);
+      const response = await apiRequest("POST", "/api/sets", set);
+      return await response.json();
     },
     onSuccess: (newSet: LegoSet) => {
       // Update our selected set with the ID from the database
@@ -374,7 +375,13 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                   <FormItem>
                     <FormLabel>Notes (Optional)</FormLabel>
                     <FormControl>
-                      <Input placeholder="Add any notes about this set" {...field} />
+                      <Input placeholder="Add any notes about this set" 
+                        value={field.value || ""} 
+                        onChange={field.onChange}
+                        onBlur={field.onBlur}
+                        name={field.name}
+                        ref={field.ref}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
