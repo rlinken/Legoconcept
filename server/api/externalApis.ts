@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { InsertLegoSet } from '@shared/schema';
-import { getRebrickableSetData, getThemeName, isSetRetired } from './rebrickableApi';
+import * as rebrickableApi from './rebrickableApi';
 
 interface BrickLinkPriceData {
   newAvg: number;
@@ -74,9 +74,10 @@ export async function getBrickLinkSetData(setNumber: string): Promise<BrickLinkS
   
   // Get some real-ish data from Rebrickable if possible
   try {
-    const rebrickableData = await getRebrickableSetData(setNumber);
+    const rebrickableData = await rebrickableApi.getSetByNumber(setNumber);
     if (rebrickableData) {
-      const theme = await getThemeName(rebrickableData.theme_id);
+      const themeData = await rebrickableApi.getThemeById(rebrickableData.theme_id);
+      const theme = themeData?.name || 'Unknown';
       
       return {
         setNumber,
@@ -84,7 +85,7 @@ export async function getBrickLinkSetData(setNumber: string): Promise<BrickLinkS
         year: rebrickableData.year,
         theme,
         numParts: rebrickableData.num_parts,
-        isRetired: await isSetRetired(setNumber),
+        isRetired: new Date().getFullYear() - rebrickableData.year > 2, // Simple heuristic
         imageUrl: rebrickableData.set_img_url
       };
     }

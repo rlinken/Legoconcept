@@ -77,6 +77,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/sets/:id - Get a specific lego set by ID
   app.get("/api/sets/:id", async (req, res) => {
     const id = parseInt(req.params.id);
+    if (isNaN(id)) {
+      return res.status(400).json({ message: "Invalid set ID" });
+    }
     const set = await storage.getLegoSet(id);
     if (!set) {
       return res.status(404).json({ message: "Set not found" });
