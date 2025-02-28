@@ -356,6 +356,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const transactions = await storage.getMarketTransactionsByUser(userId);
     res.json(transactions);
   });
+  
+  // GET /api/marketplace/set/:id - Get marketplace listings for a specific set
+  app.get("/api/marketplace/set/:id", async (req, res) => {
+    try {
+      const setId = parseInt(req.params.id);
+      // Filter the marketplace listings by set ID
+      const allListings = await storage.getMarketListings();
+      const listings = allListings.filter(listing => listing.setId === setId);
+      res.json(listings);
+    } catch (error) {
+      console.error("Error getting marketplace listings for set:", error);
+      res.status(500).json({ message: "Failed to get marketplace listings" });
+    }
+  });
+  
+  // GET /api/price-history/:setNumber - Get price history for a set
+  app.get("/api/price-history/:setNumber", async (req, res) => {
+    try {
+      const setNumber = req.params.setNumber;
+      // This is a stub that would be replaced with real price history data
+      // In a real implementation, we'd call the price tracking API
+      const priceHistory = [];
+      res.json(priceHistory);
+    } catch (error) {
+      console.error("Error getting price history:", error);
+      res.status(500).json({ message: "Failed to get price history" });
+    }
+  });
 
   // Register API integration routes
   registerApiIntegrationRoutes(app);
