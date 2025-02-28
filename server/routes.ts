@@ -158,24 +158,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...rebrickableSets.filter(set => set !== null) 
       ];
       
-      // Filter out merchandise and only show actual LEGO building sets
-      // This helps avoid showing things like pencil cases, bags, video games, etc.
-      const filteredSets = allSets.filter(set => {
-        // Check if it has a meaningful piece count (actual LEGO sets have pieces)
-        const hasPieces = set.pieceCount > 0;
-        
-        // Exclude specific merchandise themes
-        const excludedThemes = [
-          'Gear', 
-          'Storage', 
-          'Stationery and Office Supplies', 
-          'Video Games and Accessories',
-          'Key Chain'
-        ];
-        
-        // Keep the set if it has pieces or doesn't belong to an excluded theme
-        return hasPieces || !excludedThemes.includes(set.theme);
-      });
+      // No need for additional filtering here as the rebrickableApi module now handles 
+  // the filtering of merchandise vs. building sets
+      const filteredSets = allSets;
       
       // Sort by relevance (exact matches first, building sets next, then by piece count)
       const sortedResults = filteredSets.sort((a, b) => {

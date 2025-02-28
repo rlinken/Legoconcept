@@ -141,16 +141,52 @@ export async function getSetByNumber(setNumber: string): Promise<RebrickableSet 
  * @returns List of matching sets
  */
 export async function searchSets(query: string, page: number = 1, pageSize: number = 20): Promise<{ count: number, results: RebrickableSet[] }> {
-  const data = await cachedApiRequest('/lego/sets/', {
-    search: query,
-    page,
-    page_size: pageSize,
-  });
+  try {
+    // Use min_parts parameter to favor building sets over merchandise
+    const data = await cachedApiRequest('/lego/sets/', {
+      search: query,
+      page,
+      page_size: pageSize * 2, // Request more results so we can filter
+      ordering: '-num_parts', // Order by part count (descending) to prioritize building sets
+    });
   
-  return {
-    count: data.count,
-    results: data.results,
-  };
+    // Filter out merchandise items
+    const excludedKeywords = [
+      'key chain', 'keychain', 'stationery', 'pencil', 'eraser', 'pen',
+      'watch', 'clock', 'bag', 'backpack', 'video game', 'game', 'mug',
+      't-shirt', 'shirt', 'costume', 'blanket', 'towel', 'storage'
+    ];
+  
+    if (!data || !data.results) {
+      log('[API ERROR] Invalid data returned from Rebrickable API', 'rebrickable');
+      return { count: 0, results: [] };
+    }
+  
+    const filteredResults = data.results.filter((set: RebrickableSet) => {
+      if (!set || !set.name) return false;
+      
+      // Check if it's likely merchandise
+      const nameLower = set.name.toLowerCase();
+      const isMerchandise = excludedKeywords.some(keyword => nameLower.includes(keyword.toLowerCase()));
+    
+      // Real LEGO sets almost always have parts, while merchandise often has 0
+      const hasParts = set.num_parts > 20; // Sets with at least some parts
+    
+      // Keep sets with parts or those that don't match merchandise keywords
+      return hasParts || !isMerchandise;
+    });
+  
+    // Log the filtering operation using the existing log helper
+    log(`Found ${data.count} sets, filtered to ${filteredResults.length}`, 'rebrickable');
+  
+    return {
+      count: data.count || 0, // Keep original count for reference
+      results: filteredResults.slice(0, pageSize) // Return requested page size
+    };
+  } catch (error) {
+    log(`Error in searchSets: ${error}`, 'rebrickable');
+    return { count: 0, results: [] };
+  }
 }
 
 /**
