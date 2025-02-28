@@ -47,7 +47,7 @@ export default function Collection() {
           <h2 className="text-xl font-heading font-bold">My Collection</h2>
           <Button 
             onClick={() => setShowAddDialog(true)}
-            className="bg-accent text-white hover:bg-accent/90"
+            className="bg-primary text-white hover:bg-primary/90 font-medium"
           >
             <Plus className="mr-2 h-4 w-4" />
             Add Set
@@ -59,7 +59,7 @@ export default function Collection() {
             <div className="flex space-x-2">
               <Button
                 variant={filter === "All" ? "default" : "secondary"}
-                className={filter === "All" ? "bg-accent text-white" : "bg-neutral-200 hover:bg-neutral-300"}
+                className={filter === "All" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
                 onClick={() => setFilter("All")}
                 size="sm"
               >
@@ -67,7 +67,7 @@ export default function Collection() {
               </Button>
               <Button
                 variant={filter === "For Sale" ? "default" : "secondary"}
-                className={filter === "For Sale" ? "bg-accent text-white" : "bg-neutral-200 hover:bg-neutral-300"}
+                className={filter === "For Sale" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
                 onClick={() => setFilter("For Sale")}
                 size="sm"
               >
@@ -75,7 +75,7 @@ export default function Collection() {
               </Button>
               <Button
                 variant={filter === "Not For Sale" ? "default" : "secondary"}
-                className={filter === "Not For Sale" ? "bg-accent text-white" : "bg-neutral-200 hover:bg-neutral-300"}
+                className={filter === "Not For Sale" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
                 onClick={() => setFilter("Not For Sale")}
                 size="sm"
               >
@@ -83,7 +83,7 @@ export default function Collection() {
               </Button>
               <Button
                 variant={filter === "Retired" ? "default" : "secondary"}
-                className={filter === "Retired" ? "bg-accent text-white" : "bg-neutral-200 hover:bg-neutral-300"}
+                className={filter === "Retired" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
                 onClick={() => setFilter("Retired")}
                 size="sm"
               >
