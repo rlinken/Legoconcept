@@ -8,7 +8,8 @@ import {
   type MarketListingWithDetails,
   type WatchlistItemWithDetails
 } from "@shared/schema";
-import { registerApiIntegrationRoutes } from './api/legoApiIntegration';
+import * as legoSetApiController from './api/legoSetApiController';
+import * as rebrickableApi from './api/rebrickableApi';
 import { z } from "zod";
 
 /**
@@ -149,12 +150,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     try {
-      const { searchRebrickableSets, getThemeName } = await import('./api/rebrickableApi');
-      const sets = await searchRebrickableSets(query, limit);
+      const results = await rebrickableApi.searchSets(query);
+      const sets = results.results.slice(0, limit);
       
       // For each set, fetch the theme name and transform to our schema format
-      const transformedSets = await Promise.all(sets.map(async (set) => {
-        const themeName = await getThemeName(set.theme_id) || 'Other';
+      const transformedSets = await Promise.all(sets.map(async (set: rebrickableApi.RebrickableSet) => {
+        const theme = await rebrickableApi.getThemeById(set.theme_id);
+        const themeName = theme?.name || 'Other';
         const isRetired = new Date().getFullYear() - set.year > 2; // Simple heuristic, could be improved
         
         return {
@@ -469,8 +471,77 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Register API integration routes
-  registerApiIntegrationRoutes(app);
+  // Rebrickable API Integration Routes
+  app.get("/api/sets/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query) {
+        return res.status(400).json({ message: "Query parameter 'q' is required" });
+      }
+      
+      const result = await rebrickableApi.searchSets(query);
+      res.json(result);
+    } catch (error) {
+      console.error("Error searching sets:", error);
+      res.status(500).json({ message: "Failed to search sets" });
+    }
+  });
+
+  app.get("/api/sets/:setNumber", async (req, res) => {
+    try {
+      const setNumber = req.params.setNumber;
+      const set = await rebrickableApi.getSetByNumber(setNumber);
+      
+      if (!set) {
+        return res.status(404).json({ message: "Set not found" });
+      }
+      
+      res.json(set);
+    } catch (error) {
+      console.error("Error fetching set:", error);
+      res.status(500).json({ message: "Failed to fetch set" });
+    }
+  });
+
+  app.get("/api/sets/:setNumber/parts", async (req, res) => {
+    try {
+      const setNumber = req.params.setNumber;
+      const parts = await rebrickableApi.getSetParts(setNumber);
+      
+      res.json(parts);
+    } catch (error) {
+      console.error("Error fetching parts:", error);
+      res.status(500).json({ message: "Failed to fetch parts" });
+    }
+  });
+
+  app.get("/api/sets/:setNumber/minifigures", async (req, res) => {
+    try {
+      const setNumber = req.params.setNumber;
+      const minifigs = await rebrickableApi.getSetMinifigures(setNumber);
+      
+      res.json(minifigs);
+    } catch (error) {
+      console.error("Error fetching minifigures:", error);
+      res.status(500).json({ message: "Failed to fetch minifigures" });
+    }
+  });
+
+  app.get("/api/themes/:themeId", async (req, res) => {
+    try {
+      const themeId = parseInt(req.params.themeId);
+      const theme = await rebrickableApi.getThemeById(themeId);
+      
+      if (!theme) {
+        return res.status(404).json({ message: "Theme not found" });
+      }
+      
+      res.json(theme);
+    } catch (error) {
+      console.error("Error fetching theme:", error);
+      res.status(500).json({ message: "Failed to fetch theme" });
+    }
+  });
 
   const httpServer = createServer(app);
 

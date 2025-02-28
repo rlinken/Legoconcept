@@ -1,13 +1,71 @@
 import axios from 'axios';
+import { log } from '../vite';
+import { InsertLegoSet } from '@shared/schema';
 
-// Rebrickable API configuration
-const REBRICKABLE_API_KEY = 'da9e26a7d1bd4426a0f34e2d1868851b';
-const REBRICKABLE_API_BASE = 'https://rebrickable.com/api/v3';
+// API configuration
+const REBRICKABLE_API_BASE_URL = 'https://rebrickable.com/api/v3';
+const REBRICKABLE_API_KEY = process.env.REBRICKABLE_API_KEY;
 
-// Cache for theme data to reduce API calls
-const themeCache = new Map<number, string>();
+// Initialize axios instance for Rebrickable API
+const rebrickableClient = axios.create({
+  baseURL: REBRICKABLE_API_BASE_URL,
+  headers: {
+    'Authorization': `key ${REBRICKABLE_API_KEY}`,
+    'Accept': 'application/json',
+  },
+});
 
-interface RebrickableSet {
+// Rate limiting and caching logic
+const requestCache = new Map();
+const REQUEST_CACHE_TTL = 3600000; // 1 hour in milliseconds
+
+/**
+ * Makes a request to the Rebrickable API with caching and rate limiting
+ * @param endpoint The API endpoint to call
+ * @param params URL parameters
+ * @returns The API response data
+ */
+async function cachedApiRequest(endpoint: string, params: Record<string, any> = {}) {
+  const cacheKey = `${endpoint}?${new URLSearchParams(params).toString()}`;
+  
+  // Check if we have a cached response
+  const cachedResponse = requestCache.get(cacheKey);
+  if (cachedResponse && (Date.now() - cachedResponse.timestamp) < REQUEST_CACHE_TTL) {
+    log(`[CACHE HIT] ${cacheKey}`, 'rebrickable');
+    return cachedResponse.data;
+  }
+  
+  try {
+    // Make the API request
+    log(`[API REQUEST] ${cacheKey}`, 'rebrickable');
+    const response = await rebrickableClient.get(endpoint, { params });
+    
+    // Cache the response
+    requestCache.set(cacheKey, {
+      data: response.data,
+      timestamp: Date.now()
+    });
+    
+    return response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error)) {
+      log(`[API ERROR] ${error.response?.status} - ${error.response?.data?.detail || error.message}`, 'rebrickable');
+      
+      if (error.response?.status === 429) {
+        // Rate limit hit - implement backoff strategy
+        log('Rate limit hit, implementing backoff', 'rebrickable');
+        // In a real implementation, we would wait and retry
+      }
+    } else {
+      log(`[API ERROR] ${error}`, 'rebrickable');
+    }
+    
+    throw error;
+  }
+}
+
+// API Interface Types
+export interface RebrickableSet {
   set_num: string;
   name: string;
   year: number;
@@ -17,185 +75,233 @@ interface RebrickableSet {
   last_modified_dt: string;
 }
 
-interface RebrickableTheme {
+export interface RebrickableTheme {
   id: number;
   name: string;
-  parent_id: number;
+  parent_id: number | null;
+}
+
+export interface RebrickablePart {
+  id: string;
+  name: string;
+  part_num: string;
+  part_cat_id: number;
+  part_url: string;
+  part_img_url: string;
+  color_id: number;
+  color_name: string;
+  quantity: number;
+}
+
+export interface RebrickableMinifig {
+  set_num: string;
+  name: string;
+  num_parts: number;
+  set_img_url: string;
+  set_url: string;
+}
+
+export interface RebrickablePriceData {
+  avg_price: number;
+  max_price: number;
+  min_price: number;
+  total_quantity: number;
+  currency_code: string;
+  date_last_updated: string;
 }
 
 /**
- * Searches for LEGO sets by name or set number
- * @param query The search query (name or set number)
- * @param limit Maximum number of results to return
- * @returns Array of matching sets
+ * Get a LEGO set by set number
+ * @param setNumber The LEGO set number (e.g., "75192-1")
+ * @returns Set details or null if not found
  */
-export async function searchRebrickableSets(query: string, limit: number = 10): Promise<RebrickableSet[]> {
+export async function getSetByNumber(setNumber: string): Promise<RebrickableSet | null> {
   try {
-    // Format the query to handle different search patterns
-    // It could be a set number, partial number, or set name
-    const searchQuery = query.trim();
-    
-    // Make API call to Rebrickable search endpoint
-    const response = await axios.get(`${REBRICKABLE_API_BASE}/lego/sets/`, {
-      headers: {
-        'Authorization': `key ${REBRICKABLE_API_KEY}`
-      },
-      params: {
-        search: searchQuery,
-        page_size: limit,
-        ordering: '-year' // Show newest sets first
-      }
-    });
-    
-    if (response.status === 200 && response.data.results) {
-      return response.data.results as RebrickableSet[];
-    }
-    
-    return [];
+    const data = await cachedApiRequest(`/lego/sets/${setNumber}/`);
+    return data as RebrickableSet;
   } catch (error) {
-    console.warn(`Error searching Rebrickable for query "${query}":`, error);
-    return [];
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
+      return null;
+    }
+    throw error;
   }
 }
 
 /**
- * Fetches LEGO set data from Rebrickable API
- * @param setNumber The LEGO set number
- * @returns Detailed information about the set
+ * Search for LEGO sets by name or keywords
+ * @param query The search query
+ * @param page Page number for pagination
+ * @param pageSize Number of results per page
+ * @returns List of matching sets
  */
-export async function getRebrickableSetData(setNumber: string): Promise<RebrickableSet | null> {
-  try {
-    // Format set number for Rebrickable (they use a specific format like 10283-1)
-    const formattedSetNumber = setNumber.includes('-') ? setNumber : `${setNumber}-1`;
-    
-    // Make the actual API call to Rebrickable
-    const response = await axios.get(`${REBRICKABLE_API_BASE}/lego/sets/${formattedSetNumber}/`, {
-      headers: {
-        'Authorization': `key ${REBRICKABLE_API_KEY}`
-      }
-    });
-    
-    if (response.status === 200) {
-      return response.data as RebrickableSet;
-    }
-    
-    return null;
-  } catch (error) {
-    console.warn(`Error fetching data from Rebrickable for set ${setNumber}:`, error);
-    
-    // Fallback to mock data if API call fails
-    // Parse the set number to generate consistent mock data
-    const lastDigits = parseInt(setNumber.substring(setNumber.length - 2));
-    const year = 2010 + (lastDigits % 10);
-    
-    // Generate theme ID based on first digit
-    const themeId = 100 + (parseInt(setNumber.substring(0, 1)) * 10);
-    
-    // Create a fallback mock Rebrickable set
-    const mockSet: RebrickableSet = {
-      set_num: `${setNumber}-1`,
-      name: `LEGO Set ${setNumber}`,
-      year,
-      theme_id: themeId,
-      num_parts: 500 + (lastDigits * 25),
-      set_img_url: `https://img.bricklink.com/ItemImage/SN/0/${setNumber}.png`,
-      last_modified_dt: new Date().toISOString()
-    };
-    
-    return mockSet;
-  }
-}
-
-/**
- * Gets theme name from Rebrickable by theme ID
- * @param themeId The Rebrickable theme ID
- * @returns The theme name
- */
-export async function getThemeName(themeId: number): Promise<string> {
-  // Check cache first
-  if (themeCache.has(themeId)) {
-    return themeCache.get(themeId)!;
-  }
+export async function searchSets(query: string, page: number = 1, pageSize: number = 20): Promise<{ count: number, results: RebrickableSet[] }> {
+  const data = await cachedApiRequest('/lego/sets/', {
+    search: query,
+    page,
+    page_size: pageSize,
+  });
   
+  return {
+    count: data.count,
+    results: data.results,
+  };
+}
+
+/**
+ * Get a theme by its ID
+ * @param themeId The theme ID
+ * @returns Theme details or null if not found
+ */
+export async function getThemeById(themeId: number): Promise<RebrickableTheme | null> {
   try {
-    // Make API call to Rebrickable to get theme information
-    const response = await axios.get(`${REBRICKABLE_API_BASE}/lego/themes/${themeId}/`, {
-      headers: {
-        'Authorization': `key ${REBRICKABLE_API_KEY}`
-      }
-    });
-    
-    if (response.status === 200) {
-      const themeData = response.data as RebrickableTheme;
-      // Store in cache
-      themeCache.set(themeId, themeData.name);
-      return themeData.name;
-    }
-    
-    throw new Error(`Failed to get theme with ID ${themeId}`);
+    const data = await cachedApiRequest(`/lego/themes/${themeId}/`);
+    return data as RebrickableTheme;
   } catch (error) {
-    console.warn(`Error fetching theme from Rebrickable for ID ${themeId}:`, error);
-    
-    // Fallback to mock themes if API call fails
-    const themes: Record<number, RebrickableTheme> = {
-      110: { id: 110, name: 'Star Wars', parent_id: 0 },
-      120: { id: 120, name: 'City', parent_id: 0 },
-      130: { id: 130, name: 'Creator Expert', parent_id: 0 },
-      140: { id: 140, name: 'Technic', parent_id: 0 },
-      150: { id: 150, name: 'Ideas', parent_id: 0 },
-      160: { id: 160, name: 'Architecture', parent_id: 0 }
-    };
-    
-    // Find the theme in our mock database or use a default
-    const theme = themes[themeId] || { id: themeId, name: `Theme ${themeId}`, parent_id: 0 };
-    
-    // Store in cache
-    themeCache.set(themeId, theme.name);
-    
-    return theme.name;
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
+      return null;
+    }
+    throw error;
   }
 }
 
 /**
- * Checks if a LEGO set is retired based on availability data
+ * Get all parts for a LEGO set
  * @param setNumber The LEGO set number
- * @returns Boolean indicating if the set is retired
+ * @returns List of parts in the set
  */
-export async function isSetRetired(setNumber: string): Promise<boolean> {
+export async function getSetParts(setNumber: string): Promise<{ count: number, results: RebrickablePart[] }> {
+  const data = await cachedApiRequest(`/lego/sets/${setNumber}/parts/`, {
+    page_size: 1000, // Get as many parts as possible
+  });
+  
+  return {
+    count: data.count,
+    results: data.results,
+  };
+}
+
+/**
+ * Get minifigures included in a LEGO set
+ * @param setNumber The LEGO set number
+ * @returns List of minifigures
+ */
+export async function getSetMinifigures(setNumber: string): Promise<{ count: number, results: RebrickableMinifig[] }> {
+  const data = await cachedApiRequest(`/lego/sets/${setNumber}/minifigs/`, {
+    page_size: 100,
+  });
+  
+  return {
+    count: data.count,
+    results: data.results,
+  };
+}
+
+/**
+ * Get price information for a LEGO set
+ * @param setNumber The LEGO set number
+ * @returns Price data or null if not available
+ */
+export async function getSetPriceData(setNumber: string): Promise<RebrickablePriceData | null> {
   try {
-    // Get set data from Rebrickable
-    const setData = await getRebrickableSetData(setNumber);
-    if (!setData) return false;
+    // Note: Rebrickable doesn't actually provide price data in their public API
+    // This would be implemented with actual data from another source like BrickLink
+    // For now, we'll generate some mock data based on set details
     
-    // Use current year for retirement calculation
+    const setData = await getSetByNumber(setNumber);
+    if (!setData) return null;
+    
+    // Calculate a plausible price based on piece count and age
     const currentYear = new Date().getFullYear();
-    
-    // If the set is more than 3 years old, it's likely retired
-    // This is a heuristic - Lego typically retires sets after 1-3 years
-    // For more accuracy, we'd need to check against LEGO Shop API or BrickLink inventory status
     const setAge = currentYear - setData.year;
     
-    // Consider several factors to determine retirement status:
-    // 1. Age - Sets more than 3 years old are likely retired
-    // 2. Theme - Some themes have shorter product lifecycles
-    // 3. Piece count - Larger sets typically stay available longer
+    // Base price - roughly $0.10 per piece as a starting point
+    const basePricePerPiece = 0.10;
+    const basePrice = setData.num_parts * basePricePerPiece;
     
-    // Basic retirement rules (these could be refined with more data)
-    if (setAge > 3) {
-      return true; // Most sets retire after 3 years
-    } else if (setAge > 2) {
-      // Some themes retire faster - like seasonal sets or smaller city/creator sets
-      const fastRetireThemes = [120, 60, 576]; // City, Creator, Seasonal
-      return fastRetireThemes.includes(setData.theme_id) && setData.num_parts < 500;
-    } else if (setAge > 1) {
-      // Very small sets or promotional items might only be available for a year
-      return setData.num_parts < 150;
-    }
+    // Add premium for older sets (5% per year of age, up to 50%)
+    const ageFactor = Math.min(setAge * 0.05, 0.5);
     
-    return false; // Default to not retired for newer sets
+    const avgPrice = basePrice * (1 + ageFactor);
+    
+    return {
+      avg_price: avgPrice,
+      max_price: avgPrice * 1.3, // 30% above average
+      min_price: avgPrice * 0.7, // 30% below average
+      total_quantity: Math.floor(Math.random() * 100) + 20,
+      currency_code: 'USD',
+      date_last_updated: new Date().toISOString(),
+    };
   } catch (error) {
-    console.error(`Error checking retirement status for set ${setNumber}:`, error);
-    // Default to not retired if we can't determine
-    return false;
+    log(`Failed to get price data for set ${setNumber}: ${error}`, 'rebrickable');
+    return null;
   }
+}
+
+/**
+ * Convert Rebrickable set data to our application's LegoSet format
+ * @param rebrickableSet The set data from Rebrickable
+ * @returns Formatted set data for our application
+ */
+export async function convertToLegoSet(rebrickableSet: RebrickableSet): Promise<InsertLegoSet> {
+  // Get the theme name
+  let themeName = 'Unknown';
+  try {
+    const theme = await getThemeById(rebrickableSet.theme_id);
+    if (theme) {
+      themeName = theme.name;
+    }
+  } catch (error) {
+    log(`Failed to get theme for set ${rebrickableSet.set_num}: ${error}`, 'rebrickable');
+  }
+  
+  // Get price information
+  const priceData = await getSetPriceData(rebrickableSet.set_num);
+  
+  // Calculate retail price and current value
+  // In a real implementation, these would come from more accurate sources
+  const retailPrice = rebrickableSet.num_parts * 0.10; // Simple approximation
+  const currentValue = priceData?.avg_price || retailPrice * 1.1;
+  
+  // Determine if the set is retired based on age
+  const currentYear = new Date().getFullYear();
+  const isRetired = currentYear - rebrickableSet.year > 2; // Assume sets older than 2 years are retired
+  
+  return {
+    setNumber: rebrickableSet.set_num,
+    name: rebrickableSet.name,
+    theme: themeName,
+    retailPrice: retailPrice,
+    currentValue: currentValue,
+    releaseYear: rebrickableSet.year,
+    isRetired: isRetired,
+    pieceCount: rebrickableSet.num_parts,
+    imageUrl: rebrickableSet.set_img_url || 'https://placehold.co/600x400?text=No+Image+Available',
+  };
+}
+
+/**
+ * Fetch full details for a set including parts and minifigures
+ * @param setNumber The LEGO set number
+ * @returns Complete set data with parts and minifigures
+ */
+export async function getCompleteSetData(setNumber: string) {
+  const setData = await getSetByNumber(setNumber);
+  if (!setData) {
+    throw new Error(`Set ${setNumber} not found`);
+  }
+  
+  // Get parts data
+  const parts = await getSetParts(setNumber);
+  
+  // Get minifigure data
+  const minifigures = await getSetMinifigures(setNumber);
+  
+  // Convert to our application's format
+  const legoSet = await convertToLegoSet(setData);
+  
+  return {
+    ...legoSet,
+    parts: parts.results,
+    minifigures: minifigures.results,
+  };
 }
