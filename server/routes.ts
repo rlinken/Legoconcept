@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserCollectionSchema, insertMarketTransactionSchema } from "@shared/schema";
+import { insertUserCollectionSchema, insertMarketTransactionSchema, type MarketListingWithDetails } from "@shared/schema";
 import { registerApiIntegrationRoutes } from './api/legoApiIntegration';
 import { z } from "zod";
 
@@ -114,11 +114,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         setNumber,
         name,
         theme,
-        retailPrice,
-        currentValue,
-        releaseYear,
-        pieceCount: numParts, // Convert to our schema field name
-        imageUrl,
+        retailPrice: retailPrice || 0,
+        currentValue: currentValue || 0,
+        releaseYear: releaseYear || new Date().getFullYear(),
+        pieceCount: numParts || 0, // Provide default value to avoid null
+        imageUrl: imageUrl || '',
         isRetired: isRetired || false,
       });
       
@@ -148,7 +148,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       // For each set, fetch the theme name and transform to our schema format
       const transformedSets = await Promise.all(sets.map(async (set) => {
-        const themeName = await getThemeName(set.theme_id);
+        const themeName = await getThemeName(set.theme_id) || 'Other';
         const isRetired = new Date().getFullYear() - set.year > 2; // Simple heuristic, could be improved
         
         return {
@@ -156,10 +156,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           setNumber: set.set_num,
           name: set.name,
           theme: themeName,
-          releaseYear: set.year,
-          pieceCount: set.num_parts,
-          retailPrice: estimateRetailPrice(set.num_parts), // Function to estimate based on parts
-          currentValue: estimateCurrentValue(set.num_parts, set.year, isRetired),
+          releaseYear: set.year || new Date().getFullYear(),
+          pieceCount: set.num_parts || 0,
+          retailPrice: estimateRetailPrice(set.num_parts || 0), // Function to estimate based on parts
+          currentValue: estimateCurrentValue(set.num_parts || 0, set.year || new Date().getFullYear(), isRetired),
           imageUrl: set.set_img_url || `https://img.bricklink.com/ItemImage/SN/0/${set.set_num.split('-')[0]}.png`,
           isRetired: isRetired
         };
@@ -363,7 +363,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const setId = parseInt(req.params.id);
       // Filter the marketplace listings by set ID
       const allListings = await storage.getMarketListings();
-      const listings = allListings.filter(listing => listing.setId === setId);
+      const listings = allListings.filter((listing: MarketListingWithDetails) => listing.setId === setId);
       res.json(listings);
     } catch (error) {
       console.error("Error getting marketplace listings for set:", error);
