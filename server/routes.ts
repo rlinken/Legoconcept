@@ -1,7 +1,13 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { insertUserCollectionSchema, insertMarketTransactionSchema, type MarketListingWithDetails } from "@shared/schema";
+import { 
+  insertUserCollectionSchema, 
+  insertMarketTransactionSchema, 
+  insertWatchlistItemSchema,
+  type MarketListingWithDetails,
+  type WatchlistItemWithDetails
+} from "@shared/schema";
 import { registerApiIntegrationRoutes } from './api/legoApiIntegration';
 import { z } from "zod";
 
@@ -382,6 +388,84 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error getting price history:", error);
       res.status(500).json({ message: "Failed to get price history" });
+    }
+  });
+
+  // GET /api/watchlist/:userId - Get all watchlist items for a user
+  app.get("/api/watchlist/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const watchlist = await storage.getUserWatchlist(userId);
+      res.json(watchlist);
+    } catch (error) {
+      console.error("Error getting watchlist:", error);
+      res.status(500).json({ message: "Failed to get watchlist" });
+    }
+  });
+
+  // POST /api/watchlist - Add a set to user's watchlist
+  app.post("/api/watchlist", async (req, res) => {
+    try {
+      const { userId, setId } = insertWatchlistItemSchema.parse(req.body);
+      
+      // Check if set exists
+      const set = await storage.getLegoSet(setId);
+      if (!set) {
+        return res.status(404).json({ message: "Set not found" });
+      }
+      
+      const watchlistItem = await storage.addToWatchlist({ userId, setId });
+      
+      // Return with set details for convenience
+      const result = {
+        ...watchlistItem,
+        legoSet: set
+      };
+      
+      res.status(201).json(result);
+    } catch (error) {
+      console.error("Error adding to watchlist:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid watchlist data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to add to watchlist" });
+    }
+  });
+
+  // DELETE /api/watchlist/:userId/:setId - Remove a set from user's watchlist
+  app.delete("/api/watchlist/:userId/:setId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const setId = parseInt(req.params.setId);
+      
+      const success = await storage.removeFromWatchlist(userId, setId);
+      if (!success) {
+        return res.status(404).json({ message: "Watchlist item not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error removing from watchlist:", error);
+      res.status(500).json({ message: "Failed to remove from watchlist" });
+    }
+  });
+
+  // GET /api/watchlist/:userId/:setId - Check if a set is in user's watchlist
+  app.get("/api/watchlist/:userId/:setId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const setId = parseInt(req.params.setId);
+      
+      const watchlistItem = await storage.getWatchlistItem(userId, setId);
+      
+      if (!watchlistItem) {
+        return res.status(404).json({ inWatchlist: false });
+      }
+      
+      res.json({ inWatchlist: true, watchlistItem });
+    } catch (error) {
+      console.error("Error checking watchlist:", error);
+      res.status(500).json({ message: "Failed to check watchlist" });
     }
   });
 

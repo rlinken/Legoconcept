@@ -4,18 +4,22 @@ import {
   userCollections,
   marketListings,
   marketTransactions,
+  watchlistItems,
   type User,
   type LegoSet,
   type UserCollection,
   type MarketListing,
   type MarketTransaction,
+  type WatchlistItem,
   type InsertUser,
   type InsertLegoSet,
   type InsertUserCollection,
   type InsertMarketListing,
   type InsertMarketTransaction,
+  type InsertWatchlistItem,
   type CollectionItemWithDetails,
-  type MarketListingWithDetails
+  type MarketListingWithDetails,
+  type WatchlistItemWithDetails
 } from "@shared/schema";
 
 // modify the interface with any CRUD methods you need
@@ -50,6 +54,12 @@ export interface IStorage {
   // Market transaction methods
   createMarketTransaction(transaction: InsertMarketTransaction): Promise<MarketTransaction>;
   getMarketTransactionsByUser(userId: number): Promise<MarketTransaction[]>;
+  
+  // Watchlist methods
+  getUserWatchlist(userId: number): Promise<WatchlistItemWithDetails[]>;
+  getWatchlistItem(userId: number, setId: number): Promise<WatchlistItem | undefined>;
+  addToWatchlist(watchlistItem: InsertWatchlistItem): Promise<WatchlistItem>;
+  removeFromWatchlist(userId: number, setId: number): Promise<boolean>;
 }
 
 import { db } from './db';
@@ -242,6 +252,68 @@ export class DatabaseStorage implements IStorage {
           eq(marketTransactions.sellerId, userId)
         )
       );
+  }
+  
+  // Watchlist methods
+  async getUserWatchlist(userId: number): Promise<WatchlistItemWithDetails[]> {
+    const items = await db.select({
+      id: watchlistItems.id,
+      userId: watchlistItems.userId,
+      setId: watchlistItems.setId,
+      addedDate: watchlistItems.addedDate,
+      legoSet: legoSets
+    })
+    .from(watchlistItems)
+    .leftJoin(legoSets, eq(watchlistItems.setId, legoSets.id))
+    .where(eq(watchlistItems.userId, userId))
+    .orderBy(desc(watchlistItems.addedDate));
+    
+    return items as unknown as WatchlistItemWithDetails[];
+  }
+
+  async getWatchlistItem(userId: number, setId: number): Promise<WatchlistItem | undefined> {
+    const [item] = await db.select()
+      .from(watchlistItems)
+      .where(
+        and(
+          eq(watchlistItems.userId, userId),
+          eq(watchlistItems.setId, setId)
+        )
+      );
+      
+    return item;
+  }
+
+  async addToWatchlist(insertWatchlistItem: InsertWatchlistItem): Promise<WatchlistItem> {
+    // Check if item already exists in watchlist
+    const existingItem = await this.getWatchlistItem(
+      insertWatchlistItem.userId, 
+      insertWatchlistItem.setId
+    );
+    
+    if (existingItem) {
+      return existingItem; // Item already in watchlist
+    }
+    
+    // Add new item to watchlist
+    const [item] = await db.insert(watchlistItems)
+      .values(insertWatchlistItem)
+      .returning();
+      
+    return item;
+  }
+
+  async removeFromWatchlist(userId: number, setId: number): Promise<boolean> {
+    const [deleted] = await db.delete(watchlistItems)
+      .where(
+        and(
+          eq(watchlistItems.userId, userId),
+          eq(watchlistItems.setId, setId)
+        )
+      )
+      .returning();
+      
+    return !!deleted;
   }
   
   // Method to initialize database with sample data if it's empty
