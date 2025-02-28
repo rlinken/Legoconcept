@@ -58,18 +58,28 @@ export async function testApiIntegration(req: Request, res: Response) {
         try {
           // Make a real API call to Rebrickable
           const REBRICKABLE_API_KEY = 'da9e26a7d1bd4426a0f34e2d1868851b';
+          // Need to add correct format - trailing slash is required
           const REBRICKABLE_API_BASE = 'https://rebrickable.com/api/v3';
           
+          console.log("Testing Rebrickable API connection...");
+          
           // First, test the API key with a simple request to get some sets
-          const response = await axios.get(`${REBRICKABLE_API_BASE}/lego/sets/?page_size=5&ordering=-year`, {
+          const response = await axios.get(`${REBRICKABLE_API_BASE}/lego/sets/`, {
             headers: {
               'Authorization': `key ${REBRICKABLE_API_KEY}`
+            },
+            params: {
+              page_size: 5,
+              ordering: '-year'
             }
           });
           
           if (response.status !== 200) {
             throw new Error(`Rebrickable API returned status ${response.status}`);
           }
+          
+          console.log("Rebrickable API test successful!");
+          console.log("Getting set details...");
           
           // Get data about a specific set for example purposes
           const sampleSetNumber = '10283-1'; // NASA Space Shuttle Discovery
@@ -79,38 +89,45 @@ export async function testApiIntegration(req: Request, res: Response) {
             }
           });
           
-          // Get summary data about the API
-          const apiSummaryResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/`, {
+          console.log("Set details retrieved.");
+          
+          // Get sets count
+          const setsResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/sets/`, {
             headers: {
               'Authorization': `key ${REBRICKABLE_API_KEY}`
+            },
+            params: {
+              page_size: 1
             }
           });
           
-          // Check total number of sets
-          const setsResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/sets/?page_size=1`, {
+          // Get themes count
+          const themesResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/themes/`, {
             headers: {
               'Authorization': `key ${REBRICKABLE_API_KEY}`
+            },
+            params: {
+              page_size: 1
             }
           });
           
-          // Get some theme counts
-          const themesResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/themes/?page_size=1`, {
+          // Get minifig counts
+          const minifigsResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/minifigs/`, {
             headers: {
               'Authorization': `key ${REBRICKABLE_API_KEY}`
+            },
+            params: {
+              page_size: 1
             }
           });
           
-          // Get some minifig counts
-          const minifigsResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/minifigs/?page_size=1`, {
+          // Get parts counts
+          const partsResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/parts/`, {
             headers: {
               'Authorization': `key ${REBRICKABLE_API_KEY}`
-            }
-          });
-          
-          // Get some part counts
-          const partsResponse = await axios.get(`${REBRICKABLE_API_BASE}/lego/parts/?page_size=1`, {
-            headers: {
-              'Authorization': `key ${REBRICKABLE_API_KEY}`
+            },
+            params: {
+              page_size: 1
             }
           });
           
