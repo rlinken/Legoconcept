@@ -377,7 +377,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const setNumber = req.params.setNumber;
       // This is a stub that would be replaced with real price history data
       // In a real implementation, we'd call the price tracking API
-      const priceHistory = [];
+      const priceHistory: { date: string; price: number; source: string }[] = [];
       res.json(priceHistory);
     } catch (error) {
       console.error("Error getting price history:", error);

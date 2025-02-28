@@ -152,7 +152,16 @@ export function CollectionTable({
           <Button variant="ghost" size="icon" className="h-8 w-8 text-neutral-400 hover:text-neutral-700" title="Edit">
             <PencilLine className="h-4 w-4" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-neutral-400 hover:text-neutral-700" title="View Details">
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-8 w-8 text-neutral-400 hover:text-neutral-700" 
+            title="View Details"
+            onClick={(e) => {
+              e.stopPropagation();
+              setLocation(`/set/${row.legoSet.id}`);
+            }}
+          >
             <Eye className="h-4 w-4" />
           </Button>
           <Button 
@@ -160,7 +169,10 @@ export function CollectionTable({
             size="icon" 
             className="h-8 w-8 text-neutral-400 hover:text-neutral-700" 
             title="Remove"
-            onClick={() => handleDelete(row.id)}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleDelete(row.id);
+            }}
             disabled={deleteCollectionMutation.isPending}
           >
             <Trash2 className="h-4 w-4" />
