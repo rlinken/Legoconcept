@@ -1,0 +1,84 @@
+import { GrowthDataPoint, ThemePerformance, TrendingSet } from "./types";
+
+// Mock growth chart data
+export const growthChartData: GrowthDataPoint[] = [
+  { date: "Jan", value: 10000 },
+  { date: "Feb", value: 9800 },
+  { date: "Mar", value: 10200 },
+  { date: "Apr", value: 10500 },
+  { date: "May", value: 10800 },
+  { date: "Jun", value: 11000 },
+  { date: "Jul", value: 11500 },
+  { date: "Aug", value: 11200 },
+  { date: "Sep", value: 11600 },
+  { date: "Oct", value: 12000 },
+  { date: "Nov", value: 12400 },
+  { date: "Dec", value: 12500 },
+];
+
+// Mock theme performance data
+export const themePerformanceData: ThemePerformance[] = [
+  { theme: "Star Wars", growth: 18.4, percentage: 84 },
+  { theme: "Harry Potter", growth: 15.2, percentage: 72 },
+  { theme: "Ideas", growth: 12.7, percentage: 65 },
+  { theme: "Creator Expert", growth: 9.8, percentage: 58 },
+  { theme: "Technic", growth: 7.3, percentage: 45 },
+  { theme: "City", growth: -2.1, percentage: 30 },
+];
+
+// Mock trending sets data
+export const trendingSetsData: TrendingSet[] = [
+  {
+    id: 4,
+    setNumber: "71043",
+    name: "Hogwarts Castle",
+    theme: "Harry Potter",
+    currentValue: 499.99,
+    growth: 24.5,
+    imageUrl: "https://m.media-amazon.com/images/I/91mx7Hn8oAL._AC_SL1500_.jpg"
+  },
+  {
+    id: 2,
+    setNumber: "10283",
+    name: "NASA Space Shuttle Discovery",
+    theme: "Creator Expert",
+    currentValue: 319.99,
+    growth: 18.7,
+    imageUrl: "https://m.media-amazon.com/images/I/81Tcn7OO7hL._AC_SL1500_.jpg"
+  },
+  {
+    id: 1,
+    setNumber: "21327",
+    name: "LEGO Ideas Typewriter",
+    theme: "Ideas",
+    currentValue: 279.99,
+    growth: 15.2,
+    imageUrl: "https://m.media-amazon.com/images/I/81PwMdksXFL._AC_SL1500_.jpg"
+  },
+];
+
+// Function to calculate portfolio statistics
+export function calculatePortfolioStats(collections: any[]) {
+  if (!collections || collections.length === 0) {
+    return {
+      totalValue: 0,
+      investmentValue: 0,
+      totalROI: 0,
+      collectionSize: 0,
+      listedForSale: 0,
+    };
+  }
+
+  const totalValue = collections.reduce((sum, item) => sum + item.legoSet.currentValue, 0);
+  const investmentValue = collections.reduce((sum, item) => sum + item.purchasePrice, 0);
+  const roi = ((totalValue - investmentValue) / investmentValue) * 100;
+  const listedForSale = collections.filter(item => item.forSale).length;
+
+  return {
+    totalValue,
+    investmentValue,
+    totalROI: roi,
+    collectionSize: collections.length,
+    listedForSale,
+  };
+}

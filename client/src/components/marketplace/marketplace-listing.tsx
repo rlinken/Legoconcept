@@ -1,0 +1,254 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { formatPrice } from "@/lib/utils";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogDescription,
+  DialogFooter
+} from "@/components/ui/dialog";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { MarketListingWithDetails } from "@shared/schema";
+import { useApp } from "@/context/AppContext";
+
+interface MarketplaceListingProps {
+  listing: MarketListingWithDetails;
+}
+
+export function MarketplaceListing({ listing }: MarketplaceListingProps) {
+  const { toast } = useToast();
+  const { userId } = useApp();
+  const [showBuyDialog, setShowBuyDialog] = useState(false);
+  const [showBidDialog, setShowBidDialog] = useState(false);
+  
+  const calculateRetailComparison = () => {
+    const difference = ((listing.price - listing.legoSet.retailPrice) / listing.legoSet.retailPrice) * 100;
+    return `${difference > 0 ? '+' : ''}${difference.toFixed(0)}% vs retail`;
+  };
+  
+  const getStatusBadge = () => {
+    // Simplistic logic - in a real app would be more sophisticated
+    if (listing.legoSet.isRetired) {
+      return <Badge className="bg-amber-100 text-amber-800 border-none">Retired</Badge>;
+    } else if (listing.price < listing.legoSet.currentValue) {
+      return <Badge className="bg-blue-100 text-blue-800 border-none">Hot Deal</Badge>;
+    } else if (Date.now() - new Date(listing.listedDate).getTime() < 7 * 24 * 60 * 60 * 1000) {
+      return <Badge className="bg-green-100 text-green-800 border-none">New</Badge>;
+    } else {
+      return <Badge className="bg-amber-100 text-amber-800 border-none">Trending</Badge>;
+    }
+  };
+  
+  const buyMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest("POST", "/api/transactions", {
+        listingId: listing.id,
+        buyerId: userId,
+        sellerId: listing.userId,
+        price: listing.price,
+        status: "completed"
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Purchase successful!",
+        description: `You have successfully purchased ${listing.legoSet.name}`,
+      });
+      setShowBuyDialog(false);
+      queryClient.invalidateQueries({ queryKey: ['/api/marketplace'] });
+    },
+    onError: (error) => {
+      toast({
+        title: "Purchase failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+  
+  const handleBuy = () => {
+    buyMutation.mutate();
+  };
+  
+  return (
+    <>
+      <Card className="bg-white rounded-xl overflow-hidden shadow-sm transition-all duration-200 hover:translate-y-[-2px] hover:shadow-md">
+        <div className="h-48 overflow-hidden">
+          <img 
+            src={listing.legoSet.imageUrl} 
+            className="w-full h-full object-cover" 
+            alt={listing.legoSet.name} 
+          />
+        </div>
+        <CardContent className="p-4">
+          <div className="flex items-start justify-between">
+            <div>
+              <h3 className="font-medium">{listing.legoSet.name}</h3>
+              <div className="text-xs text-neutral-500">Set #{listing.legoSet.setNumber}</div>
+            </div>
+            {getStatusBadge()}
+          </div>
+          <div className="mt-3">
+            <div className="text-xs text-neutral-500">Last Sale: ${listing.legoSet.currentValue.toFixed(2)}</div>
+            <div className="flex items-baseline space-x-1">
+              <span className="font-bold text-lg">{formatPrice(listing.price)}</span>
+              <span className={`text-xs ${listing.price > listing.legoSet.retailPrice ? 'text-green-600' : 'text-red-600'}`}>
+                {calculateRetailComparison()}
+              </span>
+            </div>
+          </div>
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Button 
+              className="bg-primary text-white hover:bg-primary/90"
+              onClick={() => setShowBuyDialog(true)}
+            >
+              Buy Now
+            </Button>
+            <Button 
+              variant="outline" 
+              className="border-accent text-accent hover:bg-accent/10"
+              onClick={() => setShowBidDialog(true)}
+            >
+              Place Bid
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+      
+      {/* Buy Dialog */}
+      <Dialog open={showBuyDialog} onOpenChange={setShowBuyDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Confirm Purchase</DialogTitle>
+            <DialogDescription>
+              You are about to purchase this item at the listed price.
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex items-center space-x-4 py-4">
+            <div className="w-20 h-20 rounded overflow-hidden">
+              <img 
+                src={listing.legoSet.imageUrl} 
+                alt={listing.legoSet.name} 
+                className="w-full h-full object-cover" 
+              />
+            </div>
+            <div>
+              <h3 className="font-bold">{listing.legoSet.name}</h3>
+              <p className="text-sm text-neutral-500">Set #{listing.legoSet.setNumber}</p>
+              <p className="font-medium mt-1">{formatPrice(listing.price)}</p>
+            </div>
+          </div>
+          
+          <div className="bg-neutral-100 p-4 rounded-lg">
+            <div className="flex justify-between py-1">
+              <span>Item price:</span>
+              <span>{formatPrice(listing.price)}</span>
+            </div>
+            <div className="flex justify-between py-1">
+              <span>Platform fee:</span>
+              <span>{formatPrice(listing.price * 0.05)}</span>
+            </div>
+            <div className="flex justify-between py-1">
+              <span>Tax:</span>
+              <span>{formatPrice(listing.price * 0.08)}</span>
+            </div>
+            <div className="flex justify-between pt-2 border-t mt-1 font-bold">
+              <span>Total:</span>
+              <span>{formatPrice(listing.price * 1.13)}</span>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowBuyDialog(false)}>Cancel</Button>
+            <Button 
+              className="bg-primary text-white hover:bg-primary/90" 
+              onClick={handleBuy}
+              disabled={buyMutation.isPending}
+            >
+              {buyMutation.isPending ? "Processing..." : "Confirm Purchase"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      
+      {/* Bid Dialog */}
+      <Dialog open={showBidDialog} onOpenChange={setShowBidDialog}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Place a Bid</DialogTitle>
+            <DialogDescription>
+              Enter your bid amount for {listing.legoSet.name}
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="flex items-center space-x-4 py-4">
+            <div className="w-20 h-20 rounded overflow-hidden">
+              <img 
+                src={listing.legoSet.imageUrl} 
+                alt={listing.legoSet.name} 
+                className="w-full h-full object-cover" 
+              />
+            </div>
+            <div>
+              <h3 className="font-bold">{listing.legoSet.name}</h3>
+              <p className="text-sm text-neutral-500">Current ask: {formatPrice(listing.price)}</p>
+              <p className="text-sm text-neutral-500">Highest bid: {formatPrice(listing.price * 0.9)}</p>
+            </div>
+          </div>
+          
+          <div className="space-y-4">
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400">$</span>
+              <input 
+                type="number" 
+                className="w-full py-2 pl-10 pr-4 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-accent focus:border-accent focus:outline-none transition" 
+                placeholder="Enter your bid"
+                defaultValue={(listing.price * 0.9).toFixed(2)}
+                step="0.01"
+                min="0"
+              />
+            </div>
+            
+            <div className="border rounded-lg">
+              <div className="flex justify-between p-3 border-b">
+                <span className="text-sm">Ask:</span>
+                <span className="text-sm font-medium">{formatPrice(listing.price)}</span>
+              </div>
+              <div className="flex justify-between p-3 border-b">
+                <span className="text-sm">Your max bid:</span>
+                <span className="text-sm font-medium">{formatPrice(listing.price * 0.9)}</span>
+              </div>
+              <div className="flex justify-between p-3">
+                <span className="text-sm font-medium">Potential savings:</span>
+                <span className="text-sm font-medium text-green-600">{formatPrice(listing.price * 0.1)}</span>
+              </div>
+            </div>
+          </div>
+          
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowBidDialog(false)}>Cancel</Button>
+            <Button 
+              className="bg-accent text-white hover:bg-accent/90"
+              onClick={() => {
+                toast({
+                  title: "Bid placed!",
+                  description: "Your bid has been submitted.",
+                });
+                setShowBidDialog(false);
+              }}
+            >
+              Place Bid
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
+}

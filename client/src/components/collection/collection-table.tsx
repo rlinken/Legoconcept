@@ -1,0 +1,197 @@
+import { DataTable } from "@/components/ui/data-table";
+import { Badge } from "@/components/ui/badge";
+import { formatPrice } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { CollectionItemWithDetails } from "@shared/schema";
+import { PencilLine, Eye, Trash2 } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+
+interface CollectionTableProps {
+  data: CollectionItemWithDetails[];
+  loading?: boolean;
+  pagination?: boolean;
+}
+
+export function CollectionTable({ 
+  data, 
+  loading = false,
+  pagination = true 
+}: CollectionTableProps) {
+  const { toast } = useToast();
+  
+  const deleteCollectionMutation = useMutation({
+    mutationFn: async (id: number) => {
+      return await apiRequest("DELETE", `/api/collections/${id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
+      toast({
+        title: "Set removed",
+        description: "The set has been removed from your collection.",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to remove set: ${error.message}`,
+        variant: "destructive",
+      });
+    }
+  });
+  
+  const handleDelete = (id: number) => {
+    if (confirm("Are you sure you want to remove this set from your collection?")) {
+      deleteCollectionMutation.mutate(id);
+    }
+  };
+  
+  const calculateROI = (purchasePrice: number, currentValue: number) => {
+    return ((currentValue - purchasePrice) / purchasePrice) * 100;
+  };
+  
+  const columns = [
+    {
+      accessorKey: "legoSet",
+      header: "Set",
+      cell: (row: CollectionItemWithDetails) => (
+        <div className="flex items-center space-x-3">
+          <div className="w-12 h-12 rounded overflow-hidden flex-shrink-0">
+            <img 
+              src={row.legoSet.imageUrl} 
+              alt={row.legoSet.name} 
+              className="w-full h-full object-cover" 
+            />
+          </div>
+          <div>
+            <div className="font-medium">{row.legoSet.name}</div>
+            <div className="text-xs text-neutral-500">{row.legoSet.theme}</div>
+          </div>
+        </div>
+      ),
+    },
+    {
+      accessorKey: (row: CollectionItemWithDetails) => row.legoSet.setNumber,
+      header: "Set #",
+      className: "text-center",
+    },
+    {
+      accessorKey: (row: CollectionItemWithDetails) => formatPrice(row.purchasePrice),
+      header: "Purchase Price",
+      className: "text-center",
+    },
+    {
+      accessorKey: (row: CollectionItemWithDetails) => formatPrice(row.legoSet.currentValue),
+      header: "Current Value",
+      className: "text-center font-medium",
+    },
+    {
+      accessorKey: (row: CollectionItemWithDetails) => (
+        calculateROI(row.purchasePrice, row.legoSet.currentValue).toFixed(1) + "%"
+      ),
+      header: "ROI",
+      className: "text-center font-medium",
+      cell: (row: CollectionItemWithDetails) => {
+        const roi = calculateROI(row.purchasePrice, row.legoSet.currentValue);
+        return (
+          <span className={roi >= 0 ? "text-green-600" : "text-red-600"}>
+            {roi >= 0 ? "+" : ""}{roi.toFixed(1)}%
+          </span>
+        );
+      },
+    },
+    {
+      accessorKey: "status",
+      header: "Status",
+      className: "text-center",
+      cell: (row: CollectionItemWithDetails) => {
+        if (row.forSale) {
+          return (
+            <Badge variant="outline" className="bg-green-100 text-green-800 border-none">
+              For Sale
+            </Badge>
+          );
+        } else if (row.legoSet.isRetired) {
+          return (
+            <Badge variant="outline" className="bg-amber-100 text-amber-800 border-none">
+              Retired
+            </Badge>
+          );
+        } else {
+          return (
+            <Badge variant="outline" className="bg-blue-100 text-blue-800 border-none">
+              Not For Sale
+            </Badge>
+          );
+        }
+      },
+    },
+    {
+      accessorKey: "actions",
+      header: "Actions",
+      className: "text-center",
+      cell: (row: CollectionItemWithDetails) => (
+        <div className="flex items-center justify-center space-x-2">
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-neutral-400 hover:text-neutral-700" title="Edit">
+            <PencilLine className="h-4 w-4" />
+          </Button>
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-neutral-400 hover:text-neutral-700" title="View Details">
+            <Eye className="h-4 w-4" />
+          </Button>
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-8 w-8 text-neutral-400 hover:text-neutral-700" 
+            title="Remove"
+            onClick={() => handleDelete(row.id)}
+            disabled={deleteCollectionMutation.isPending}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <>
+      <DataTable 
+        columns={columns} 
+        data={data} 
+        loading={loading}
+        noDataMessage="No sets in your collection yet. Add some to get started!"
+      />
+      
+      {pagination && data.length > 0 && (
+        <div className="px-4 py-3 border-t border-neutral-200 flex items-center justify-between text-sm">
+          <div className="text-neutral-500">Showing {data.length} of {data.length} sets</div>
+          <div className="flex items-center space-x-2">
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="bg-neutral-200 text-neutral-500 hover:bg-neutral-300 border-none"
+              disabled
+            >
+              Previous
+            </Button>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="w-8 h-8 p-0 flex items-center justify-center bg-accent text-white border-none"
+            >
+              1
+            </Button>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="bg-neutral-200 text-neutral-500 hover:bg-neutral-300 border-none"
+            >
+              Next
+            </Button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}

@@ -1,0 +1,149 @@
+import { useState } from "react";
+import { useApp } from "@/context/AppContext";
+import { MarketplaceListing } from "@/components/marketplace/marketplace-listing";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Search, Filter } from "lucide-react";
+import { MarketListingWithDetails } from "@shared/schema";
+
+export default function Marketplace() {
+  const { marketListings, isLoadingMarketplace } = useApp();
+  const [searchQuery, setSearchQuery] = useState("");
+  const [theme, setTheme] = useState<string>("All");
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000]);
+
+  // Get unique themes from listings
+  const uniqueThemes = marketListings.length > 0
+    ? ["All", ...new Set(marketListings.map(listing => listing.legoSet.theme))]
+    : ["All"];
+
+  // Filter listings
+  const filteredListings = marketListings.filter(listing => {
+    const matchesSearch = searchQuery === "" || 
+      listing.legoSet.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      listing.legoSet.setNumber.toLowerCase().includes(searchQuery.toLowerCase());
+    
+    const matchesTheme = theme === "All" || listing.legoSet.theme === theme;
+    
+    const matchesPrice = 
+      listing.price >= priceRange[0] && 
+      listing.price <= priceRange[1];
+    
+    return matchesSearch && matchesTheme && matchesPrice;
+  });
+
+  return (
+    <div className="container mx-auto">
+      <div className="mb-6">
+        <h1 className="text-2xl font-heading font-bold mb-6">Marketplace</h1>
+        
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          {/* Filters sidebar */}
+          <div className="lg:col-span-1">
+            <div className="bg-white rounded-xl shadow-sm p-5 sticky top-20">
+              <h2 className="font-bold text-lg mb-4">Filters</h2>
+              
+              <div className="mb-6">
+                <label className="block text-sm font-medium mb-2">Search</label>
+                <div className="relative">
+                  <Input
+                    type="text"
+                    placeholder="Search listings..."
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    className="pl-10"
+                  />
+                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-neutral-400" />
+                </div>
+              </div>
+              
+              <div className="mb-6">
+                <label className="block text-sm font-medium mb-2">Theme</label>
+                <select 
+                  className="w-full px-3 py-2 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-accent focus:border-accent focus:outline-none"
+                  value={theme}
+                  onChange={(e) => setTheme(e.target.value)}
+                >
+                  {uniqueThemes.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </div>
+              
+              <div className="mb-6">
+                <label className="block text-sm font-medium mb-2">Price Range</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <Input
+                    type="number"
+                    placeholder="Min"
+                    min={0}
+                    value={priceRange[0]}
+                    onChange={(e) => setPriceRange([Number(e.target.value), priceRange[1]])}
+                  />
+                  <Input
+                    type="number"
+                    placeholder="Max"
+                    min={0}
+                    value={priceRange[1]}
+                    onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
+                  />
+                </div>
+              </div>
+              
+              <Button 
+                className="w-full flex items-center justify-center"
+                variant="outline"
+              >
+                <Filter className="mr-2 h-4 w-4" />
+                Reset Filters
+              </Button>
+            </div>
+          </div>
+          
+          {/* Listings */}
+          <div className="lg:col-span-3">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-lg font-semibold">
+                {filteredListings.length} Available Listings
+              </h2>
+              <select className="bg-neutral-200 rounded-lg px-3 py-1 text-neutral-500 outline-none focus:ring-1 focus:ring-accent text-sm">
+                <option>Latest</option>
+                <option>Price: Low to High</option>
+                <option>Price: High to Low</option>
+                <option>Most Popular</option>
+              </select>
+            </div>
+            
+            {isLoadingMarketplace ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {Array(6).fill(0).map((_, index) => (
+                  <Card key={index}>
+                    <Skeleton className="h-48 w-full" />
+                    <CardContent className="p-4">
+                      <Skeleton className="h-4 w-3/4 mb-2" />
+                      <Skeleton className="h-4 w-1/2 mb-4" />
+                      <Skeleton className="h-8 w-full" />
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            ) : filteredListings.length === 0 ? (
+              <div className="bg-white rounded-xl shadow-sm p-8 text-center">
+                <h3 className="text-lg font-medium mb-2">No listings found</h3>
+                <p className="text-neutral-500">Try adjusting your filters to find what you're looking for.</p>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                {filteredListings.map((listing) => (
+                  <MarketplaceListing key={listing.id} listing={listing} />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
