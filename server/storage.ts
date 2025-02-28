@@ -21,9 +21,16 @@ import {
   type MarketListingWithDetails,
   type WatchlistItemWithDetails
 } from "@shared/schema";
+import session from "express-session";
+import connectPg from "connect-pg-simple";
+import { pool } from "./db";
+import { eq } from "drizzle-orm";
 
 // modify the interface with any CRUD methods you need
 export interface IStorage {
+  // Session store
+  sessionStore: session.SessionStore;
+  
   // User methods
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
@@ -66,6 +73,16 @@ import { db } from './db';
 import { eq, like, and, or, desc, count } from 'drizzle-orm';
 
 export class DatabaseStorage implements IStorage {
+  sessionStore: session.SessionStore;
+
+  constructor() {
+    const PostgresStore = connectPg(session);
+    this.sessionStore = new PostgresStore({
+      pool,
+      createTableIfMissing: true
+    });
+  }
+
   // User methods
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
