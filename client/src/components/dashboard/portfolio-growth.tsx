@@ -97,7 +97,7 @@ function TimeRangeButton({ range, currentRange, onClick }: TimeRangeButtonProps)
       variant={currentRange === range ? "default" : "outline"}
       className={
         currentRange === range
-          ? "bg-accent text-white hover:bg-accent/90"
+          ? "bg-red-600 text-white hover:bg-red-700"
           : "bg-neutral-200 text-neutral-500 hover:bg-neutral-300 border-none"
       }
       onClick={onClick}

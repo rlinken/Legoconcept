@@ -51,6 +51,12 @@ export function CollectionTable({
     return ((currentValue - purchasePrice) / purchasePrice) * 100;
   };
   
+  const calculateAge = (releaseYear: number) => {
+    const currentYear = new Date().getFullYear();
+    const ageInYears = currentYear - releaseYear;
+    return ageInYears > 0 ? `${ageInYears} years` : "New Release";
+  };
+
   const columns = [
     {
       accessorKey: "legoSet",
@@ -102,6 +108,21 @@ export function CollectionTable({
       },
     },
     {
+      accessorKey: "age",
+      header: "Age",
+      className: "text-center",
+      cell: (row: CollectionItemWithDetails) => (
+        <div className="flex flex-col items-center">
+          <div className="text-sm">{calculateAge(row.legoSet.releaseYear)}</div>
+          {row.legoSet.isRetired && (
+            <Badge variant="outline" className="mt-1 text-xs bg-amber-100 text-amber-800 border-none">
+              Retired
+            </Badge>
+          )}
+        </div>
+      ),
+    },
+    {
       accessorKey: "status",
       header: "Status",
       className: "text-center",
@@ -112,19 +133,9 @@ export function CollectionTable({
               For Sale
             </Badge>
           );
-        } else if (row.legoSet.isRetired) {
-          return (
-            <Badge variant="outline" className="bg-amber-100 text-amber-800 border-none">
-              Retired
-            </Badge>
-          );
-        } else {
-          return (
-            <Badge variant="outline" className="bg-blue-100 text-blue-800 border-none">
-              Not For Sale
-            </Badge>
-          );
         }
+        // Only show for sale status and nothing else
+        return null;
       },
     },
     {
@@ -178,7 +189,7 @@ export function CollectionTable({
             <Button 
               variant="outline" 
               size="sm" 
-              className="w-8 h-8 p-0 flex items-center justify-center bg-accent text-white border-none"
+              className="w-8 h-8 p-0 flex items-center justify-center bg-red-600 text-white border-none"
             >
               1
             </Button>
