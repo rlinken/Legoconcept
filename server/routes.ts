@@ -122,7 +122,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (sets.length < 5) {
         try {
           const rebrickableResults = await rebrickableApi.searchSets(query);
-          rebrickableSets = await Promise.all(rebrickableResults.results.slice(0, 10).map(async (set: rebrickableApi.RebrickableSet) => {
+          rebrickableSets = await Promise.all(rebrickableResults.results.slice(0, 15).map(async (set: rebrickableApi.RebrickableSet) => {
             const existingSet = await storage.getLegoSetByNumber(set.set_num);
             if (existingSet) {
               // If we already have this set, skip it to avoid duplicates
@@ -158,14 +158,51 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ...rebrickableSets.filter(set => set !== null) 
       ];
       
-      // Sort by relevance (exact matches first, then alphabetically)
-      const sortedResults = allSets.sort((a, b) => {
+      // Filter out merchandise and only show actual LEGO building sets
+      // This helps avoid showing things like pencil cases, bags, video games, etc.
+      const filteredSets = allSets.filter(set => {
+        // Check if it has a meaningful piece count (actual LEGO sets have pieces)
+        const hasPieces = set.pieceCount > 0;
+        
+        // Exclude specific merchandise themes
+        const excludedThemes = [
+          'Gear', 
+          'Storage', 
+          'Stationery and Office Supplies', 
+          'Video Games and Accessories',
+          'Key Chain'
+        ];
+        
+        // Keep the set if it has pieces or doesn't belong to an excluded theme
+        return hasPieces || !excludedThemes.includes(set.theme);
+      });
+      
+      // Sort by relevance (exact matches first, building sets next, then by piece count)
+      const sortedResults = filteredSets.sort((a, b) => {
         // Exact matches first
         const aExact = a.name.toLowerCase() === query.toLowerCase() || a.setNumber === query;
         const bExact = b.name.toLowerCase() === query.toLowerCase() || b.setNumber === query;
         
         if (aExact && !bExact) return -1;
         if (!aExact && bExact) return 1;
+        
+        // Building sets (with pieces) before merchandise
+        if (a.pieceCount > 0 && b.pieceCount === 0) return -1;
+        if (a.pieceCount === 0 && b.pieceCount > 0) return 1;
+        
+        // Star Wars sets first (if searching for Star Wars)
+        if (query.toLowerCase().includes('star wars')) {
+          const aIsStarWars = a.theme.toLowerCase().includes('star wars');
+          const bIsStarWars = b.theme.toLowerCase().includes('star wars');
+          
+          if (aIsStarWars && !bIsStarWars) return -1;
+          if (!aIsStarWars && bIsStarWars) return 1;
+        }
+        
+        // Larger sets with more pieces next
+        if (a.pieceCount !== b.pieceCount) {
+          return b.pieceCount - a.pieceCount;
+        }
         
         // Then by name
         return a.name.localeCompare(b.name);
