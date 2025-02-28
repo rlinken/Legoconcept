@@ -52,324 +52,345 @@ export interface IStorage {
   getMarketTransactionsByUser(userId: number): Promise<MarketTransaction[]>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<number, User>;
-  private legoSets: Map<number, LegoSet>;
-  private userCollections: Map<number, UserCollection>;
-  private marketListings: Map<number, MarketListing>;
-  private marketTransactions: Map<number, MarketTransaction>;
-  
-  private userIdCounter: number;
-  private legoSetIdCounter: number;
-  private collectionIdCounter: number;
-  private listingIdCounter: number;
-  private transactionIdCounter: number;
+import { db } from './db';
+import { eq, like, and, or, desc, count } from 'drizzle-orm';
 
-  constructor() {
-    this.users = new Map();
-    this.legoSets = new Map();
-    this.userCollections = new Map();
-    this.marketListings = new Map();
-    this.marketTransactions = new Map();
-    
-    this.userIdCounter = 1;
-    this.legoSetIdCounter = 1;
-    this.collectionIdCounter = 1;
-    this.listingIdCounter = 1;
-    this.transactionIdCounter = 1;
-    
-    // Initialize with some demo data
-    this.initializeDemoData();
-  }
-
+export class DatabaseStorage implements IStorage {
   // User methods
   async getUser(id: number): Promise<User | undefined> {
-    return this.users.get(id);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username
-    );
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const id = this.userIdCounter++;
-    const now = new Date();
-    const user: User = { id, ...insertUser, createdAt: now };
-    this.users.set(id, user);
+    const [user] = await db.insert(users).values(insertUser).returning();
     return user;
   }
 
   // Lego set methods
   async getLegoSet(id: number): Promise<LegoSet | undefined> {
-    return this.legoSets.get(id);
+    const [set] = await db.select().from(legoSets).where(eq(legoSets.id, id));
+    return set;
   }
 
   async getLegoSetByNumber(setNumber: string): Promise<LegoSet | undefined> {
-    return Array.from(this.legoSets.values()).find(
-      (set) => set.setNumber === setNumber
-    );
+    const [set] = await db.select().from(legoSets).where(eq(legoSets.setNumber, setNumber));
+    return set;
   }
 
   async getLegoSets(limit = 100, offset = 0): Promise<LegoSet[]> {
-    return Array.from(this.legoSets.values())
-      .sort((a, b) => a.id - b.id)
-      .slice(offset, offset + limit);
+    return await db.select().from(legoSets).limit(limit).offset(offset);
   }
 
   async createLegoSet(insertLegoSet: InsertLegoSet): Promise<LegoSet> {
-    const id = this.legoSetIdCounter++;
-    const legoSet: LegoSet = { id, ...insertLegoSet };
-    this.legoSets.set(id, legoSet);
-    return legoSet;
+    const [set] = await db.insert(legoSets).values(insertLegoSet).returning();
+    return set;
   }
 
   async searchLegoSets(query: string): Promise<LegoSet[]> {
-    query = query.toLowerCase();
-    return Array.from(this.legoSets.values()).filter(
-      (set) => 
-        set.name.toLowerCase().includes(query) || 
-        set.setNumber.toLowerCase().includes(query) ||
-        set.theme.toLowerCase().includes(query)
+    const searchTerm = `%${query}%`;
+    return await db.select().from(legoSets).where(
+      or(
+        like(legoSets.name, searchTerm),
+        like(legoSets.setNumber, searchTerm),
+        like(legoSets.theme, searchTerm)
+      )
     );
   }
   
   async updateLegoSet(id: number, legoSetUpdate: Partial<LegoSet>): Promise<LegoSet | undefined> {
-    const legoSet = this.legoSets.get(id);
-    if (!legoSet) return undefined;
-    
-    const updatedLegoSet = { ...legoSet, ...legoSetUpdate };
-    this.legoSets.set(id, updatedLegoSet);
-    return updatedLegoSet;
+    const [updatedSet] = await db.update(legoSets)
+      .set(legoSetUpdate)
+      .where(eq(legoSets.id, id))
+      .returning();
+      
+    return updatedSet;
   }
 
   // User collection methods
   async getUserCollection(id: number): Promise<UserCollection | undefined> {
-    return this.userCollections.get(id);
+    const [collection] = await db.select()
+      .from(userCollections)
+      .where(eq(userCollections.id, id));
+      
+    return collection;
   }
 
   async getUserCollections(userId: number): Promise<CollectionItemWithDetails[]> {
-    const collections = Array.from(this.userCollections.values())
-      .filter((collection) => collection.userId === userId);
+    const collections = await db.select({
+      id: userCollections.id,
+      userId: userCollections.userId,
+      setId: userCollections.setId,
+      purchasePrice: userCollections.purchasePrice,
+      purchaseDate: userCollections.purchaseDate,
+      condition: userCollections.condition,
+      forSale: userCollections.forSale,
+      askingPrice: userCollections.askingPrice,
+      notes: userCollections.notes,
+      legoSet: legoSets
+    })
+    .from(userCollections)
+    .leftJoin(legoSets, eq(userCollections.setId, legoSets.id))
+    .where(eq(userCollections.userId, userId));
     
-    return collections.map(collection => {
-      const legoSet = this.legoSets.get(collection.setId)!;
-      return { ...collection, legoSet };
-    });
+    return collections as unknown as CollectionItemWithDetails[];
   }
 
   async createUserCollection(insertCollection: InsertUserCollection): Promise<UserCollection> {
-    const id = this.collectionIdCounter++;
-    const collection: UserCollection = { id, ...insertCollection };
-    this.userCollections.set(id, collection);
+    const [collection] = await db.insert(userCollections)
+      .values(insertCollection)
+      .returning();
+      
     return collection;
   }
 
   async updateUserCollection(id: number, collectionUpdate: Partial<UserCollection>): Promise<UserCollection | undefined> {
-    const collection = this.userCollections.get(id);
-    if (!collection) return undefined;
-    
-    const updatedCollection = { ...collection, ...collectionUpdate };
-    this.userCollections.set(id, updatedCollection);
+    const [updatedCollection] = await db.update(userCollections)
+      .set(collectionUpdate)
+      .where(eq(userCollections.id, id))
+      .returning();
+      
     return updatedCollection;
   }
 
   async deleteUserCollection(id: number): Promise<boolean> {
-    return this.userCollections.delete(id);
+    const [deleted] = await db.delete(userCollections)
+      .where(eq(userCollections.id, id))
+      .returning();
+      
+    return !!deleted;
   }
 
   // Market listing methods
   async getMarketListings(limit = 100, offset = 0): Promise<MarketListingWithDetails[]> {
-    const listings = Array.from(this.marketListings.values())
-      .filter(listing => listing.status === "active")
-      .sort((a, b) => new Date(b.listedDate).getTime() - new Date(a.listedDate).getTime())
-      .slice(offset, offset + limit);
-      
-    return listings.map(listing => {
-      const legoSet = this.legoSets.get(listing.setId)!;
-      const seller = this.users.get(listing.userId)!;
-      return { ...listing, legoSet, seller };
-    });
+    const listings = await db.select({
+      id: marketListings.id,
+      collectionId: marketListings.collectionId,
+      userId: marketListings.userId,
+      setId: marketListings.setId,
+      price: marketListings.price,
+      condition: marketListings.condition,
+      listedDate: marketListings.listedDate,
+      status: marketListings.status,
+      legoSet: legoSets,
+      seller: users
+    })
+    .from(marketListings)
+    .leftJoin(legoSets, eq(marketListings.setId, legoSets.id))
+    .leftJoin(users, eq(marketListings.userId, users.id))
+    .where(eq(marketListings.status, "active"))
+    .orderBy(desc(marketListings.listedDate))
+    .limit(limit)
+    .offset(offset);
+    
+    return listings as unknown as MarketListingWithDetails[];
   }
 
   async getMarketListing(id: number): Promise<MarketListing | undefined> {
-    return this.marketListings.get(id);
+    const [listing] = await db.select()
+      .from(marketListings)
+      .where(eq(marketListings.id, id));
+      
+    return listing;
   }
 
   async createMarketListing(insertListing: InsertMarketListing): Promise<MarketListing> {
-    const id = this.listingIdCounter++;
-    const now = new Date();
-    const listing: MarketListing = { 
-      id, 
-      ...insertListing, 
-      listedDate: now 
-    };
-    this.marketListings.set(id, listing);
+    const [listing] = await db.insert(marketListings)
+      .values(insertListing)
+      .returning();
+      
     return listing;
   }
 
   async updateMarketListing(id: number, listingUpdate: Partial<MarketListing>): Promise<MarketListing | undefined> {
-    const listing = this.marketListings.get(id);
-    if (!listing) return undefined;
-    
-    const updatedListing = { ...listing, ...listingUpdate };
-    this.marketListings.set(id, updatedListing);
+    const [updatedListing] = await db.update(marketListings)
+      .set(listingUpdate)
+      .where(eq(marketListings.id, id))
+      .returning();
+      
     return updatedListing;
   }
 
   async deleteMarketListing(id: number): Promise<boolean> {
-    return this.marketListings.delete(id);
+    const [deleted] = await db.delete(marketListings)
+      .where(eq(marketListings.id, id))
+      .returning();
+      
+    return !!deleted;
   }
 
   // Market transaction methods
   async createMarketTransaction(insertTransaction: InsertMarketTransaction): Promise<MarketTransaction> {
-    const id = this.transactionIdCounter++;
-    const now = new Date();
-    const transaction: MarketTransaction = { 
-      id, 
-      ...insertTransaction, 
-      transactionDate: now 
-    };
-    this.marketTransactions.set(id, transaction);
+    const [transaction] = await db.insert(marketTransactions)
+      .values(insertTransaction)
+      .returning();
+      
     return transaction;
   }
 
   async getMarketTransactionsByUser(userId: number): Promise<MarketTransaction[]> {
-    return Array.from(this.marketTransactions.values())
-      .filter(transaction => 
-        transaction.buyerId === userId || transaction.sellerId === userId
+    return await db.select()
+      .from(marketTransactions)
+      .where(
+        or(
+          eq(marketTransactions.buyerId, userId),
+          eq(marketTransactions.sellerId, userId)
+        )
       );
   }
-
-  // Initialize with demo data
-  private initializeDemoData() {
-    // Add demo user
-    const demoUser: InsertUser = {
-      username: "demo",
-      password: "password123",
-      email: "demo@brickvest.com"
-    };
-    this.createUser(demoUser);
-
-    // Add demo lego sets
-    const demoSets: InsertLegoSet[] = [
-      {
-        setNumber: "21327",
-        name: "LEGO Ideas Typewriter",
-        theme: "Ideas",
-        retailPrice: 199.99,
-        currentValue: 249.99,
-        releaseYear: 2021,
-        isRetired: false,
-        pieceCount: 2079,
-        imageUrl: "https://m.media-amazon.com/images/I/81PwMdksXFL._AC_SL1500_.jpg"
-      },
-      {
-        setNumber: "10283",
-        name: "NASA Space Shuttle Discovery",
-        theme: "Creator Expert",
-        retailPrice: 199.99,
-        currentValue: 279.99,
-        releaseYear: 2021,
-        isRetired: false,
-        pieceCount: 2354,
-        imageUrl: "https://m.media-amazon.com/images/I/81Tcn7OO7hL._AC_SL1500_.jpg"
-      },
-      {
-        setNumber: "75313",
-        name: "Star Wars AT-AT",
-        theme: "Star Wars",
-        retailPrice: 799.99,
-        currentValue: 849.99,
-        releaseYear: 2021,
-        isRetired: true,
-        pieceCount: 6785,
-        imageUrl: "https://m.media-amazon.com/images/I/71EmOwtqcOL._AC_SL1500_.jpg"
-      },
-      {
-        setNumber: "71043",
-        name: "Hogwarts Castle",
-        theme: "Harry Potter",
-        retailPrice: 399.99,
-        currentValue: 389.99,
-        releaseYear: 2018,
-        isRetired: true,
-        pieceCount: 6020,
-        imageUrl: "https://m.media-amazon.com/images/I/91mx7Hn8oAL._AC_SL1500_.jpg"
+  
+  // Method to initialize database with sample data if it's empty
+  async initializeData() {
+    // Check if we have users
+    const usersCount = await db.select({ count: count() }).from(users);
+    
+    if (usersCount[0].count === 0) {
+      console.log("Initializing database with sample data");
+      
+      // Create demo user
+      const demoUser: InsertUser = {
+        username: "demo",
+        password: "password123",
+        email: "demo@brickvest.com"
+      };
+      const user = await this.createUser(demoUser);
+      
+      // Add demo lego sets
+      const demoSets: InsertLegoSet[] = [
+        {
+          setNumber: "21327",
+          name: "LEGO Ideas Typewriter",
+          theme: "Ideas",
+          retailPrice: 199.99,
+          currentValue: 249.99,
+          releaseYear: 2021,
+          isRetired: false,
+          pieceCount: 2079,
+          imageUrl: "https://m.media-amazon.com/images/I/81PwMdksXFL._AC_SL1500_.jpg"
+        },
+        {
+          setNumber: "10283",
+          name: "NASA Space Shuttle Discovery",
+          theme: "Creator Expert",
+          retailPrice: 199.99,
+          currentValue: 279.99,
+          releaseYear: 2021,
+          isRetired: false,
+          pieceCount: 2354,
+          imageUrl: "https://m.media-amazon.com/images/I/81Tcn7OO7hL._AC_SL1500_.jpg"
+        },
+        {
+          setNumber: "75313",
+          name: "Star Wars AT-AT",
+          theme: "Star Wars",
+          retailPrice: 799.99,
+          currentValue: 849.99,
+          releaseYear: 2021,
+          isRetired: true,
+          pieceCount: 6785,
+          imageUrl: "https://m.media-amazon.com/images/I/71EmOwtqcOL._AC_SL1500_.jpg"
+        },
+        {
+          setNumber: "71043",
+          name: "Hogwarts Castle",
+          theme: "Harry Potter",
+          retailPrice: 399.99,
+          currentValue: 389.99,
+          releaseYear: 2018,
+          isRetired: true,
+          pieceCount: 6020,
+          imageUrl: "https://m.media-amazon.com/images/I/91mx7Hn8oAL._AC_SL1500_.jpg"
+        }
+      ];
+      
+      const createdSets: LegoSet[] = [];
+      for (const set of demoSets) {
+        const createdSet = await this.createLegoSet(set);
+        createdSets.push(createdSet);
       }
-    ];
-    
-    demoSets.forEach((set) => this.createLegoSet(set));
-    
-    // Add user collections
-    const collections: InsertUserCollection[] = [
-      {
-        userId: 1,
-        setId: 1,
-        purchasePrice: 199.99,
-        purchaseDate: new Date("2022-01-15"),
-        condition: "New",
-        forSale: true,
-        askingPrice: 249.99,
-        notes: "Original packaging"
-      },
-      {
-        userId: 1,
-        setId: 2,
-        purchasePrice: 199.99,
-        purchaseDate: new Date("2022-03-10"),
-        condition: "New",
-        forSale: false,
-        askingPrice: null,
-        notes: "Birthday gift"
-      },
-      {
-        userId: 1,
-        setId: 3,
-        purchasePrice: 799.99,
-        purchaseDate: new Date("2021-12-01"),
-        condition: "New",
-        forSale: false,
-        askingPrice: null,
-        notes: "Limited edition"
-      },
-      {
-        userId: 1,
-        setId: 4,
-        purchasePrice: 399.99,
-        purchaseDate: new Date("2020-06-20"),
-        condition: "New",
-        forSale: true,
-        askingPrice: 389.99,
-        notes: "Small damage to box"
+      
+      // Add user collections
+      const collections: InsertUserCollection[] = [
+        {
+          userId: user.id,
+          setId: createdSets[0].id,
+          purchasePrice: 199.99,
+          purchaseDate: new Date("2022-01-15"),
+          condition: "New",
+          forSale: true,
+          askingPrice: 249.99,
+          notes: "Original packaging"
+        },
+        {
+          userId: user.id,
+          setId: createdSets[1].id,
+          purchasePrice: 199.99,
+          purchaseDate: new Date("2022-03-10"),
+          condition: "New",
+          forSale: false,
+          askingPrice: null,
+          notes: "Birthday gift"
+        },
+        {
+          userId: user.id,
+          setId: createdSets[2].id,
+          purchasePrice: 799.99,
+          purchaseDate: new Date("2021-12-01"),
+          condition: "New",
+          forSale: false,
+          askingPrice: null,
+          notes: "Limited edition"
+        },
+        {
+          userId: user.id,
+          setId: createdSets[3].id,
+          purchasePrice: 399.99,
+          purchaseDate: new Date("2020-06-20"),
+          condition: "New",
+          forSale: true,
+          askingPrice: 389.99,
+          notes: "Small damage to box"
+        }
+      ];
+      
+      const createdCollections: UserCollection[] = [];
+      for (const collection of collections) {
+        const createdCollection = await this.createUserCollection(collection);
+        createdCollections.push(createdCollection);
       }
-    ];
-    
-    collections.forEach((collection) => this.createUserCollection(collection));
-    
-    // Add market listings
-    const listings: InsertMarketListing[] = [
-      {
-        collectionId: 1,
-        userId: 1,
-        setId: 1,
-        price: 249.99,
-        condition: "New",
-        status: "active"
-      },
-      {
-        collectionId: 4,
-        userId: 1,
-        setId: 4,
-        price: 389.99,
-        condition: "New",
-        status: "active"
+      
+      // Add market listings
+      const listings: InsertMarketListing[] = [
+        {
+          collectionId: createdCollections[0].id,
+          userId: user.id,
+          setId: createdSets[0].id,
+          price: 249.99,
+          condition: "New",
+          status: "active"
+        },
+        {
+          collectionId: createdCollections[3].id,
+          userId: user.id,
+          setId: createdSets[3].id,
+          price: 389.99,
+          condition: "New",
+          status: "active"
+        }
+      ];
+      
+      for (const listing of listings) {
+        await this.createMarketListing(listing);
       }
-    ];
-    
-    listings.forEach((listing) => this.createMarketListing(listing));
+      
+      console.log("Database initialized with sample data");
+    }
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
