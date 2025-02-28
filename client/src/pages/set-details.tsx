@@ -1028,16 +1028,86 @@ export default function SetDetails() {
               <CardHeader>
                 <CardTitle>Minifigures</CardTitle>
                 <CardDescription>
-                  Collectible minifigures included in this set
+                  {isLoadingMinifigures ? 'Loading minifigures...' : 
+                   minifigures.length > 0 ? `${minifigures.length} minifigures included in this set` : 
+                   'Collectible minifigures included in this set'}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="space-y-6">
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {/* Millennium Falcon 75192-1 accurate minifigures */}
-                    {set.setNumber === "75192-1" ? (
-                      // UCS Millennium Falcon minifigures
-                      [
+                  {isLoadingMinifigures ? (
+                    // Loading skeleton for minifigures
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {Array.from({ length: 3 }).map((_, i) => (
+                        <div key={i} className="flex flex-col bg-white border rounded-lg overflow-hidden">
+                          <div className="h-48 bg-neutral-100 animate-pulse" />
+                          <div className="p-4 space-y-3">
+                            <div className="h-5 bg-neutral-200 animate-pulse rounded w-4/5" />
+                            <div className="h-4 bg-neutral-200 animate-pulse rounded w-3/5" />
+                            <div className="flex justify-between items-center mt-4 pt-2">
+                              <div className="h-6 bg-neutral-200 animate-pulse rounded w-1/4" />
+                              <div className="h-8 bg-neutral-200 animate-pulse rounded w-1/3" />
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : minifigures.length > 0 ? (
+                    // Display actual minifigures from API
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {minifigures.map((minifig, i) => {
+                        // Calculate a price estimate based on parts count or set a default
+                        const estimatedPrice = minifig.numParts > 0 
+                          ? (minifig.numParts * 0.10) + (minifig.rarity === 'Rare' ? 10 : 0)
+                          : 9.99 + (i % 3) * 2; // Fallback price if no parts count
+                          
+                        return (
+                          <div key={i} className="flex flex-col bg-white border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+                            <div className="h-48 bg-neutral-100 relative flex items-center justify-center">
+                              <img 
+                                src={minifig.imageUrl} 
+                                alt={minifig.name}
+                                className="w-32 h-32 object-contain"
+                                onError={(e) => {
+                                  // If image fails to load, replace with a placeholder 
+                                  // or try to generate a URL from the set number
+                                  (e.target as HTMLImageElement).src = minifig.setNumber 
+                                    ? `https://img.bricklink.com/ItemImage/MN/0/${minifig.setNumber.split('-')[0]}.png`
+                                    : 'https://placehold.co/100x100/e2e8f0/a3a3a3?text=Minifig';
+                                }}
+                              />
+                              {minifig.rarity && (
+                                <div className="absolute top-2 right-2 bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-medium">
+                                  {minifig.rarity}
+                                </div>
+                              )}
+                              {minifig.quantity > 1 && (
+                                <div className="absolute bottom-2 right-2 bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-medium">
+                                  ×{minifig.quantity}
+                                </div>
+                              )}
+                            </div>
+                            <div className="p-4">
+                              <h3 className="font-medium">{minifig.name}</h3>
+                              <p className="text-sm text-neutral-500 mb-3">
+                                {minifig.numParts > 0 ? `${minifig.numParts} pieces` : `From ${set.name}`}
+                              </p>
+                              <div className="flex justify-between items-center">
+                                <span className="font-bold">{formatPrice(estimatedPrice)}</span>
+                                <Button variant="outline" size="sm">
+                                  <ShoppingCart className="h-4 w-4 mr-2" />
+                                  Sell
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  ) : set.setNumber === "75192-1" ? (
+                    // Fallback for UCS Millennium Falcon if API doesn't return data
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                      {[
                         { name: "Han Solo (ANH)", rare: true, price: 19.99, imgUrl: "https://www.bricklink.com/ML/sw0862.jpg?1" },
                         { name: "Princess Leia", rare: false, price: 14.99, imgUrl: "https://www.bricklink.com/ML/sw0864.jpg?1" },
                         { name: "Chewbacca", rare: false, price: 16.99, imgUrl: "https://www.bricklink.com/ML/sw0863.jpg?1" },
@@ -1075,42 +1145,34 @@ export default function SetDetails() {
                             </div>
                           </div>
                         </div>
-                      ))
-                    ) : (
-                      // Default sample minifigures for other sets
-                      Array.from({ length: 6 }).map((_, i) => (
-                        <div key={i} className="flex flex-col bg-white border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
-                          <div className="h-48 bg-neutral-100 relative flex items-center justify-center">
-                            <div className="w-32 h-32 bg-neutral-200 rounded-md"></div>
-                            {/* Show status badge */}
-                            {i % 3 === 0 && (
-                              <div className="absolute top-2 right-2 bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-medium">
-                                Rare
-                              </div>
-                            )}
-                          </div>
-                          <div className="p-4">
-                            <h3 className="font-medium">{set.theme} Character #{i+1}</h3>
-                            <p className="text-sm text-neutral-500 mb-3">From {set.name}</p>
-                            <div className="flex justify-between items-center">
-                              <span className="font-bold">{formatPrice((i+1) * 8.99)}</span>
-                              <Button variant="outline" size="sm">
-                                <ShoppingCart className="h-4 w-4 mr-2" />
-                                Sell
-                              </Button>
-                            </div>
-                          </div>
-                        </div>
-                      ))
-                    )}
-                  </div>
+                      ))}
+                    </div>
+                  ) : (
+                    // Fallback for when we have no minifigure data but expect some
+                    <div className="text-center py-10">
+                      <Users className="h-12 w-12 mx-auto text-neutral-300 mb-3" />
+                      <h3 className="text-lg font-medium mb-1">No minifigure data available</h3>
+                      <p className="text-neutral-500 mb-4">We couldn't find minifigure information for this set.</p>
+                      <p className="text-sm text-neutral-400">
+                        Based on the set's theme and piece count, it likely includes minifigures.
+                      </p>
+                    </div>
+                  )}
+                  
+                  {/* Show actual image sources when we have minifigures */}
+                  {minifigures.length > 0 && (
+                    <div className="flex justify-between items-center pt-4 border-t border-neutral-200 mt-6 text-xs text-neutral-400">
+                      <span>Minifigure data from Rebrickable API</span>
+                      <span>Prices shown are estimates and may vary</span>
+                    </div>
+                  )}
                   
                   <div className="bg-neutral-50 p-4 rounded-lg border mt-8">
                     <h3 className="font-medium mb-2">Minifigure Value Analysis</h3>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div>
                         <p className="text-sm text-neutral-500">Total Minifigs</p>
-                        <p className="font-semibold">{set.setNumber === "75192-1" ? 8 : 6}</p>
+                        <p className="font-semibold">{minifigures.length || (set.setNumber === "75192-1" ? 8 : 0)}</p>
                       </div>
                       <div>
                         <p className="text-sm text-neutral-500">Rare Minifigs</p>

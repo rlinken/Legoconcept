@@ -107,13 +107,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             const finalSet = updatedSet || set;
             
             // Fetch minifigures if we have a set number
-            let minifigures = [];
+            let minifigures: Array<{ id: string; name: string; quantity: number; imageUrl: string; }> = [];
             try {
               const minifigData = await rebrickableApi.getSetMinifigures(set.setNumber);
-              minifigures = minifigData.results.map((minifig: any) => ({
-                id: minifig.id,
-                name: minifig.set_name,
-                quantity: minifig.quantity,
+              minifigures = minifigData.results.map((minifig: rebrickableApi.RebrickableMinifig) => ({
+                id: minifig.set_num,
+                name: minifig.name,
+                quantity: 1, // Default quantity
                 imageUrl: minifig.set_img_url
               }));
             } catch (error) {
@@ -565,11 +565,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         // Transform the minifigures to a more frontend-friendly format
-        const minifigures = minifigData.results.map((minifig) => ({
-          id: minifig.id || minifig.set_num,
-          name: minifig.name || minifig.set_name,
+        const minifigures = minifigData.results.map((minifig: rebrickableApi.RebrickableMinifig) => ({
+          id: minifig.set_num, // Use set_num as id
+          name: minifig.name,
           setNumber: minifig.set_num,
-          quantity: minifig.quantity || 1,
+          quantity: 1, // Default quantity
           imageUrl: minifig.set_img_url,
           numParts: minifig.num_parts || 0,
           rarity: minifig.num_parts > 50 ? 'Rare' : '' // Simple heuristic for rarity
