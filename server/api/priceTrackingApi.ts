@@ -1,4 +1,6 @@
-// Interfaces for price tracking
+// In-memory price history (would be a database in production)
+const priceHistoryStore = new Map<string, PriceHistory>();
+
 interface PricePoint {
   date: string;
   price: number;
@@ -11,10 +13,6 @@ interface PriceHistory {
   lastUpdated: string;
 }
 
-// In-memory storage for price history
-// In production, this would be stored in a database
-const priceHistoryStore = new Map<string, PriceHistory>();
-
 /**
  * Adds a new price point to a set's price history
  * @param setNumber The LEGO set number
@@ -22,24 +20,32 @@ const priceHistoryStore = new Map<string, PriceHistory>();
  * @param source The source of the price data (e.g., 'bricklink', 'ebay')
  */
 export function addPricePoint(setNumber: string, price: number, source: string): void {
-  const now = new Date().toISOString();
+  const now = new Date();
+  const today = now.toISOString().split('T')[0];
+  
   const newPricePoint: PricePoint = {
-    date: now,
+    date: today,
     price,
     source
   };
   
-  if (priceHistoryStore.has(setNumber)) {
-    const history = priceHistoryStore.get(setNumber) as PriceHistory;
-    history.pricePoints.push(newPricePoint);
-    history.lastUpdated = now;
-  } else {
-    priceHistoryStore.set(setNumber, {
+  // Get existing history or create new
+  let history = priceHistoryStore.get(setNumber);
+  
+  if (!history) {
+    history = {
       setNumber,
-      pricePoints: [newPricePoint],
-      lastUpdated: now
-    });
+      pricePoints: [],
+      lastUpdated: now.toISOString()
+    };
   }
+  
+  // Add new price point
+  history.pricePoints.push(newPricePoint);
+  history.lastUpdated = now.toISOString();
+  
+  // Save back to store
+  priceHistoryStore.set(setNumber, history);
 }
 
 /**
@@ -62,14 +68,24 @@ export function getCurrentMarketValue(setNumber: string): number | null {
     return null;
   }
   
-  // Get the latest price points (up to 5) to calculate the current value
-  const recentPrices = history.pricePoints
-    .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
-    .slice(0, 5);
+  // Get most recent price points
+  const latestDate = history.pricePoints[history.pricePoints.length - 1].date;
+  const latestPoints = history.pricePoints.filter(pp => pp.date === latestDate);
   
-  // Calculate the average of recent prices
-  const sum = recentPrices.reduce((total, point) => total + point.price, 0);
-  return sum / recentPrices.length;
+  // Calculate weighted average
+  const totalWeight = latestPoints.reduce((sum, pp) => {
+    const weight = pp.source === 'bricklink' ? 0.7 : 
+                   pp.source === 'ebay' ? 0.3 : 0.2;
+    return sum + weight;
+  }, 0);
+  
+  const weightedSum = latestPoints.reduce((sum, pp) => {
+    const weight = pp.source === 'bricklink' ? 0.7 : 
+                   pp.source === 'ebay' ? 0.3 : 0.2;
+    return sum + (pp.price * weight);
+  }, 0);
+  
+  return Math.round((weightedSum / totalWeight) * 100) / 100;
 }
 
 /**
@@ -84,32 +100,40 @@ export function calculateGrowthPercentage(setNumber: string, periodDays = 30): n
     return null;
   }
   
-  const now = new Date();
-  const periodStart = new Date(now.getTime() - (periodDays * 24 * 60 * 60 * 1000));
-  
   // Sort price points by date
-  const sortedPoints = [...history.pricePoints].sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
-  );
+  const sortedPoints = [...history.pricePoints]
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   
-  // Find the closest price point to the period start
-  const startPoints = sortedPoints.filter(
-    point => new Date(point.date) <= periodStart
-  );
-  
-  if (startPoints.length === 0) {
-    return null; // Not enough historical data
-  }
-  
-  const startPrice = startPoints[startPoints.length - 1].price;
+  // Get current value
   const currentValue = getCurrentMarketValue(setNumber);
+  if (!currentValue) return null;
   
-  if (currentValue === null) {
-    return null;
+  // Find price point closest to periodDays ago
+  const now = new Date();
+  const targetDate = new Date(now);
+  targetDate.setDate(targetDate.getDate() - periodDays);
+  
+  // Find the closest date before the target date
+  let closestPoint: PricePoint | null = null;
+  for (const point of sortedPoints) {
+    const pointDate = new Date(point.date);
+    if (pointDate <= targetDate) {
+      closestPoint = point;
+    } else {
+      break;
+    }
   }
   
-  // Calculate percentage growth
-  return ((currentValue - startPrice) / startPrice) * 100;
+  // If no price point found within period, use earliest available
+  if (!closestPoint && sortedPoints.length > 0) {
+    closestPoint = sortedPoints[0];
+  }
+  
+  if (!closestPoint) return null;
+  
+  // Calculate growth percentage
+  const growthPercentage = ((currentValue - closestPoint.price) / closestPoint.price) * 100;
+  return Math.round(growthPercentage * 100) / 100;
 }
 
 /**
@@ -120,22 +144,35 @@ export function calculateGrowthPercentage(setNumber: string, periodDays = 30): n
  * @param days Number of days of history to simulate
  */
 export function simulatePriceHistory(setNumber: string, basePrice: number, days = 90): void {
-  const now = new Date();
-  const sources = ['bricklink', 'ebay', 'marketplace', 'retail'];
+  // Clear existing history
+  priceHistoryStore.delete(setNumber);
   
+  const now = new Date();
+  let currentPrice = basePrice;
+  
+  // Generate price points with realistic fluctuations
   for (let i = days; i >= 0; i--) {
     const date = new Date(now);
     date.setDate(date.getDate() - i);
+    const dateStr = date.toISOString().split('T')[0];
     
-    // Add some random price variation (±10%)
-    const randomFactor = 0.9 + (Math.random() * 0.2); // Between 0.9 and 1.1
+    // Larger trend - overall 5-10% increase over the period
+    const trendFactor = 1 + ((days - i) / days) * (0.05 + Math.random() * 0.05);
     
-    // Add a slight upward trend over time
-    const trendFactor = 1 + (i / days) * 0.1; // Between 1.0 and 1.1
+    // Daily fluctuation - small random changes
+    const fluctuation = 1 + (Math.random() * 0.04) - 0.02; // -2% to +2%
     
-    const price = basePrice * randomFactor * trendFactor;
-    const source = sources[Math.floor(Math.random() * sources.length)];
+    // Price for this date with trend and fluctuation
+    const price = Math.round((basePrice * trendFactor * fluctuation) * 100) / 100;
     
-    addPricePoint(setNumber, Math.round(price * 100) / 100, source);
+    // Add BrickLink price
+    addPricePoint(setNumber, price, 'bricklink');
+    
+    // Add eBay price (slightly different)
+    const ebayPrice = Math.round((price * (1 + (Math.random() * 0.1) - 0.05)) * 100) / 100;
+    addPricePoint(setNumber, ebayPrice, 'ebay');
+    
+    // Update current price for next iteration
+    currentPrice = price;
   }
 }

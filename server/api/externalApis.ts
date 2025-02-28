@@ -1,7 +1,7 @@
 import axios from 'axios';
-import { LegoSet, InsertLegoSet } from '@shared/schema';
+import { InsertLegoSet } from '@shared/schema';
+import { getRebrickableSetData, getThemeName, isSetRetired } from './rebrickableApi';
 
-// Interface for external API responses
 interface BrickLinkPriceData {
   newAvg: number;
   usedAvg: number;
@@ -29,30 +29,30 @@ interface EbaySearchResult {
   }[];
 }
 
-// API integration functions
-
 /**
- * Fetches current price data for a LEGO set from BrickLink
- * @param setNumber The LEGO set number (e.g., "10283")
- * @returns Price data for the set
+ * Fetches price data from BrickLink (simulated)
+ * @param setNumber The LEGO set number
+ * @returns Price data from BrickLink
  */
 export async function getBrickLinkPriceData(setNumber: string): Promise<BrickLinkPriceData> {
-  try {
-    // This would be replaced with actual BrickLink API call
-    // const response = await axios.get(`https://api.bricklink.com/v1/sets/${setNumber}/prices`);
-    // return response.data;
-    
-    // Mock response for development
-    return {
-      newAvg: 89.99,
-      usedAvg: 69.99,
-      currentRetailPrice: 99.99,
-      lastUpdated: new Date().toISOString()
-    };
-  } catch (error) {
-    console.error(`Error fetching BrickLink price data for set ${setNumber}:`, error);
-    throw new Error(`Failed to fetch BrickLink price data for set ${setNumber}`);
-  }
+  // In production, this would be a real API call to BrickLink
+  // For development, we'll simulate a response
+  
+  // Simulate a short delay like a real API
+  await new Promise(resolve => setTimeout(resolve, 300));
+  
+  // Generate random price data
+  const basePrice = 100 + (parseInt(setNumber.substring(0, 2)) * 5);
+  const newAvg = Math.round((basePrice * (1 + Math.random() * 0.5)) * 100) / 100;
+  const usedAvg = Math.round((newAvg * 0.8) * 100) / 100;
+  const currentRetailPrice = Math.round((basePrice * 0.9) * 100) / 100;
+  
+  return {
+    newAvg,
+    usedAvg,
+    currentRetailPrice,
+    lastUpdated: new Date().toISOString()
+  };
 }
 
 /**
@@ -61,25 +61,50 @@ export async function getBrickLinkPriceData(setNumber: string): Promise<BrickLin
  * @returns Data about the set
  */
 export async function getBrickLinkSetData(setNumber: string): Promise<BrickLinkSetData> {
+  // In production, this would be a real API call to BrickLink
+  // For development, we'll simulate a response
+  
+  // Simulate a short delay like a real API
+  await new Promise(resolve => setTimeout(resolve, 500));
+  
+  // Generate data based on set number to ensure consistency
+  const lastDigits = parseInt(setNumber.substring(setNumber.length - 2));
+  const year = 2010 + (lastDigits % 10);
+  const isRetired = year < 2018;
+  
+  // Get some real-ish data from Rebrickable if possible
   try {
-    // This would be replaced with actual BrickLink API call
-    // const response = await axios.get(`https://api.bricklink.com/v1/sets/${setNumber}`);
-    // return response.data;
-    
-    // Mock response for development
-    return {
-      setNumber,
-      name: "NASA Space Shuttle Discovery",
-      year: 2021,
-      theme: "Creator Expert",
-      numParts: 2354,
-      isRetired: false,
-      imageUrl: "https://img.bricklink.com/ItemImage/ON/0/10283-1.png"
-    };
+    const rebrickableData = await getRebrickableSetData(setNumber);
+    if (rebrickableData) {
+      const theme = await getThemeName(rebrickableData.theme_id);
+      
+      return {
+        setNumber,
+        name: rebrickableData.name,
+        year: rebrickableData.year,
+        theme,
+        numParts: rebrickableData.num_parts,
+        isRetired: await isSetRetired(setNumber),
+        imageUrl: rebrickableData.set_img_url
+      };
+    }
   } catch (error) {
-    console.error(`Error fetching BrickLink set data for set ${setNumber}:`, error);
-    throw new Error(`Failed to fetch BrickLink set data for set ${setNumber}`);
+    console.warn(`Couldn't get Rebrickable data for ${setNumber}, using simulated data instead`);
   }
+  
+  // Fallback to simulated data
+  const themes = ['Creator Expert', 'Technic', 'City', 'Star Wars', 'Ideas', 'Architecture'];
+  const themeIndex = parseInt(setNumber.substring(0, 1)) % themes.length;
+  
+  return {
+    setNumber,
+    name: `LEGO ${themes[themeIndex]} Set ${setNumber}`,
+    year,
+    theme: themes[themeIndex],
+    numParts: 500 + (lastDigits * 20),
+    isRetired,
+    imageUrl: `https://img.bricklink.com/ItemImage/SN/0/${setNumber}.png`
+  };
 }
 
 /**
@@ -88,24 +113,39 @@ export async function getBrickLinkSetData(setNumber: string): Promise<BrickLinkS
  * @returns Search results with pricing data
  */
 export async function searchEbayForSet(setNumber: string): Promise<EbaySearchResult> {
-  try {
-    // This would be replaced with actual eBay API call
-    // const response = await axios.get(`https://api.ebay.com/buy/browse/v1/item_summary/search?q=LEGO ${setNumber}`);
-    // return processEbayResponse(response.data);
+  // In production, this would use the eBay API
+  // For development, we'll simulate a response
+  
+  // Simulate a short delay like a real API
+  await new Promise(resolve => setTimeout(resolve, 700));
+  
+  // Base price on the set number to ensure consistency
+  const basePrice = 80 + (parseInt(setNumber.substring(0, 2)) * 5);
+  
+  // Generate random completed listings
+  const completedListings = Array.from({ length: 8 }, (_, i) => {
+    const daysAgo = i * 3;
+    const date = new Date();
+    date.setDate(date.getDate() - daysAgo);
     
-    // Mock response for development
+    const priceVariation = (Math.random() * 0.3) - 0.1; // -10% to +20%
+    const price = Math.round((basePrice * (1 + priceVariation)) * 100) / 100;
+    
     return {
-      averagePrice: 110.50,
-      listingCount: 28,
-      completedListings: [
-        { price: 105.99, date: new Date().toISOString(), condition: "New" },
-        { price: 95.50, date: new Date().toISOString(), condition: "Used" }
-      ]
+      price,
+      date: date.toISOString(),
+      condition: Math.random() > 0.3 ? 'New' : 'Used'
     };
-  } catch (error) {
-    console.error(`Error searching eBay for set ${setNumber}:`, error);
-    throw new Error(`Failed to search eBay for set ${setNumber}`);
-  }
+  });
+  
+  // Calculate average price from completed listings
+  const averagePrice = completedListings.reduce((sum, listing) => sum + listing.price, 0) / completedListings.length;
+  
+  return {
+    averagePrice: Math.round(averagePrice * 100) / 100,
+    listingCount: 10 + Math.floor(Math.random() * 20),
+    completedListings
+  };
 }
 
 /**
@@ -115,26 +155,32 @@ export async function searchEbayForSet(setNumber: string): Promise<EbaySearchRes
  */
 export async function updateLegoSetMarketValue(setNumber: string): Promise<{
   currentValue: number;
-  retailPrice: number;
-  lastUpdated: string;
+  sources: {
+    bricklink: number;
+    ebay: number;
+  };
 }> {
-  try {
-    // Fetch data from multiple sources
-    const brickLinkPriceData = await getBrickLinkPriceData(setNumber);
-    const ebayData = await searchEbayForSet(setNumber);
-    
-    // Calculate weighted average (BrickLink 70%, eBay 30%)
-    const weightedValue = (brickLinkPriceData.newAvg * 0.7) + (ebayData.averagePrice * 0.3);
-    
-    return {
-      currentValue: Math.round(weightedValue * 100) / 100, // Round to 2 decimal places
-      retailPrice: brickLinkPriceData.currentRetailPrice,
-      lastUpdated: new Date().toISOString()
-    };
-  } catch (error) {
-    console.error(`Error updating market value for set ${setNumber}:`, error);
-    throw new Error(`Failed to update market value for set ${setNumber}`);
-  }
+  // Get price data from multiple sources
+  const [bricklinkData, ebayData] = await Promise.all([
+    getBrickLinkPriceData(setNumber),
+    searchEbayForSet(setNumber)
+  ]);
+  
+  // Calculate weighted average from multiple sources
+  // We weigh BrickLink more heavily as it's more specific to LEGO
+  const bricklinkPrice = bricklinkData.newAvg;
+  const ebayPrice = ebayData.averagePrice;
+  
+  const weightedAverage = (bricklinkPrice * 0.7) + (ebayPrice * 0.3);
+  const currentValue = Math.round(weightedAverage * 100) / 100;
+  
+  return {
+    currentValue,
+    sources: {
+      bricklink: bricklinkPrice,
+      ebay: ebayPrice
+    }
+  };
 }
 
 /**
@@ -143,23 +189,22 @@ export async function updateLegoSetMarketValue(setNumber: string): Promise<{
  * @returns Complete set data ready to be added to the database
  */
 export async function getCompleteSetData(setNumber: string): Promise<InsertLegoSet> {
-  try {
-    const brickLinkSetData = await getBrickLinkSetData(setNumber);
-    const marketValueData = await updateLegoSetMarketValue(setNumber);
-    
-    return {
-      setNumber: brickLinkSetData.setNumber,
-      name: brickLinkSetData.name,
-      theme: brickLinkSetData.theme,
-      retailPrice: marketValueData.retailPrice,
-      currentValue: marketValueData.currentValue,
-      releaseYear: brickLinkSetData.year,
-      isRetired: brickLinkSetData.isRetired,
-      pieceCount: brickLinkSetData.numParts,
-      imageUrl: brickLinkSetData.imageUrl
-    };
-  } catch (error) {
-    console.error(`Error fetching complete data for set ${setNumber}:`, error);
-    throw new Error(`Failed to fetch complete data for set ${setNumber}`);
-  }
+  // Get detailed set data from BrickLink
+  const setData = await getBrickLinkSetData(setNumber);
+  
+  // Get market value from multiple sources
+  const marketValueData = await updateLegoSetMarketValue(setNumber);
+  
+  // Combine data from multiple sources
+  return {
+    setNumber: setData.setNumber,
+    name: setData.name,
+    theme: setData.theme,
+    releaseYear: setData.year,
+    pieceCount: setData.numParts,
+    retailPrice: Math.round((marketValueData.currentValue * 0.7) * 100) / 100, // Estimate retail price as 70% of current value
+    currentValue: marketValueData.currentValue,
+    isRetired: setData.isRetired,
+    imageUrl: setData.imageUrl
+  };
 }

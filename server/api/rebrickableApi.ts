@@ -1,6 +1,13 @@
 import axios from 'axios';
 
-// Interface for Rebrickable API responses
+// In a real implementation, these would be environment variables
+// Rebrickable API key would be stored securely
+const REBRICKABLE_API_KEY = 'mock_api_key';
+const REBRICKABLE_API_BASE = 'https://rebrickable.com/api/v3';
+
+// Cache for theme data to reduce API calls
+const themeCache = new Map<number, string>();
+
 interface RebrickableSet {
   set_num: string;
   name: string;
@@ -17,37 +24,37 @@ interface RebrickableTheme {
   parent_id: number;
 }
 
-// For caching theme data to reduce API calls
-const themeCache = new Map<number, string>();
-
 /**
  * Fetches LEGO set data from Rebrickable API
  * @param setNumber The LEGO set number
  * @returns Detailed information about the set
  */
 export async function getRebrickableSetData(setNumber: string): Promise<RebrickableSet | null> {
-  try {
-    // This would be actual API call with your API key
-    // const response = await axios.get(
-    //   `https://rebrickable.com/api/v3/lego/sets/${setNumber}/`,
-    //   { headers: { 'Authorization': `key ${process.env.REBRICKABLE_API_KEY}` } }
-    // );
-    // return response.data;
-    
-    // Mock response for development
-    return {
-      set_num: setNumber,
-      name: "NASA Space Shuttle Discovery",
-      year: 2021,
-      theme_id: 576,
-      num_parts: 2354,
-      set_img_url: "https://cdn.rebrickable.com/media/sets/10283-1/47621.jpg",
-      last_modified_dt: "2021-03-23T17:30:00.315Z"
-    };
-  } catch (error) {
-    console.error(`Error fetching Rebrickable data for set ${setNumber}:`, error);
-    return null;
-  }
+  // In production, this would make a real API call to Rebrickable
+  // For development, we'll simulate a response
+  
+  // Simulate API request delay
+  await new Promise(resolve => setTimeout(resolve, 500));
+  
+  // Parse the set number to generate consistent mock data
+  const lastDigits = parseInt(setNumber.substring(setNumber.length - 2));
+  const year = 2010 + (lastDigits % 10);
+  
+  // Generate theme ID based on first digit
+  const themeId = 100 + (parseInt(setNumber.substring(0, 1)) * 10);
+  
+  // Create a mock Rebrickable set
+  const set: RebrickableSet = {
+    set_num: `${setNumber}-1`,
+    name: `Rebrickable LEGO Set ${setNumber}`,
+    year,
+    theme_id: themeId,
+    num_parts: 500 + (lastDigits * 25),
+    set_img_url: `https://img.bricklink.com/ItemImage/SN/0/${setNumber}.png`,
+    last_modified_dt: new Date().toISOString()
+  };
+  
+  return set;
 }
 
 /**
@@ -58,31 +65,32 @@ export async function getRebrickableSetData(setNumber: string): Promise<Rebricka
 export async function getThemeName(themeId: number): Promise<string> {
   // Check cache first
   if (themeCache.has(themeId)) {
-    return themeCache.get(themeId) as string;
+    return themeCache.get(themeId)!;
   }
   
-  try {
-    // This would be actual API call with your API key
-    // const response = await axios.get(
-    //   `https://rebrickable.com/api/v3/lego/themes/${themeId}/`,
-    //   { headers: { 'Authorization': `key ${process.env.REBRICKABLE_API_KEY}` } }
-    // );
-    // const theme = response.data as RebrickableTheme;
-    
-    // Mock response for development
-    const theme: RebrickableTheme = {
-      id: themeId,
-      name: themeId === 576 ? "Creator Expert" : "Unknown Theme",
-      parent_id: 576
-    };
-    
-    // Cache the result
-    themeCache.set(themeId, theme.name);
-    return theme.name;
-  } catch (error) {
-    console.error(`Error fetching theme data for ID ${themeId}:`, error);
-    return "Unknown Theme";
-  }
+  // In production, this would call the Rebrickable API
+  // For now, we'll simulate a response
+  
+  // Simulate API request delay
+  await new Promise(resolve => setTimeout(resolve, 200));
+  
+  // Define mock themes
+  const themes: Record<number, RebrickableTheme> = {
+    110: { id: 110, name: 'Star Wars', parent_id: 0 },
+    120: { id: 120, name: 'City', parent_id: 0 },
+    130: { id: 130, name: 'Creator Expert', parent_id: 0 },
+    140: { id: 140, name: 'Technic', parent_id: 0 },
+    150: { id: 150, name: 'Ideas', parent_id: 0 },
+    160: { id: 160, name: 'Architecture', parent_id: 0 }
+  };
+  
+  // Find the theme in our mock database or use a default
+  const theme = themes[themeId] || { id: themeId, name: `Theme ${themeId}`, parent_id: 0 };
+  
+  // Store in cache
+  themeCache.set(themeId, theme.name);
+  
+  return theme.name;
 }
 
 /**
@@ -91,21 +99,15 @@ export async function getThemeName(themeId: number): Promise<string> {
  * @returns Boolean indicating if the set is retired
  */
 export async function isSetRetired(setNumber: string): Promise<boolean> {
+  // In production, this would check against the LEGO Shop API or other sources
+  // For now, we'll use a simple rule - sets older than 2018 are retired
+  
   try {
-    // In a real implementation, you'd check:
-    // 1. LEGO Shop API for "retired product" status
-    // 2. Cross-reference with Brickset "EOL" (End of Life) status
-    // 3. Check if it's been over 2 years since release and no longer available at retail
-    
-    // Mock implementation
     const setData = await getRebrickableSetData(setNumber);
-    if (!setData) return false;
-    
-    const currentYear = new Date().getFullYear();
-    // Sets over 3 years old are likely retired
-    return currentYear - setData.year >= 3;
+    return setData ? setData.year < 2018 : false;
   } catch (error) {
     console.error(`Error checking retirement status for set ${setNumber}:`, error);
+    // Default to not retired if we can't determine
     return false;
   }
 }
