@@ -74,17 +74,71 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(sets);
   });
 
-  // GET /api/sets/:id - Get a specific lego set by ID
+  // GET /api/sets/:id - Get a specific lego set by ID with complete details from Rebrickable
   app.get("/api/sets/:id", async (req, res) => {
     const id = parseInt(req.params.id);
     if (isNaN(id)) {
       return res.status(400).json({ message: "Invalid set ID" });
     }
-    const set = await storage.getLegoSet(id);
-    if (!set) {
-      return res.status(404).json({ message: "Set not found" });
+    
+    try {
+      // First get the basic set info from our database
+      const set = await storage.getLegoSet(id);
+      
+      if (!set) {
+        return res.status(404).json({ message: "Set not found" });
+      }
+      
+      // If we have a set number, fetch detailed information from Rebrickable API
+      if (set.setNumber) {
+        try {
+          // Get current data from Rebrickable API
+          const rebrickableSet = await rebrickableApi.getSetByNumber(set.setNumber);
+          
+          if (rebrickableSet) {
+            // Update our stored record with the latest data
+            const updatedSet = await storage.updateLegoSet(id, {
+              pieceCount: rebrickableSet.num_parts || set.pieceCount,
+              releaseYear: rebrickableSet.year || set.releaseYear,
+              imageUrl: rebrickableSet.set_img_url || set.imageUrl
+            });
+            
+            // If we successfully updated, use that, otherwise use original set
+            const finalSet = updatedSet || set;
+            
+            // Fetch minifigures if we have a set number
+            let minifigures = [];
+            try {
+              const minifigData = await rebrickableApi.getSetMinifigures(set.setNumber);
+              minifigures = minifigData.results.map((minifig: any) => ({
+                id: minifig.id,
+                name: minifig.set_name,
+                quantity: minifig.quantity,
+                imageUrl: minifig.set_img_url
+              }));
+            } catch (error) {
+              console.error(`Error fetching minifigures for set ${set.setNumber}:`, error);
+              // Continue even if minifigures couldn't be fetched
+            }
+            
+            // Return the combined data
+            return res.json({
+              ...finalSet,
+              minifigures
+            });
+          }
+        } catch (error) {
+          console.error(`Error fetching Rebrickable data for set ${set.setNumber}:`, error);
+          // Continue to return the basic set data if Rebrickable API fails
+        }
+      }
+      
+      // Return the basic set info if we couldn't enhance it
+      res.json(set);
+    } catch (error) {
+      console.error(`Error getting set ${id}:`, error);
+      res.status(500).json({ message: "Error retrieving set details" });
     }
-    res.json(set);
   });
 
   // GET /api/sets/number/:setNumber - Get a lego set by set number
@@ -492,6 +546,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Error getting price history:", error);
       res.status(500).json({ message: "Failed to get price history" });
+    }
+  });
+  
+  // GET /api/minifigures/:setNumber - Get minifigures for a specific set
+  app.get("/api/minifigures/:setNumber", async (req, res) => {
+    try {
+      const setNumber = req.params.setNumber;
+      if (!setNumber) {
+        return res.status(400).json({ message: "Set number is required" });
+      }
+      
+      try {
+        const minifigData = await rebrickableApi.getSetMinifigures(setNumber);
+        
+        if (!minifigData || !minifigData.results) {
+          return res.json([]);
+        }
+        
+        // Transform the minifigures to a more frontend-friendly format
+        const minifigures = minifigData.results.map((minifig) => ({
+          id: minifig.id || minifig.set_num,
+          name: minifig.name || minifig.set_name,
+          setNumber: minifig.set_num,
+          quantity: minifig.quantity || 1,
+          imageUrl: minifig.set_img_url,
+          numParts: minifig.num_parts || 0,
+          rarity: minifig.num_parts > 50 ? 'Rare' : '' // Simple heuristic for rarity
+        }));
+        
+        res.json(minifigures);
+      } catch (error) {
+        console.error(`Error fetching minifigures for set ${setNumber}:`, error);
+        res.status(500).json({ message: "Failed to fetch minifigures from external API" });
+      }
+    } catch (error) {
+      console.error("Error getting minifigures:", error);
+      res.status(500).json({ message: "Failed to get minifigures" });
     }
   });
 

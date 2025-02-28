@@ -183,9 +183,19 @@ export default function SetDetails() {
     }
   }, [set, priceHistory]);
   
-  // Check if set has minifigures based on theme
+  // Fetch minifigures from Rebrickable API
+  const { data: minifigures = [], isLoading: isLoadingMinifigures } = useQuery<any[]>({
+    queryKey: [`/api/minifigures/${set?.setNumber}`],
+    enabled: !!set?.setNumber,
+  });
+  
+  // Check if set has minifigures based on API response or theme
   useEffect(() => {
-    if (set) {
+    if (minifigures && minifigures.length > 0) {
+      // We have actual minifigure data
+      setHasMinifigures(true);
+    } else if (set) {
+      // Fallback to theme-based detection if API returned no results
       // Certain themes almost always include minifigures
       const minifigThemes = [
         'Star Wars', 'City', 'Harry Potter', 'Marvel', 'DC', 
@@ -206,7 +216,7 @@ export default function SetDetails() {
         setHasMinifigures(set.pieceCount > 100);
       }
     }
-  }, [set]);
+  }, [set, minifigures]);
 
   // Combined price points (real or simulated)
   const allPricePoints = priceHistory.length > 0 ? priceHistory : simulatedPricePoints;
