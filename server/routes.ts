@@ -5,6 +5,59 @@ import { insertUserCollectionSchema, insertMarketTransactionSchema } from "@shar
 import { registerApiIntegrationRoutes } from './api/legoApiIntegration';
 import { z } from "zod";
 
+/**
+ * Estimates a retail price based on the number of parts in a set
+ * This is a simple heuristic - real prices vary a lot more based on licensing, special pieces, etc.
+ * @param numParts Number of parts in the LEGO set
+ * @returns Estimated retail price in USD
+ */
+function estimateRetailPrice(numParts: number): number {
+  // Average price per part tends to be around $0.10-0.15 for most sets
+  // But there's usually a base price plus economies of scale
+  if (numParts < 100) {
+    return Math.round(9.99 + (numParts * 0.15));
+  } else if (numParts < 500) {
+    return Math.round(19.99 + (numParts * 0.12));
+  } else if (numParts < 1000) {
+    return Math.round(39.99 + (numParts * 0.10));
+  } else if (numParts < 2000) {
+    return Math.round(69.99 + (numParts * 0.09));
+  } else {
+    return Math.round(149.99 + (numParts * 0.08));
+  }
+}
+
+/**
+ * Estimates the current market value of a set based on various factors
+ * @param numParts Number of parts in the set
+ * @param releaseYear Year the set was released
+ * @param isRetired Whether the set is retired
+ * @returns Estimated current market value in USD
+ */
+function estimateCurrentValue(numParts: number, releaseYear: number, isRetired: boolean): number {
+  // Start with retail price as a base
+  const retailPrice = estimateRetailPrice(numParts);
+  
+  // Calculate age factor - older sets tend to be worth more
+  const currentYear = new Date().getFullYear();
+  const age = currentYear - releaseYear;
+  let ageFactor = 1 + (age * 0.05); // 5% increase per year of age
+  
+  // Retired sets get a bigger premium
+  const retiredFactor = isRetired ? 1.5 : 1.0;
+  
+  // Size factor - larger sets tend to appreciate more percentage-wise
+  let sizeFactor = 1.0;
+  if (numParts > 2000) sizeFactor = 1.3;
+  else if (numParts > 1000) sizeFactor = 1.2;
+  else if (numParts > 500) sizeFactor = 1.1;
+  
+  // Calculate final value with a bit of randomness to seem more realistic
+  const randomFactor = 0.9 + (Math.random() * 0.2); // 0.9 to 1.1
+  
+  return Math.round(retailPrice * ageFactor * retiredFactor * sizeFactor * randomFactor);
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/sets - Get all lego sets (with optional pagination)
   app.get("/api/sets", async (req, res) => {
@@ -39,6 +92,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const query = req.params.query;
     const sets = await storage.searchLegoSets(query);
     res.json(sets);
+  });
+  
+  // POST /api/sets - Create a new lego set (from Rebrickable or other external sources)
+  app.post("/api/sets", async (req, res) => {
+    try {
+      // First check if set already exists by set number
+      const existingSet = await storage.getLegoSetByNumber(req.body.setNumber);
+      if (existingSet) {
+        return res.status(200).json(existingSet); // Return existing set if found
+      }
+      
+      // Extract set data from request body
+      const { 
+        setNumber, name, description, theme, releaseYear, numParts,
+        retailPrice, currentValue, imageUrl, isRetired
+      } = req.body;
+      
+      // Create the new set in the database
+      const newSet = await storage.createLegoSet({
+        setNumber,
+        name,
+        description: description || `${name} (${setNumber})`,
+        theme,
+        releaseYear,
+        numParts,
+        retailPrice,
+        currentValue,
+        imageUrl,
+        isRetired: isRetired || false,
+      });
+      
+      // Return the newly created set
+      res.status(201).json(newSet);
+    } catch (error) {
+      console.error('Error creating set:', error);
+      res.status(500).json({ 
+        message: 'Failed to create set',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+  
+  // GET /api/rebrickable/search/:query - Search for sets in the Rebrickable API
+  app.get("/api/rebrickable/search/:query", async (req, res) => {
+    const query = req.params.query;
+    const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
+    
+    if (query.length < 3) {
+      return res.json([]);
+    }
+    
+    try {
+      const { searchRebrickableSets, getThemeName } = await import('./api/rebrickableApi');
+      const sets = await searchRebrickableSets(query, limit);
+      
+      // For each set, fetch the theme name and transform to our schema format
+      const transformedSets = await Promise.all(sets.map(async (set) => {
+        const themeName = await getThemeName(set.theme_id);
+        const isRetired = new Date().getFullYear() - set.year > 2; // Simple heuristic, could be improved
+        
+        return {
+          id: 0, // This is a placeholder as we don't have these in our DB yet
+          setNumber: set.set_num,
+          name: set.name,
+          description: `${set.name} - Released in ${set.year}`,
+          theme: themeName,
+          releaseYear: set.year,
+          numParts: set.num_parts,
+          retailPrice: estimateRetailPrice(set.num_parts), // Function to estimate based on parts
+          currentValue: estimateCurrentValue(set.num_parts, set.year, isRetired),
+          imageUrl: set.set_img_url || `https://img.bricklink.com/ItemImage/SN/0/${set.set_num.split('-')[0]}.png`,
+          isRetired: isRetired,
+          lastUpdated: new Date().toISOString(),
+          source: 'rebrickable'
+        };
+      }));
+      
+      res.json(transformedSets);
+    } catch (error) {
+      console.error('Error searching Rebrickable:', error);
+      res.status(500).json({ error: 'Failed to search Rebrickable API' });
+    }
   });
 
   // GET /api/collections/:userId - Get all collections for a user

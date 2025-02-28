@@ -24,6 +24,41 @@ interface RebrickableTheme {
 }
 
 /**
+ * Searches for LEGO sets by name or set number
+ * @param query The search query (name or set number)
+ * @param limit Maximum number of results to return
+ * @returns Array of matching sets
+ */
+export async function searchRebrickableSets(query: string, limit: number = 10): Promise<RebrickableSet[]> {
+  try {
+    // Format the query to handle different search patterns
+    // It could be a set number, partial number, or set name
+    const searchQuery = query.trim();
+    
+    // Make API call to Rebrickable search endpoint
+    const response = await axios.get(`${REBRICKABLE_API_BASE}/lego/sets/`, {
+      headers: {
+        'Authorization': `key ${REBRICKABLE_API_KEY}`
+      },
+      params: {
+        search: searchQuery,
+        page_size: limit,
+        ordering: '-year' // Show newest sets first
+      }
+    });
+    
+    if (response.status === 200 && response.data.results) {
+      return response.data.results as RebrickableSet[];
+    }
+    
+    return [];
+  } catch (error) {
+    console.warn(`Error searching Rebrickable for query "${query}":`, error);
+    return [];
+  }
+}
+
+/**
  * Fetches LEGO set data from Rebrickable API
  * @param setNumber The LEGO set number
  * @returns Detailed information about the set

@@ -77,7 +77,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
   });
 
   const { data: searchResults = [], isLoading: isSearching } = useQuery<LegoSet[]>({
-    queryKey: [`/api/sets/search/${searchTerm}`],
+    queryKey: [`/api/rebrickable/search/${searchTerm}`],
     enabled: searchTerm.length > 2,
   });
 
@@ -123,13 +123,56 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
     addCollectionMutation.mutate(data);
   };
 
-  const handleSetSelection = (set: LegoSet) => {
+  // Add mutation to save a set from Rebrickable to our database
+  const saveSetMutation = useMutation({
+    mutationFn: async (set: LegoSet) => {
+      return await apiRequest("POST", "/api/sets", set);
+    },
+    onSuccess: (newSet: LegoSet) => {
+      // Update our selected set with the ID from the database
+      setSelectedSet(newSet);
+      form.setValue("setId", newSet.id);
+      
+      // Show success notification
+      toast({
+        title: "Set added to database",
+        description: `${newSet.name} has been added to our database.`,
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to add set to database: ${error.message}`,
+        variant: "destructive",
+      });
+    }
+  });
+
+  const handleSetSelection = async (set: LegoSet) => {
     setSelectedSet(set);
-    form.setValue("setId", set.id);
+    
+    // If the set has an ID of 0, it came from Rebrickable and needs to be saved to our database
+    if (set.id === 0) {
+      // Show loading state
+      toast({
+        title: "Adding set to database",
+        description: "Please wait while we add this set to our database...",
+      });
+      
+      // Try to save to our database first
+      saveSetMutation.mutate(set);
+    } else {
+      // Set is already in our database, just use it
+      form.setValue("setId", set.id);
+    }
+    
+    // Populate form with set data
     form.setValue("purchasePrice", set.retailPrice);
     if (form.getValues("forSale")) {
       form.setValue("askingPrice", set.currentValue);
     }
+    
+    // Clear search term
     setSearchTerm("");
   };
 
