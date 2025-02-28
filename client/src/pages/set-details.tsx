@@ -20,6 +20,8 @@ import {
   Clock,
   ChevronLeft,
   ChevronRight,
+  Search,
+  Plus,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -229,6 +231,9 @@ export default function SetDetails() {
           <TabsTrigger value="parts" className="px-6 py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto">
             Parts List
           </TabsTrigger>
+          <TabsTrigger value="minifigures" className="px-6 py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto">
+            Minifigures
+          </TabsTrigger>
           <TabsTrigger value="marketplace" className="px-6 py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto">
             Marketplace
           </TabsTrigger>
@@ -421,6 +426,83 @@ export default function SetDetails() {
           </Card>
         </TabsContent>
         
+        {/* Minifigures Tab */}
+        <TabsContent value="minifigures" className="p-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Minifigures</CardTitle>
+              <CardDescription>
+                Collectible minifigures included in this set
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {/* Sample minifigures - in a real implementation these would come from API */}
+                  {Array.from({ length: 6 }).map((_, i) => (
+                    <div key={i} className="flex flex-col bg-white border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+                      <div className="h-48 bg-neutral-100 relative flex items-center justify-center">
+                        <div className="w-32 h-32 bg-neutral-200 rounded-md"></div>
+                        {/* Show status badge */}
+                        {i % 3 === 0 && (
+                          <div className="absolute top-2 right-2 bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-medium">
+                            Rare
+                          </div>
+                        )}
+                      </div>
+                      <div className="p-4">
+                        <h3 className="font-medium">{set.theme} Character #{i+1}</h3>
+                        <p className="text-sm text-neutral-500 mb-3">From {set.name}</p>
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold">{formatPrice((i+1) * 8.99)}</span>
+                          <Button variant="outline" size="sm">
+                            <ShoppingCart className="h-4 w-4 mr-2" />
+                            Sell
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                
+                <div className="bg-neutral-50 p-4 rounded-lg border mt-8">
+                  <h3 className="font-medium mb-2">Minifigure Value Analysis</h3>
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div>
+                      <p className="text-sm text-neutral-500">Total Minifigs</p>
+                      <p className="font-semibold">{6}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-neutral-500">Rare Minifigs</p>
+                      <p className="font-semibold">{2}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-neutral-500">Total Value</p>
+                      <p className="font-semibold">{formatPrice(8.99 * 21)}</p>
+                    </div>
+                    <div>
+                      <p className="text-sm text-neutral-500">% of Set Value</p>
+                      <p className="font-semibold">{Math.round((8.99 * 21) / set.currentValue * 100)}%</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+            <CardFooter>
+              <div className="w-full flex justify-between">
+                <Button variant="outline">
+                  <Search className="h-4 w-4 mr-2" />
+                  Find Similar
+                </Button>
+                <Button variant="default">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add to Collection
+                </Button>
+              </div>
+            </CardFooter>
+          </Card>
+        </TabsContent>
+        
         {/* Marketplace Tab */}
         <TabsContent value="marketplace" className="p-6">
           <Card>
@@ -549,6 +631,7 @@ function SetDetailsLoading() {
       {/* Tabs skeleton */}
       <div className="bg-white rounded-lg shadow-sm">
         <div className="border-b px-6 py-3 flex space-x-6">
+          <Skeleton className="h-6 w-20" />
           <Skeleton className="h-6 w-20" />
           <Skeleton className="h-6 w-20" />
           <Skeleton className="h-6 w-20" />
