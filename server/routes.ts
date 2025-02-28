@@ -493,6 +493,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to search sets", error: String(error) });
     }
   });
+  
+  // Add a LEGO set from Rebrickable to a user's collection
+  app.post("/api/collections/add-from-rebrickable", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Authentication required" });
+      }
+      
+      const { setNumber, purchasePrice, purchaseDate, condition } = req.body;
+      
+      if (!setNumber) {
+        return res.status(400).json({ message: "Set number is required" });
+      }
+      
+      // First, check if we already have this set in our database
+      let legoSet = await storage.getLegoSetByNumber(setNumber);
+      
+      // If not, fetch it from Rebrickable and add it to our database
+      if (!legoSet) {
+        const rebrickableSetData = await rebrickableApi.getSetByNumber(setNumber);
+        if (!rebrickableSetData) {
+          return res.status(404).json({ message: "Set not found in Rebrickable" });
+        }
+        
+        // Convert Rebrickable data to our format and insert into database
+        const insertLegoSet = await rebrickableApi.convertToLegoSet(rebrickableSetData);
+        legoSet = await storage.createLegoSet(insertLegoSet);
+      }
+      
+      // Add the set to the user's collection
+      const collectionItem = await storage.createUserCollection({
+        userId: req.user!.id,
+        setId: legoSet.id,
+        purchasePrice: purchasePrice || legoSet.retailPrice,
+        purchaseDate: purchaseDate || new Date().toISOString().slice(0, 10),
+        condition: condition || "new",
+        forSale: false,
+      });
+      
+      // Return the collection item with the LEGO set details
+      const collection = await storage.getUserCollection(collectionItem.id);
+      res.status(201).json(collection);
+    } catch (error) {
+      console.error("Error adding set from Rebrickable:", error);
+      res.status(500).json({ message: "Failed to add set from Rebrickable" });
+    }
+  });
 
   app.get("/api/rebrickable/sets/:setNumber", async (req, res) => {
     try {

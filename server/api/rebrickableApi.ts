@@ -15,6 +15,12 @@ const rebrickableClient = axios.create({
   },
 });
 
+// Log API key availability during startup
+console.log(`Rebrickable API Key available: ${Boolean(REBRICKABLE_API_KEY)}`);
+if (!REBRICKABLE_API_KEY) {
+  console.warn('WARNING: REBRICKABLE_API_KEY environment variable is not set. API requests will fail.');
+}
+
 // Rate limiting and caching logic
 const requestCache = new Map();
 const REQUEST_CACHE_TTL = 3600000; // 1 hour in milliseconds
