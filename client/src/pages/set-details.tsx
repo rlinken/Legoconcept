@@ -910,8 +910,11 @@ export default function SetDetails() {
                       {/* Parts summary information */}
                       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-4 border-t border-neutral-200 mt-6 gap-4">
                         <div>
-                          <p className="text-sm text-neutral-500">Total Parts: <span className="font-medium">{totalPieces.toLocaleString()}</span></p>
-                          <p className="text-sm text-neutral-500">Unique Parts: <span className="font-medium">{allParts.length.toLocaleString()}</span></p>
+                          <p className="text-sm text-neutral-500">Total Parts: <span className="font-medium">{actualPieceCount.toLocaleString()}</span></p>
+                          <p className="text-sm text-neutral-500">Unique Parts Shown: <span className="font-medium">{allParts.length.toLocaleString()}</span></p>
+                          {actualPieceCount > displayedPiecesCount && (
+                            <p className="text-xs text-amber-600">Showing sample parts only. This set has {actualPieceCount.toLocaleString()} total pieces.</p>
+                          )}
                         </div>
                         <div className="flex items-center gap-4">
                           <div className="text-right">
