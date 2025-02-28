@@ -460,9 +460,9 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
               <Button 
                 type="submit"
                 className="bg-accent text-white hover:bg-accent/90"
-                disabled={addCollectionMutation.isPending || !selectedSet}
+                disabled={addCollectionMutation.isPending || !selectedSet || saveSetMutation.isPending}
               >
-                {addCollectionMutation.isPending ? "Adding..." : "Add to Collection"}
+                {addCollectionMutation.isPending || saveSetMutation.isPending ? "Adding..." : "Add to Collection"}
               </Button>
             </DialogFooter>
           </form>

@@ -182,10 +182,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/collections - Create a new collection item
   app.post("/api/collections", async (req, res) => {
     try {
-      const collection = insertUserCollectionSchema.parse(req.body);
+      // Convert the purchaseDate string to a Date object if it's a string
+      const body = { ...req.body };
+      if (typeof body.purchaseDate === 'string') {
+        body.purchaseDate = new Date(body.purchaseDate);
+      }
+      
+      const collection = insertUserCollectionSchema.parse(body);
       const newCollection = await storage.createUserCollection(collection);
-      res.status(201).json(newCollection);
+      
+      // Return the complete data with the associated lego set for convenience
+      const collectionWithSet = {
+        ...newCollection,
+        legoSet: await storage.getLegoSet(newCollection.setId)
+      };
+      
+      res.status(201).json(collectionWithSet);
     } catch (error) {
+      console.error('Collection creation error:', error);
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: "Invalid collection data", errors: error.errors });
       }
