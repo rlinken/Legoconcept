@@ -38,9 +38,9 @@ export default function Dashboard() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-heading font-bold">My Collection</h2>
           <Link href="/collection">
-            <div className="text-primary hover:underline text-sm font-medium cursor-pointer">
+            <a className="text-accent hover:underline text-sm font-medium">
               View All Collection
-            </div>
+            </a>
           </Link>
         </div>
         
@@ -63,9 +63,9 @@ export default function Dashboard() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-heading font-bold">Marketplace Highlights</h2>
           <Link href="/marketplace">
-            <div className="text-primary hover:underline text-sm font-medium cursor-pointer">
+            <a className="text-accent hover:underline text-sm font-medium">
               View All Listings
-            </div>
+            </a>
           </Link>
         </div>
         
@@ -94,9 +94,9 @@ export default function Dashboard() {
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-heading font-bold">Market Trends</h2>
           <Link href="/trends">
-            <div className="text-primary hover:underline text-sm font-medium cursor-pointer">
+            <a className="text-accent hover:underline text-sm font-medium">
               View Complete Analysis
-            </div>
+            </a>
           </Link>
         </div>
         
