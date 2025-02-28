@@ -792,37 +792,90 @@ export default function SetDetails() {
               <div className="mb-6">
                 {/* Define part categories for filtering */}
                 {(() => {
-                  // Define mock part data with categories
-                  const partsByCategory = {
-                    bricks: [
-                      { name: 'Brick 2 x 4', id: '3001', category: 'bricks', color: 'Black', quantity: 2, price: 0.47 },
-                      { name: 'Brick 1 x 1', id: '3005', category: 'bricks', color: 'Red', quantity: 6, price: 0.12 },
-                      { name: 'Brick 2 x 2', id: '3003', category: 'bricks', color: 'Blue', quantity: 4, price: 0.24 }
-                    ],
-                    plates: [
-                      { name: 'Plate 2 x 3', id: '3021', category: 'plates', color: 'White', quantity: 5, price: 0.26 },
-                      { name: 'Plate 1 x 2', id: '3023', category: 'plates', color: 'Yellow', quantity: 8, price: 0.14 },
-                      { name: 'Hinge Plate 1 x 2', id: '4276', category: 'plates', color: 'Dark Bluish Gray', quantity: 2, price: 0.18 }
-                    ],
-                    tiles: [
-                      { name: 'Tile 2 x 2', id: '3068b', category: 'tiles', color: 'Green', quantity: 4, price: 0.22 },
-                      { name: 'Tile 1 x 1', id: '3070b', category: 'tiles', color: 'White', quantity: 10, price: 0.08 }
-                    ],
-                    technic: [
-                      { name: 'Technic Pin', id: '2780', category: 'technic', color: 'Black', quantity: 12, price: 0.06 },
-                      { name: 'Technic Beam 1 x 4', id: '2825', category: 'technic', color: 'Light Bluish Gray', quantity: 4, price: 0.16 }
-                    ],
-                    minifig: [
-                      { name: 'Minifig Head', id: '3626c', category: 'minifig', color: 'Yellow', quantity: 2, price: 0.58 },
-                      { name: 'Minifig Torso', id: '973', category: 'minifig', color: 'Yellow', quantity: 2, price: 0.85 }
-                    ],
-                    special: [
-                      { name: 'Window Frame 1 x 2 x 2', id: '60592', category: 'special', color: 'White', quantity: 2, price: 0.45 },
-                      { name: 'Bracket 1 x 2 - 1 x 2', id: '99207', category: 'special', color: 'Light Bluish Gray', quantity: 3, price: 0.22 },
-                      { name: 'Cone 1 x 1', id: '4589b', category: 'special', color: 'Red', quantity: 2, price: 0.16 },
-                      { name: 'Slope 45° 2 x 2', id: '3039', category: 'special', color: 'Blue', quantity: 4, price: 0.19 }
-                    ]
-                  };
+                  // Define part data with categories - specific to the set
+                  const partsByCategory = set.setNumber === "75192-1" ? 
+                    // UCS Millennium Falcon parts by category
+                    {
+                      bricks: [
+                        { name: 'Brick 2 x 4', id: '3001', category: 'bricks', color: 'Light Bluish Gray', quantity: 87, price: 0.22 },
+                        { name: 'Brick 1 x 4', id: '3010', category: 'bricks', color: 'Light Bluish Gray', quantity: 74, price: 0.18 },
+                        { name: 'Brick 1 x 6', id: '3009', category: 'bricks', color: 'Light Bluish Gray', quantity: 29, price: 0.25 },
+                        { name: 'Brick 1 x 1 Round', id: '3062', category: 'bricks', color: 'Light Bluish Gray', quantity: 153, price: 0.05 },
+                        { name: 'Brick Corner 1 x 2 x 2', id: '2357', category: 'bricks', color: 'Light Bluish Gray', quantity: 46, price: 0.12 },
+                        { name: 'Brick 2 x 3', id: '3002', category: 'bricks', color: 'Light Bluish Gray', quantity: 28, price: 0.18 },
+                        { name: 'Brick 1 x 2', id: '3004', category: 'bricks', color: 'Light Bluish Gray', quantity: 67, price: 0.12 }
+                      ],
+                      plates: [
+                        { name: 'Plate 2 x 3', id: '3021', category: 'plates', color: 'Light Bluish Gray', quantity: 75, price: 0.15 },
+                        { name: 'Plate 2 x 2', id: '3022', category: 'plates', color: 'Light Bluish Gray', quantity: 142, price: 0.10 },
+                        { name: 'Plate 1 x 4', id: '3710', category: 'plates', color: 'Light Bluish Gray', quantity: 96, price: 0.14 },
+                        { name: 'Plate 1 x 1 Round', id: '6141', category: 'plates', color: 'Light Bluish Gray', quantity: 88, price: 0.05 },
+                        { name: 'Plate 1 x 6', id: '3666', category: 'plates', color: 'Light Bluish Gray', quantity: 56, price: 0.18 },
+                        { name: 'Plate 1 x 2', id: '3023', category: 'plates', color: 'Light Bluish Gray', quantity: 181, price: 0.08 },
+                        { name: 'Plate 1 x 1', id: '3024', category: 'plates', color: 'Light Bluish Gray', quantity: 124, price: 0.04 },
+                        { name: 'Plate 4 x 6', id: '3032', category: 'plates', color: 'Light Bluish Gray', quantity: 24, price: 0.35 }
+                      ],
+                      tiles: [
+                        { name: 'Tile 1 x 1 with Groove', id: '3070b', category: 'tiles', color: 'Light Bluish Gray', quantity: 119, price: 0.05 },
+                        { name: 'Tile 1 x 2 with Groove', id: '63868', category: 'tiles', color: 'Light Bluish Gray', quantity: 54, price: 0.08 },
+                        { name: 'Tile 2 x 2 with Groove', id: '3068b', category: 'tiles', color: 'Light Bluish Gray', quantity: 46, price: 0.12 },
+                        { name: 'Tile 1 x 4', id: '2431', category: 'tiles', color: 'Light Bluish Gray', quantity: 36, price: 0.14 },
+                        { name: 'Tile Round 2 x 2', id: '14769', category: 'tiles', color: 'Light Bluish Gray', quantity: 24, price: 0.12 }
+                      ],
+                      technic: [
+                        { name: 'Technic Pin with Friction', id: '2780', category: 'technic', color: 'Black', quantity: 232, price: 0.06 },
+                        { name: 'Technic Pin Long', id: '6558', category: 'technic', color: 'Black', quantity: 65, price: 0.08 },
+                        { name: 'Technic Axle 2 Notched', id: '32062', category: 'technic', color: 'Black', quantity: 74, price: 0.08 },
+                        { name: 'Technic Pin 1/2', id: '4274', category: 'technic', color: 'Black', quantity: 98, price: 0.05 },
+                        { name: 'Technic Axle 7', id: '32034', category: 'technic', color: 'Black', quantity: 18, price: 0.32 },
+                        { name: 'Technic Panel 3 Large Smooth', id: '87561', category: 'technic', color: 'Light Bluish Gray', quantity: 16, price: 0.45 }
+                      ],
+                      minifig: [
+                        { name: 'Minifig Lightsaber Hilt', id: '30377', category: 'minifig', color: 'Pearl Dark Gray', quantity: 2, price: 0.25 },
+                        { name: 'Minifig Hand', id: '3816', category: 'minifig', color: 'Reddish Brown', quantity: 2, price: 0.15 },
+                        { name: 'Minifig Head Chewbacca Pattern', id: '3626bpb0641', category: 'minifig', color: 'Reddish Brown', quantity: 1, price: 2.50 },
+                        { name: 'Minifig Hips and Legs Han Solo Pattern', id: '970c00pb0557', category: 'minifig', color: 'Dark Blue', quantity: 1, price: 1.75 },
+                        { name: 'Minifig Torso Han Solo Pattern', id: '973pb1091c01', category: 'minifig', color: 'White', quantity: 1, price: 2.25 }
+                      ],
+                      special: [
+                        { name: 'Bar 4L Light Saber Blade', id: '30374', category: 'special', color: 'Transparent Blue', quantity: 1, price: 0.20 },
+                        { name: 'Bar 4L Light Saber Blade', id: '30374', category: 'special', color: 'Transparent Green', quantity: 1, price: 0.20 },
+                        { name: 'Dish 10 x 10 Inverted', id: '30061', category: 'special', color: 'Light Bluish Gray', quantity: 2, price: 3.50 },
+                        { name: 'Wedge 4 x 4 Triple Curved', id: '43708', category: 'special', color: 'Light Bluish Gray', quantity: 8, price: 1.20 },
+                        { name: 'Cylinder Hemisphere 2 x 2', id: '44359', category: 'special', color: 'Transparent', quantity: 2, price: 0.95 }
+                      ]
+                    } : 
+                    // Default parts for other sets
+                    {
+                      bricks: [
+                        { name: 'Brick 2 x 4', id: '3001', category: 'bricks', color: 'Black', quantity: 2, price: 0.47 },
+                        { name: 'Brick 1 x 1', id: '3005', category: 'bricks', color: 'Red', quantity: 6, price: 0.12 },
+                        { name: 'Brick 2 x 2', id: '3003', category: 'bricks', color: 'Blue', quantity: 4, price: 0.24 }
+                      ],
+                      plates: [
+                        { name: 'Plate 2 x 3', id: '3021', category: 'plates', color: 'White', quantity: 5, price: 0.26 },
+                        { name: 'Plate 1 x 2', id: '3023', category: 'plates', color: 'Yellow', quantity: 8, price: 0.14 },
+                        { name: 'Hinge Plate 1 x 2', id: '4276', category: 'plates', color: 'Dark Bluish Gray', quantity: 2, price: 0.18 }
+                      ],
+                      tiles: [
+                        { name: 'Tile 2 x 2', id: '3068b', category: 'tiles', color: 'Green', quantity: 4, price: 0.22 },
+                        { name: 'Tile 1 x 1', id: '3070b', category: 'tiles', color: 'White', quantity: 10, price: 0.08 }
+                      ],
+                      technic: [
+                        { name: 'Technic Pin', id: '2780', category: 'technic', color: 'Black', quantity: 12, price: 0.06 },
+                        { name: 'Technic Beam 1 x 4', id: '2825', category: 'technic', color: 'Light Bluish Gray', quantity: 4, price: 0.16 }
+                      ],
+                      minifig: [
+                        { name: 'Minifig Head', id: '3626c', category: 'minifig', color: 'Yellow', quantity: 2, price: 0.58 },
+                        { name: 'Minifig Torso', id: '973', category: 'minifig', color: 'Yellow', quantity: 2, price: 0.85 }
+                      ],
+                      special: [
+                        { name: 'Window Frame 1 x 2 x 2', id: '60592', category: 'special', color: 'White', quantity: 2, price: 0.45 },
+                        { name: 'Bracket 1 x 2 - 1 x 2', id: '99207', category: 'special', color: 'Light Bluish Gray', quantity: 3, price: 0.22 },
+                        { name: 'Cone 1 x 1', id: '4589b', category: 'special', color: 'Red', quantity: 2, price: 0.16 },
+                        { name: 'Slope 45° 2 x 2', id: '3039', category: 'special', color: 'Blue', quantity: 4, price: 0.19 }
+                      ]
+                    };
 
                   // Flatten the parts array for "all" category
                   const allParts = Object.values(partsByCategory).flat();
@@ -948,31 +1001,75 @@ export default function SetDetails() {
               <CardContent>
                 <div className="space-y-6">
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {/* Sample minifigures - in a real implementation these would come from API */}
-                    {Array.from({ length: 6 }).map((_, i) => (
-                      <div key={i} className="flex flex-col bg-white border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
-                        <div className="h-48 bg-neutral-100 relative flex items-center justify-center">
-                          <div className="w-32 h-32 bg-neutral-200 rounded-md"></div>
-                          {/* Show status badge */}
-                          {i % 3 === 0 && (
-                            <div className="absolute top-2 right-2 bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-medium">
-                              Rare
+                    {/* Millennium Falcon 75192-1 accurate minifigures */}
+                    {set.setNumber === "75192-1" ? (
+                      // UCS Millennium Falcon minifigures
+                      [
+                        { name: "Han Solo (ANH)", rare: true, price: 19.99, imgUrl: "https://www.bricklink.com/ML/sw0862.jpg?1" },
+                        { name: "Princess Leia", rare: false, price: 14.99, imgUrl: "https://www.bricklink.com/ML/sw0864.jpg?1" },
+                        { name: "Chewbacca", rare: false, price: 16.99, imgUrl: "https://www.bricklink.com/ML/sw0863.jpg?1" },
+                        { name: "C-3PO", rare: false, price: 12.99, imgUrl: "https://www.bricklink.com/ML/sw0860.jpg?1" },
+                        { name: "Older Han Solo", rare: true, price: 18.99, imgUrl: "https://www.bricklink.com/ML/sw0867.jpg?1" },
+                        { name: "Rey", rare: false, price: 11.99, imgUrl: "https://www.bricklink.com/ML/sw0866.jpg?1" },
+                        { name: "Finn", rare: false, price: 12.99, imgUrl: "https://www.bricklink.com/ML/sw0868.jpg?1" },
+                        { name: "BB-8", rare: true, price: 15.99, imgUrl: "https://www.bricklink.com/ML/sw0661a.jpg?1" }
+                      ].map((minifig, i) => (
+                        <div key={i} className="flex flex-col bg-white border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+                          <div className="h-48 bg-neutral-100 relative flex items-center justify-center">
+                            <img 
+                              src={minifig.imgUrl} 
+                              alt={minifig.name}
+                              className="w-32 h-32 object-contain"
+                              onError={(e) => {
+                                (e.target as HTMLImageElement).src = 'https://placehold.co/100x100/e2e8f0/a3a3a3?text=Minifig';
+                              }}
+                            />
+                            {minifig.rare && (
+                              <div className="absolute top-2 right-2 bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-medium">
+                                Rare
+                              </div>
+                            )}
+                          </div>
+                          <div className="p-4">
+                            <h3 className="font-medium">{minifig.name}</h3>
+                            <p className="text-sm text-neutral-500 mb-3">From {set.name}</p>
+                            <div className="flex justify-between items-center">
+                              <span className="font-bold">{formatPrice(minifig.price)}</span>
+                              <Button variant="outline" size="sm">
+                                <ShoppingCart className="h-4 w-4 mr-2" />
+                                Sell
+                              </Button>
                             </div>
-                          )}
-                        </div>
-                        <div className="p-4">
-                          <h3 className="font-medium">{set.theme} Character #{i+1}</h3>
-                          <p className="text-sm text-neutral-500 mb-3">From {set.name}</p>
-                          <div className="flex justify-between items-center">
-                            <span className="font-bold">{formatPrice((i+1) * 8.99)}</span>
-                            <Button variant="outline" size="sm">
-                              <ShoppingCart className="h-4 w-4 mr-2" />
-                              Sell
-                            </Button>
                           </div>
                         </div>
-                      </div>
-                    ))}
+                      ))
+                    ) : (
+                      // Default sample minifigures for other sets
+                      Array.from({ length: 6 }).map((_, i) => (
+                        <div key={i} className="flex flex-col bg-white border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
+                          <div className="h-48 bg-neutral-100 relative flex items-center justify-center">
+                            <div className="w-32 h-32 bg-neutral-200 rounded-md"></div>
+                            {/* Show status badge */}
+                            {i % 3 === 0 && (
+                              <div className="absolute top-2 right-2 bg-amber-100 text-amber-800 px-2 py-1 rounded text-xs font-medium">
+                                Rare
+                              </div>
+                            )}
+                          </div>
+                          <div className="p-4">
+                            <h3 className="font-medium">{set.theme} Character #{i+1}</h3>
+                            <p className="text-sm text-neutral-500 mb-3">From {set.name}</p>
+                            <div className="flex justify-between items-center">
+                              <span className="font-bold">{formatPrice((i+1) * 8.99)}</span>
+                              <Button variant="outline" size="sm">
+                                <ShoppingCart className="h-4 w-4 mr-2" />
+                                Sell
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      ))
+                    )}
                   </div>
                   
                   <div className="bg-neutral-50 p-4 rounded-lg border mt-8">
@@ -980,19 +1077,27 @@ export default function SetDetails() {
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                       <div>
                         <p className="text-sm text-neutral-500">Total Minifigs</p>
-                        <p className="font-semibold">{6}</p>
+                        <p className="font-semibold">{set.setNumber === "75192-1" ? 8 : 6}</p>
                       </div>
                       <div>
                         <p className="text-sm text-neutral-500">Rare Minifigs</p>
-                        <p className="font-semibold">{2}</p>
+                        <p className="font-semibold">{set.setNumber === "75192-1" ? 3 : 2}</p>
                       </div>
                       <div>
                         <p className="text-sm text-neutral-500">Total Value</p>
-                        <p className="font-semibold">{formatPrice(8.99 * 21)}</p>
+                        <p className="font-semibold">
+                          {set.setNumber === "75192-1" 
+                            ? formatPrice(19.99 + 14.99 + 16.99 + 12.99 + 18.99 + 11.99 + 12.99 + 15.99) 
+                            : formatPrice(8.99 * 21)}
+                        </p>
                       </div>
                       <div>
                         <p className="text-sm text-neutral-500">% of Set Value</p>
-                        <p className="font-semibold">{Math.round((8.99 * 21) / set.currentValue * 100)}%</p>
+                        <p className="font-semibold">
+                          {set.setNumber === "75192-1" 
+                            ? Math.round((19.99 + 14.99 + 16.99 + 12.99 + 18.99 + 11.99 + 12.99 + 15.99) / set.currentValue * 100)
+                            : Math.round((8.99 * 21) / set.currentValue * 100)}%
+                        </p>
                       </div>
                     </div>
                   </div>
