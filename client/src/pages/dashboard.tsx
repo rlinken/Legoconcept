@@ -23,7 +23,7 @@ export default function Dashboard() {
     <div className="container mx-auto">
       {/* Portfolio Overview */}
       <div className="mb-6">
-        <h1 className="text-2xl font-heading font-bold mb-6 text-primary">Portfolio Overview</h1>
+        <h1 className="text-2xl font-heading font-bold mb-6">Portfolio Overview</h1>
         
         <PortfolioOverview 
           stats={portfolioStats} 
@@ -101,10 +101,10 @@ export default function Dashboard() {
         </div>
         
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 dashboard-card p-5">
+          <div className="lg:col-span-2 bg-white rounded-xl shadow-sm p-5">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="font-heading font-semibold text-primary">Highest Appreciation (Last 30 Days)</h3>
-              <select className="bg-neutral-200 rounded-lg px-2 py-1 text-sm text-neutral-500 outline-none focus:ring-1 focus:ring-primary">
+              <h3 className="font-heading font-semibold">Highest Appreciation (Last 30 Days)</h3>
+              <select className="bg-neutral-200 rounded-lg px-2 py-1 text-sm text-neutral-500 outline-none focus:ring-1 focus:ring-accent">
                 <option>Last 30 Days</option>
                 <option>Last 90 Days</option>
                 <option>Last Year</option>

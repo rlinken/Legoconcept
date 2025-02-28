@@ -13,7 +13,7 @@ export function Header() {
       <div className="container mx-auto px-4 py-2 flex items-center justify-between">
         <div className="flex items-center space-x-2">
           <div className="hidden md:flex items-center">
-            <span className="text-primary font-heading font-bold text-2xl">Brick<span className="text-primary opacity-80">Vest</span></span>
+            <span className="text-primary font-heading font-bold text-2xl">Brick<span className="text-accent">Vest</span></span>
           </div>
           <div className="md:hidden flex items-center">
             <span className="text-primary font-heading font-bold text-xl">BV</span>
