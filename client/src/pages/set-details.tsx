@@ -786,103 +786,146 @@ export default function SetDetails() {
               </div>
             </CardHeader>
             <CardContent>
-              <Tabs defaultValue="all" className="mb-6">
-                <TabsList className="mb-4 flex flex-wrap gap-2">
-                  <TabsTrigger value="all" className="px-3 py-1.5 text-xs">All Parts</TabsTrigger>
-                  <TabsTrigger value="bricks" className="px-3 py-1.5 text-xs">Bricks</TabsTrigger>
-                  <TabsTrigger value="plates" className="px-3 py-1.5 text-xs">Plates</TabsTrigger>
-                  <TabsTrigger value="tiles" className="px-3 py-1.5 text-xs">Tiles</TabsTrigger>
-                  <TabsTrigger value="technic" className="px-3 py-1.5 text-xs">Technic</TabsTrigger>
-                  <TabsTrigger value="minifig" className="px-3 py-1.5 text-xs">Minifig Parts</TabsTrigger>
-                  <TabsTrigger value="special" className="px-3 py-1.5 text-xs">Special</TabsTrigger>
-                </TabsList>
-                
-                <div className="space-y-4">
-                  {/* Category headers */}
-                  <div className="grid grid-cols-6 gap-2 border-b border-neutral-200 pb-2 text-sm font-medium text-neutral-500">
-                    <div className="col-span-3">Part</div>
-                    <div className="text-center">Color</div>
-                    <div className="text-center">Quantity</div>
-                    <div className="text-right">Value</div>
-                  </div>
+              {/* Parts list with filtering */}
+              <div className="mb-6">
+                {/* Define part categories for filtering */}
+                {(() => {
+                  // Define mock part data with categories
+                  const partsByCategory = {
+                    bricks: [
+                      { name: 'Brick 2 x 4', id: '3001', category: 'bricks', color: 'Black', quantity: 2, price: 0.47 },
+                      { name: 'Brick 1 x 1', id: '3005', category: 'bricks', color: 'Red', quantity: 6, price: 0.12 },
+                      { name: 'Brick 2 x 2', id: '3003', category: 'bricks', color: 'Blue', quantity: 4, price: 0.24 }
+                    ],
+                    plates: [
+                      { name: 'Plate 2 x 3', id: '3021', category: 'plates', color: 'White', quantity: 5, price: 0.26 },
+                      { name: 'Plate 1 x 2', id: '3023', category: 'plates', color: 'Yellow', quantity: 8, price: 0.14 },
+                      { name: 'Hinge Plate 1 x 2', id: '4276', category: 'plates', color: 'Dark Bluish Gray', quantity: 2, price: 0.18 }
+                    ],
+                    tiles: [
+                      { name: 'Tile 2 x 2', id: '3068b', category: 'tiles', color: 'Green', quantity: 4, price: 0.22 },
+                      { name: 'Tile 1 x 1', id: '3070b', category: 'tiles', color: 'White', quantity: 10, price: 0.08 }
+                    ],
+                    technic: [
+                      { name: 'Technic Pin', id: '2780', category: 'technic', color: 'Black', quantity: 12, price: 0.06 },
+                      { name: 'Technic Beam 1 x 4', id: '2825', category: 'technic', color: 'Light Bluish Gray', quantity: 4, price: 0.16 }
+                    ],
+                    minifig: [
+                      { name: 'Minifig Head', id: '3626c', category: 'minifig', color: 'Yellow', quantity: 2, price: 0.58 },
+                      { name: 'Minifig Torso', id: '973', category: 'minifig', color: 'Yellow', quantity: 2, price: 0.85 }
+                    ],
+                    special: [
+                      { name: 'Window Frame 1 x 2 x 2', id: '60592', category: 'special', color: 'White', quantity: 2, price: 0.45 },
+                      { name: 'Bracket 1 x 2 - 1 x 2', id: '99207', category: 'special', color: 'Light Bluish Gray', quantity: 3, price: 0.22 },
+                      { name: 'Cone 1 x 1', id: '4589b', category: 'special', color: 'Red', quantity: 2, price: 0.16 },
+                      { name: 'Slope 45° 2 x 2', id: '3039', category: 'special', color: 'Blue', quantity: 4, price: 0.19 }
+                    ]
+                  };
+
+                  // Flatten the parts array for "all" category
+                  const allParts = Object.values(partsByCategory).flat();
                   
-                  {/* Parts list with thumbnails and data from Rebrickable */}
-                  <div className="space-y-3">
-                    {Array.from({ length: 12 }).map((_, i) => {
-                      // Generate realistic part data
-                      const colors = ['Black', 'White', 'Red', 'Blue', 'Yellow', 'Green', 'Dark Bluish Gray', 'Light Bluish Gray'];
-                      const partTypes = [
-                        { name: 'Brick 2 x 4', id: '3001' },
-                        { name: 'Plate 2 x 3', id: '3021' },
-                        { name: 'Tile 2 x 2', id: '3068b' },
-                        { name: 'Slope 45° 2 x 2', id: '3039' },
-                        { name: 'Minifig Head', id: '3626c' },
-                        { name: 'Technic Pin', id: '2780' },
-                        { name: 'Window Frame 1 x 2 x 2', id: '60592' },
-                        { name: 'Plate 1 x 2', id: '3023' },
-                        { name: 'Bracket 1 x 2 - 1 x 2', id: '99207' },
-                        { name: 'Brick 1 x 1', id: '3005' },
-                        { name: 'Hinge Plate 1 x 2', id: '4276' },
-                        { name: 'Cone 1 x 1', id: '4589b' },
-                      ];
+                  // Calculate total pieces for use throughout the component
+                  const totalPieces = allParts.reduce((sum, part) => sum + part.quantity, 0);
+                  
+                  // Simulate setting pieceCount from our calculated value
+                  if (set && !set.pieceCount) {
+                    set.pieceCount = totalPieces;
+                  }
+                  
+                  // Track the currently active filter
+                  const [activeFilter, setActiveFilter] = useState('all');
+                  
+                  // Filter parts based on active category
+                  const filteredParts = activeFilter === 'all' 
+                    ? allParts 
+                    : partsByCategory[activeFilter as keyof typeof partsByCategory] || [];
+                  
+                  return (
+                    <Tabs value={activeFilter} onValueChange={setActiveFilter} className="w-full">
+                      <TabsList className="mb-4 flex flex-wrap gap-2">
+                        <TabsTrigger value="all" className="px-3 py-1.5 text-xs">All Parts</TabsTrigger>
+                        <TabsTrigger value="bricks" className="px-3 py-1.5 text-xs">Bricks</TabsTrigger>
+                        <TabsTrigger value="plates" className="px-3 py-1.5 text-xs">Plates</TabsTrigger>
+                        <TabsTrigger value="tiles" className="px-3 py-1.5 text-xs">Tiles</TabsTrigger>
+                        <TabsTrigger value="technic" className="px-3 py-1.5 text-xs">Technic</TabsTrigger>
+                        <TabsTrigger value="minifig" className="px-3 py-1.5 text-xs">Minifig Parts</TabsTrigger>
+                        <TabsTrigger value="special" className="px-3 py-1.5 text-xs">Special</TabsTrigger>
+                      </TabsList>
                       
-                      const part = partTypes[i % partTypes.length];
-                      const color = colors[i % colors.length];
-                      const quantity = Math.floor(Math.random() * 10) + 1;
-                      const price = (Math.random() * 0.5 + 0.05).toFixed(2);
-                      
-                      return (
-                        <div key={i} className="grid grid-cols-6 gap-2 items-center py-2 border-b border-neutral-100">
-                          <div className="col-span-3 flex items-center">
-                            <div className="w-12 h-12 bg-neutral-100 rounded-md mr-3 flex-shrink-0 flex items-center justify-center overflow-hidden">
-                              {/* Use actual part images when available, otherwise show placeholder */}
-                              <img 
-                                src={`https://img.bricklink.com/ItemImage/PN/11/${part.id}.png`} 
-                                alt={part.name}
-                                className="w-10 h-10 object-contain"
-                                onError={(e) => {
-                                  // If image fails to load, replace with a placholder
-                                  (e.target as HTMLImageElement).src = 'https://placehold.co/40x40/e2e8f0/a3a3a3?text=Part';
-                                }}
-                              />
-                            </div>
-                            <div>
-                              <span className="font-medium">{part.name}</span>
-                              <p className="text-xs text-neutral-500">Part #{part.id}</p>
-                            </div>
-                          </div>
-                          <div className="text-center">
-                            <span className="text-sm">{color}</span>
-                          </div>
-                          <div className="text-center">
-                            <span className="text-sm font-medium">{quantity}</span>
-                          </div>
-                          <div className="text-right">
-                            <span className="font-medium">{formatPrice(Number(price) * quantity)}</span>
-                            <p className="text-xs text-neutral-500">${price} each</p>
-                          </div>
+                      <div className="space-y-4">
+                        {/* Category headers */}
+                        <div className="grid grid-cols-6 gap-2 border-b border-neutral-200 pb-2 text-sm font-medium text-neutral-500">
+                          <div className="col-span-3">Part</div>
+                          <div className="text-center">Color</div>
+                          <div className="text-center">Quantity</div>
+                          <div className="text-right">Value</div>
                         </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </Tabs>
-              
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-4 border-t border-neutral-200 mt-6 gap-4">
-                <div>
-                  <p className="text-sm text-neutral-500">Total Parts: <span className="font-medium">{set.pieceCount?.toLocaleString() || '0'}</span></p>
-                  <p className="text-sm text-neutral-500">Unique Parts: <span className="font-medium">{Math.floor((set.pieceCount || 0) * 0.3).toLocaleString()}</span></p>
-                </div>
-                <div className="flex items-center gap-4">
-                  <div className="text-right">
-                    <p className="text-sm text-neutral-500">Total Parts Value:</p>
-                    <p className="font-semibold">{formatPrice(set.retailPrice * 1.2)}</p>
-                  </div>
-                  <Button size="sm">
-                    <Download className="h-4 w-4 mr-2" />
-                    Export CSV
-                  </Button>
-                </div>
+                        
+                        {/* Parts list with thumbnails and data */}
+                        <div className="space-y-3">
+                          {filteredParts.map((part, i) => (
+                            <div key={i} className="grid grid-cols-6 gap-2 items-center py-2 border-b border-neutral-100">
+                              <div className="col-span-3 flex items-center">
+                                <div className="w-12 h-12 bg-neutral-100 rounded-md mr-3 flex-shrink-0 flex items-center justify-center overflow-hidden">
+                                  {/* Use actual part images when available, otherwise show placeholder */}
+                                  <img 
+                                    src={`https://img.bricklink.com/ItemImage/PN/11/${part.id}.png`} 
+                                    alt={part.name}
+                                    className="w-10 h-10 object-contain"
+                                    onError={(e) => {
+                                      // If image fails to load, replace with a placeholder
+                                      (e.target as HTMLImageElement).src = 'https://placehold.co/40x40/e2e8f0/a3a3a3?text=Part';
+                                    }}
+                                  />
+                                </div>
+                                <div>
+                                  <span className="font-medium">{part.name}</span>
+                                  <p className="text-xs text-neutral-500">Part #{part.id}</p>
+                                </div>
+                              </div>
+                              <div className="text-center">
+                                <span className="text-sm">{part.color}</span>
+                              </div>
+                              <div className="text-center">
+                                <span className="text-sm font-medium">{part.quantity}</span>
+                              </div>
+                              <div className="text-right">
+                                <span className="font-medium">{formatPrice(part.price * part.quantity)}</span>
+                                <p className="text-xs text-neutral-500">${part.price.toFixed(2)} each</p>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                        
+                        {/* Empty state when no parts match the filter */}
+                        {filteredParts.length === 0 && (
+                          <div className="text-center py-8">
+                            <p className="text-neutral-500">No parts found in this category.</p>
+                          </div>
+                        )}
+                      </div>
+                      
+                      {/* Parts summary information */}
+                      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pt-4 border-t border-neutral-200 mt-6 gap-4">
+                        <div>
+                          <p className="text-sm text-neutral-500">Total Parts: <span className="font-medium">{totalPieces.toLocaleString()}</span></p>
+                          <p className="text-sm text-neutral-500">Unique Parts: <span className="font-medium">{allParts.length.toLocaleString()}</span></p>
+                        </div>
+                        <div className="flex items-center gap-4">
+                          <div className="text-right">
+                            <p className="text-sm text-neutral-500">Total Parts Value:</p>
+                            <p className="font-semibold">{formatPrice(allParts.reduce((sum, part) => sum + (part.price * part.quantity), 0))}</p>
+                          </div>
+                          <Button size="sm">
+                            <Download className="h-4 w-4 mr-2" />
+                            Export CSV
+                          </Button>
+                        </div>
+                      </div>
+                    </Tabs>
+                  );
+                })()}
               </div>
             </CardContent>
           </Card>
