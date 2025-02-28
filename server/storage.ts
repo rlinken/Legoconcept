@@ -30,6 +30,7 @@ export interface IStorage {
   getLegoSetByNumber(setNumber: string): Promise<LegoSet | undefined>;
   getLegoSets(limit?: number, offset?: number): Promise<LegoSet[]>;
   createLegoSet(legoSet: InsertLegoSet): Promise<LegoSet>;
+  updateLegoSet(id: number, legoSet: Partial<LegoSet>): Promise<LegoSet | undefined>;
   searchLegoSets(query: string): Promise<LegoSet[]>;
   
   // User collection methods
@@ -132,6 +133,15 @@ export class MemStorage implements IStorage {
         set.setNumber.toLowerCase().includes(query) ||
         set.theme.toLowerCase().includes(query)
     );
+  }
+  
+  async updateLegoSet(id: number, legoSetUpdate: Partial<LegoSet>): Promise<LegoSet | undefined> {
+    const legoSet = this.legoSets.get(id);
+    if (!legoSet) return undefined;
+    
+    const updatedLegoSet = { ...legoSet, ...legoSetUpdate };
+    this.legoSets.set(id, updatedLegoSet);
+    return updatedLegoSet;
   }
 
   // User collection methods

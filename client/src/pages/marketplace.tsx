@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { MarketplaceListing } from "@/components/marketplace/marketplace-listing";
+import { ApiIntegrationInfo } from "@/components/marketplace/api-info";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -37,7 +38,10 @@ export default function Marketplace() {
   return (
     <div className="container mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-heading font-bold mb-6">Marketplace</h1>
+        <h1 className="text-2xl font-heading font-bold mb-4">Marketplace</h1>
+        <div className="mb-6">
+          <ApiIntegrationInfo />
+        </div>
         
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Filters sidebar */}

@@ -2,6 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertUserCollectionSchema, insertMarketTransactionSchema } from "@shared/schema";
+import { registerApiIntegrationRoutes } from './api/legoApiIntegration';
 import { z } from "zod";
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -210,6 +211,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const transactions = await storage.getMarketTransactionsByUser(userId);
     res.json(transactions);
   });
+
+  // Register API integration routes
+  registerApiIntegrationRoutes(app);
 
   const httpServer = createServer(app);
 
