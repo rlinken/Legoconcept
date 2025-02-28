@@ -45,17 +45,24 @@ export function GlobalSearch() {
   }, [open]);
   
   // Search query
-  const { data, isLoading } = useQuery<{ results: SearchResultItem[], total: number }>({
+  const { data, isLoading, error } = useQuery<{ results: SearchResultItem[], total: number }>({
     queryKey: ['/api/search', debouncedSearchTerm],
     queryFn: async () => {
-      const response = await fetch(`/api/search?q=${encodeURIComponent(debouncedSearchTerm)}`);
-      if (!response.ok) {
-        throw new Error('Search failed');
+      try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(debouncedSearchTerm)}`);
+        if (!response.ok) {
+          throw new Error(`Search failed with status: ${response.status}`);
+        }
+        return await response.json();
+      } catch (error) {
+        console.error('Search error:', error);
+        throw new Error(error instanceof Error ? error.message : 'Failed to search');
       }
-      return await response.json();
     },
     enabled: debouncedSearchTerm.length >= 2,
     staleTime: 60 * 1000, // 1 minute
+    retryDelay: 1000, // Wait 1 second before retrying
+    retry: 2, // Retry twice
     // Initial data to avoid undefined issues
     initialData: { results: [], total: 0 }
   });
@@ -135,8 +142,16 @@ export function GlobalSearch() {
             </div>
           )}
           
+          {/* Error state */}
+          {!isLoading && error && (
+            <div className="p-4 text-center">
+              <p className="text-sm text-red-500">Error occurred while searching</p>
+              <p className="text-xs text-neutral-400 mt-1">Please try again later</p>
+            </div>
+          )}
+          
           {/* Empty state */}
-          {!isLoading && data?.results.length === 0 && (
+          {!isLoading && !error && data?.results.length === 0 && (
             <div className="p-4 text-center">
               <p className="text-sm text-neutral-500">No results found</p>
               <p className="text-xs text-neutral-400 mt-1">Try a different search term</p>
@@ -144,7 +159,7 @@ export function GlobalSearch() {
           )}
           
           {/* Results list */}
-          {!isLoading && data?.results.length > 0 && (
+          {!isLoading && !error && data?.results.length > 0 && (
             <div className="max-h-[70vh] overflow-y-auto">
               <div className="p-2 border-b">
                 <p className="text-xs text-neutral-500">
