@@ -1,13 +1,10 @@
-import { useState } from "react";
-import { Input } from "@/components/ui/input";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { Bell, MessageSquare, Search, ChevronDown, User, Settings, LogOut } from "lucide-react";
+import { Bell, MessageSquare, ChevronDown, User, Settings, LogOut } from "lucide-react";
+import { GlobalSearch } from "@/components/search/global-search";
 
 export function Header() {
-  const [searchQuery, setSearchQuery] = useState("");
-
   return (
     <header className="bg-white border-b border-neutral-300 sticky top-0 z-50">
       <div className="container mx-auto px-4 py-2 flex items-center justify-between">
@@ -21,16 +18,7 @@ export function Header() {
         </div>
         
         <div className="flex-1 max-w-2xl mx-4">
-          <div className="relative">
-            <Input
-              type="text"
-              placeholder="Search Lego sets, themes or collections..."
-              className="w-full py-2 pl-10 pr-4"
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-            />
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 h-4 w-4" />
-          </div>
+          <GlobalSearch />
         </div>
         
         <div className="flex items-center space-x-4">

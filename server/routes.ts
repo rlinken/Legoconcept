@@ -104,6 +104,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(sets);
   });
   
+  // GET /api/search - Global search API that searches across all LEGO items
+  app.get("/api/search", async (req, res) => {
+    const query = req.query.q as string;
+    const limit = req.query.limit ? parseInt(req.query.limit as string) : 10;
+    
+    if (!query || query.length < 2) {
+      return res.json({ results: [] });
+    }
+    
+    try {
+      // Search local database first
+      const sets = await storage.searchLegoSets(query);
+      
+      // If we don't have many results, augment with Rebrickable API
+      let rebrickableSets: any[] = [];
+      if (sets.length < 5) {
+        try {
+          const rebrickableResults = await rebrickableApi.searchSets(query);
+          rebrickableSets = await Promise.all(rebrickableResults.results.slice(0, 10).map(async (set: rebrickableApi.RebrickableSet) => {
+            const existingSet = await storage.getLegoSetByNumber(set.set_num);
+            if (existingSet) {
+              // If we already have this set, skip it to avoid duplicates
+              return null;
+            }
+            
+            const theme = await rebrickableApi.getThemeById(set.theme_id);
+            const themeName = theme?.name || 'Other';
+            const isRetired = new Date().getFullYear() - set.year > 2;
+            
+            return {
+              id: 0, // Placeholder
+              setNumber: set.set_num,
+              name: set.name,
+              theme: themeName,
+              releaseYear: set.year || new Date().getFullYear(),
+              pieceCount: set.num_parts || 0,
+              retailPrice: estimateRetailPrice(set.num_parts || 0),
+              currentValue: estimateCurrentValue(set.num_parts || 0, set.year || new Date().getFullYear(), isRetired),
+              imageUrl: set.set_img_url || `https://img.bricklink.com/ItemImage/SN/0/${set.set_num.split('-')[0]}.png`,
+              isRetired: isRetired,
+              source: 'rebrickable' // Mark as external
+            };
+          }));
+        } catch (error) {
+          console.error('Error searching Rebrickable API:', error);
+        }
+      }
+      
+      // Combine results, filter out null values (duplicates)
+      const allSets = [
+        ...sets.map(set => ({ ...set, source: 'local' })),
+        ...rebrickableSets.filter(set => set !== null) 
+      ];
+      
+      // Sort by relevance (exact matches first, then alphabetically)
+      const sortedResults = allSets.sort((a, b) => {
+        // Exact matches first
+        const aExact = a.name.toLowerCase() === query.toLowerCase() || a.setNumber === query;
+        const bExact = b.name.toLowerCase() === query.toLowerCase() || b.setNumber === query;
+        
+        if (aExact && !bExact) return -1;
+        if (!aExact && bExact) return 1;
+        
+        // Then by name
+        return a.name.localeCompare(b.name);
+      });
+      
+      res.json({ 
+        results: sortedResults.slice(0, limit),
+        total: sortedResults.length
+      });
+    } catch (error) {
+      console.error('Search error:', error);
+      res.status(500).json({ error: 'Failed to search database', message: error instanceof Error ? error.message : String(error) });
+    }
+  });
+  
   // POST /api/sets - Create a new lego set (from Rebrickable or other external sources)
   app.post("/api/sets", async (req, res) => {
     try {
