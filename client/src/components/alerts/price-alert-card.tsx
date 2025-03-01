@@ -1,13 +1,20 @@
 import { useState } from "react";
-import { PriceAlert, PriceAlertWithDetails } from "@shared/schema";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { useMutation } from "@tanstack/react-query";
+import { PriceAlertWithDetails } from "@shared/schema";
+import { formatPrice } from "@/lib/utils";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { 
+  Card, 
+  CardContent, 
+  CardDescription, 
+  CardFooter, 
+  CardHeader, 
+  CardTitle 
+} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { formatPrice } from "@/lib/utils";
-import { useToast } from "@/hooks/use-toast";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { Trash2, Bell, AlertTriangle } from "lucide-react";
 import { 
   AlertDialog,
   AlertDialogAction,
@@ -19,6 +26,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Trash2, Bell, Tag, ArrowUp, ArrowDown, Percent } from "lucide-react";
 
 interface PriceAlertCardProps {
   alert: PriceAlertWithDetails;
@@ -27,160 +35,163 @@ interface PriceAlertCardProps {
 export function PriceAlertCard({ alert }: PriceAlertCardProps) {
   const { toast } = useToast();
   const [isActive, setIsActive] = useState(alert.isActive);
-  const [isDeleting, setIsDeleting] = useState(false);
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
 
   // Format alert type for display
   const formatAlertType = (type: string) => {
-    switch(type) {
-      case "above": return "When price goes above";
-      case "below": return "When price goes below";
-      case "percentage_increase": return "When price increases by";
+    switch (type) {
+      case "above": return "Price rises above";
+      case "below": return "Price falls below";
+      case "percentage_increase": return "Price increases by";
+      case "percentage_decrease": return "Price decreases by";
       default: return type;
     }
   };
 
   // Get alert description based on type
   const getAlertDescription = () => {
-    if (alert.alertType === "percentage_increase" && alert.percentage) {
-      return `${formatAlertType(alert.alertType)} ${alert.percentage}% from ${formatPrice(alert.targetPrice)}`;
+    if (alert.alertType.includes("percentage") && alert.percentage) {
+      return `${formatAlertType(alert.alertType)} ${alert.percentage}%`;
     }
     return `${formatAlertType(alert.alertType)} ${formatPrice(alert.targetPrice)}`;
   };
 
-  // Handle toggling alert active status
-  const handleToggleActive = async () => {
-    try {
-      const newStatus = !isActive;
-      setIsActive(newStatus);
-      
-      await apiRequest("PATCH", `/api/price-alerts/${alert.id}`, {
-        isActive: newStatus
-      });
-      
-      toast({
-        title: newStatus ? "Alert activated" : "Alert deactivated",
-        description: `Price alert for ${alert.legoSet.name} has been ${newStatus ? "activated" : "deactivated"}.`
-      });
-      
-      // Invalidate queries to refresh data
-      queryClient.invalidateQueries({ queryKey: ["/api/price-alerts"] });
-    } catch (error) {
-      // Revert state on error
-      setIsActive(alert.isActive);
-      toast({
-        title: "Error updating alert",
-        description: error instanceof Error ? error.message : "Something went wrong",
-        variant: "destructive",
-      });
+  // Get icon based on alert type
+  const getAlertIcon = () => {
+    switch (alert.alertType) {
+      case "above": return <ArrowUp className="h-4 w-4 text-red-500" />;
+      case "below": return <ArrowDown className="h-4 w-4 text-green-500" />;
+      case "percentage_increase": return <Percent className="h-4 w-4 text-amber-500" />;
+      case "percentage_decrease": return <Percent className="h-4 w-4 text-blue-500" />;
+      default: return <Bell className="h-4 w-4" />;
     }
   };
 
-  // Handle deleting an alert
-  const handleDeleteAlert = async () => {
-    try {
-      setIsDeleting(true);
-      await apiRequest("DELETE", `/api/price-alerts/${alert.id}`);
+  // Update alert active status
+  const updateAlertMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("PUT", `/api/price-alerts/${alert.id}`, {
+        isActive: !isActive,
+      });
+    },
+    onSuccess: () => {
+      setIsActive(!isActive);
+      queryClient.invalidateQueries({ queryKey: ["/api/price-alerts", alert.userId] });
+      
+      toast({
+        title: isActive ? "Alert paused" : "Alert activated",
+        description: isActive 
+          ? "You won't receive notifications for this alert" 
+          : "You'll be notified when conditions are met",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error updating alert",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  // Delete alert
+  const deleteAlertMutation = useMutation({
+    mutationFn: async () => {
+      return apiRequest("DELETE", `/api/price-alerts/${alert.id}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/price-alerts", alert.userId] });
       
       toast({
         title: "Alert deleted",
-        description: `Price alert for ${alert.legoSet.name} has been deleted.`
+        description: "Your price alert has been removed",
       });
-      
-      // Invalidate queries to refresh data
-      queryClient.invalidateQueries({ queryKey: ["/api/price-alerts"] });
-    } catch (error) {
+    },
+    onError: (error: Error) => {
       toast({
         title: "Error deleting alert",
-        description: error instanceof Error ? error.message : "Something went wrong",
+        description: error.message,
         variant: "destructive",
       });
-    } finally {
-      setIsDeleting(false);
-    }
-  };
-
-  // Determine badge color based on alert type
-  const getBadgeVariant = () => {
-    switch(alert.alertType) {
-      case "above": return "default";
-      case "below": return "secondary";
-      case "percentage_increase": return "destructive";
-      default: return "outline";
-    }
-  };
+    },
+  });
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader className="space-y-1">
-        <div className="flex justify-between items-start">
-          <CardTitle className="text-xl truncate">{alert.legoSet.name}</CardTitle>
-          <Badge variant={getBadgeVariant()}>{alert.alertType.replace('_', ' ')}</Badge>
-        </div>
-        <CardDescription>
-          Set #{alert.legoSet.setNumber}
-        </CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-2">
-        <div className="flex items-center space-x-2">
-          <AlertTriangle className="h-4 w-4 text-muted-foreground" />
-          <span className="text-sm">{getAlertDescription()}</span>
-        </div>
+    <>
+      <Card className={isActive ? undefined : "opacity-70"}>
+        <CardHeader className="pb-2">
+          <div className="flex justify-between items-start">
+            <CardTitle className="text-base font-medium flex items-center gap-2">
+              <Tag className="h-4 w-4" />
+              {alert.legoSet.name}
+            </CardTitle>
+            <Badge variant={isActive ? "default" : "outline"}>
+              {isActive ? "Active" : "Inactive"}
+            </Badge>
+          </div>
+          <CardDescription className="text-xs">
+            #{alert.legoSet.setNumber}
+          </CardDescription>
+        </CardHeader>
         
-        <div className="flex items-center justify-between">
-          <span className="text-sm text-muted-foreground">Current value:</span>
-          <span className="font-medium">{formatPrice(alert.legoSet.currentValue)}</span>
-        </div>
+        <CardContent>
+          <div className="flex items-center mb-2">
+            {getAlertIcon()}
+            <span className="ml-2 text-sm">{getAlertDescription()}</span>
+          </div>
+          
+          <div className="flex justify-between items-center text-sm">
+            <span className="text-muted-foreground">Current value:</span>
+            <span className="font-medium">{formatPrice(alert.legoSet.currentValue)}</span>
+          </div>
+        </CardContent>
         
-        {alert.lastTriggered && (
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-muted-foreground">Last triggered:</span>
-            <span className="text-sm">
-              {new Date(alert.lastTriggered).toLocaleDateString()}
+        <CardFooter className="flex justify-between items-center pt-2 border-t">
+          <div className="flex items-center gap-2">
+            <Switch 
+              checked={isActive} 
+              onCheckedChange={() => updateAlertMutation.mutate()}
+              disabled={updateAlertMutation.isPending}
+            />
+            <span className="text-xs text-muted-foreground">
+              {isActive ? "Active" : "Inactive"}
             </span>
           </div>
-        )}
-      </CardContent>
-      <CardFooter className="flex justify-between border-t p-4">
-        <div className="flex items-center space-x-2">
-          <Switch 
-            checked={isActive} 
-            onCheckedChange={handleToggleActive}
-            id={`active-${alert.id}`}
-          />
-          <label 
-            htmlFor={`active-${alert.id}`}
-            className="text-sm cursor-pointer"
+          
+          <Button 
+            variant="ghost" 
+            size="sm" 
+            className="text-destructive hover:text-destructive h-8 w-8 p-0"
+            onClick={() => setShowDeleteDialog(true)}
+            disabled={deleteAlertMutation.isPending}
           >
-            {isActive ? "Active" : "Inactive"}
-          </label>
-        </div>
-        
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button variant="destructive" size="sm">
-              <Trash2 className="h-4 w-4 mr-1" />
-              Delete
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>Delete price alert</AlertDialogTitle>
-              <AlertDialogDescription>
-                Are you sure you want to delete this price alert for {alert.legoSet.name}? This action cannot be undone.
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
-              <AlertDialogAction 
-                onClick={handleDeleteAlert}
-                className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-              >
-                Delete
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-      </CardFooter>
-    </Card>
+            <Trash2 className="h-4 w-4" />
+          </Button>
+        </CardFooter>
+      </Card>
+      
+      {/* Delete confirmation dialog */}
+      <AlertDialog open={showDeleteDialog} onOpenChange={setShowDeleteDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Price Alert</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete this price alert for {alert.legoSet.name}?
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={() => deleteAlertMutation.mutate()}
+              disabled={deleteAlertMutation.isPending}
+            >
+              {deleteAlertMutation.isPending ? "Deleting..." : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
   );
 }

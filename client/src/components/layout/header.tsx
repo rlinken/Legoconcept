@@ -1,8 +1,12 @@
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { Bell, MessageSquare, ChevronDown, User, Settings, LogOut } from "lucide-react";
+import { MessageSquare, ChevronDown, User, Settings, LogOut } from "lucide-react";
 import { GlobalSearch } from "@/components/search/global-search";
+import { NotificationCenter } from "@/components/notifications/notification-center";
+
+// Demo user ID for prototype
+const DEMO_USER_ID = 1;
 
 export function Header() {
   return (
@@ -22,9 +26,9 @@ export function Header() {
         </div>
         
         <div className="flex items-center space-x-4">
-          <Button variant="ghost" size="icon" className="text-neutral-500 hover:text-accent">
-            <Bell className="h-5 w-5" />
-          </Button>
+          {/* Notification Center */}
+          <NotificationCenter userId={DEMO_USER_ID} />
+          
           <Button variant="ghost" size="icon" className="text-neutral-500 hover:text-accent">
             <MessageSquare className="h-5 w-5" />
           </Button>
