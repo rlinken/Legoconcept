@@ -74,12 +74,34 @@ export function CollectionTable({
           className="flex items-center space-x-3 cursor-pointer hover:bg-neutral-50 py-1 px-1 rounded transition-colors"
           onClick={() => setLocation(`/set/${row.legoSet.id}`)}
         >
-          <div className="w-12 h-12 rounded overflow-hidden flex-shrink-0">
-            <img 
-              src={row.legoSet.imageUrl} 
-              alt={row.legoSet.name} 
-              className="w-full h-full object-cover" 
-            />
+          <div className="w-12 h-12 rounded overflow-hidden flex-shrink-0 bg-neutral-100">
+            {row.legoSet.imageUrl ? (
+              <img 
+                src={row.legoSet.imageUrl} 
+                alt={row.legoSet.name} 
+                className="w-full h-full object-cover" 
+                onError={(e) => {
+                  // If image fails to load, try to fetch from Rebrickable API
+                  const target = e.target as HTMLImageElement;
+                  target.onerror = null; // Prevent infinite callback loop
+                  
+                  // Try to load from a fallback URL based on set number
+                  const setNumber = row.legoSet.setNumber.split('-')[0]; // Remove suffix
+                  target.src = `https://img.bricklink.com/ItemImage/SN/0/${setNumber}.png`;
+                  
+                  // If that fails too, show a generic placeholder
+                  target.onerror = () => {
+                    target.src = "https://cdn-icons-png.flaticon.com/512/2448/2448938.png";
+                  };
+                }}
+              />
+            ) : (
+              <div className="h-full w-full flex items-center justify-center text-neutral-400">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+              </div>
+            )}
           </div>
           <div>
             <div className="font-medium text-primary-600 hover:underline">{row.legoSet.name}</div>

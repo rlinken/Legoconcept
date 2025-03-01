@@ -1,15 +1,23 @@
 import { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { CollectionTable } from "@/components/collection/collection-table";
+import { MinifiguresTable } from "@/components/collection/minifigures-table";
 import { AddSetDialog } from "@/components/collection/add-set-dialog";
+import { AddMinifigureDialog } from "@/components/collection/add-minifigure-dialog";
 import { ImportCsvDialog } from "@/components/collection/import-csv-dialog";
 import { Button } from "@/components/ui/button";
-import { Plus, FileUp, MoreHorizontal, CheckCheck, Trash2, Tag } from "lucide-react";
+import { Plus, FileUp, CheckCheck, Trash2, Tag, Package, UserRound } from "lucide-react";
 import { CollectionItemStatus, SortOption } from "@/lib/types";
 import { CollectionItemWithDetails } from "@shared/schema";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -117,130 +125,324 @@ export default function Collection() {
     bulkUpdateForSaleMutation.mutate({ ids, forSale });
   };
 
+  // State for the selected tab
+  const [activeTab, setActiveTab] = useState("sets");
+  
+  // State for the minifigures dialog
+  const [showAddMinifigDialog, setShowAddMinifigDialog] = useState(false);
+  const [selectedMinifigs, setSelectedMinifigs] = useState<any[]>([]);
+  
+  // Fetch minifigure collection data
+  const { data: minifigures = [], isLoading: isLoadingMinifigs } = useQuery({
+    queryKey: ['/api/minifigure-collections'],
+    queryFn: async () => {
+      // In production, this would fetch from the API
+      // For demo purposes, we're returning mock data
+      return [
+        {
+          id: 1,
+          userId: 1,
+          minifigureId: "fig-001",
+          minifigure: {
+            id: "fig-001",
+            setNumber: "sw0001",
+            name: "Darth Vader",
+            numParts: 5,
+            imageUrl: "https://img.bricklink.com/ItemImage/MN/0/sw0001.png",
+            setUrl: ""
+          },
+          purchasePrice: 29.99,
+          purchaseDate: "2023-05-15",
+          condition: "New",
+          notes: "Black Friday deal",
+          forSale: true,
+          quantity: 1
+        },
+        {
+          id: 2,
+          userId: 1,
+          minifigureId: "fig-002",
+          minifigure: {
+            id: "fig-002",
+            setNumber: "sw0188",
+            name: "Stormtrooper",
+            numParts: 4,
+            imageUrl: "https://img.bricklink.com/ItemImage/MN/0/sw0188.png",
+            setUrl: ""
+          },
+          purchasePrice: 14.99,
+          purchaseDate: "2023-06-22",
+          condition: "Used",
+          notes: "",
+          forSale: false,
+          quantity: 3
+        },
+        {
+          id: 3,
+          userId: 1,
+          minifigureId: "fig-003",
+          minifigure: {
+            id: "fig-003",
+            setNumber: "hp116",
+            name: "Harry Potter",
+            numParts: 4,
+            imageUrl: "https://img.bricklink.com/ItemImage/MN/0/hp116.png",
+            setUrl: ""
+          },
+          purchasePrice: 19.99,
+          purchaseDate: "2023-07-10",
+          condition: "New",
+          notes: "From Diagon Alley set",
+          forSale: true,
+          quantity: 1
+        }
+      ];
+    }
+  });
+  
+  // Mutation for bulk minifigure operations (would be implemented in production)
+  const bulkMinifigDeleteMutation = useMutation({
+    mutationFn: async (ids: number[]) => {
+      return await apiRequest("DELETE", `/api/minifigure-collections/bulk-delete`, { ids });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/minifigure-collections'] });
+      toast({
+        title: "Minifigures removed",
+        description: `${selectedMinifigs.length} minifigures have been removed from your collection.`,
+      });
+      setSelectedMinifigs([]);
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: `Failed to remove minifigures: ${error.message}`,
+        variant: "destructive",
+      });
+    }
+  });
+  
+  const handleBulkMinifigDelete = () => {
+    if (selectedMinifigs.length === 0) return;
+    
+    if (confirm(`Are you sure you want to remove ${selectedMinifigs.length} minifigures from your collection?`)) {
+      const ids = selectedMinifigs.map(item => item.id);
+      bulkMinifigDeleteMutation.mutate(ids);
+    }
+  };
+
   return (
     <div className="container mx-auto">
       <div className="mb-6">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-heading font-bold">My Collection</h2>
           <div className="flex items-center gap-2">
-            <Button 
-              onClick={() => setShowImportDialog(true)}
-              variant="outline"
-              className="border-neutral-300"
-            >
-              <FileUp className="mr-2 h-4 w-4" />
-              Import CSV
-            </Button>
-            <Button 
-              onClick={() => setShowAddDialog(true)}
-              className="bg-primary text-white hover:bg-primary/90 font-medium"
-            >
-              <Plus className="mr-2 h-4 w-4" />
-              Add Set
-            </Button>
+            {activeTab === "sets" && (
+              <>
+                <Button 
+                  onClick={() => setShowImportDialog(true)}
+                  variant="outline"
+                  className="border-neutral-300"
+                >
+                  <FileUp className="mr-2 h-4 w-4" />
+                  Import CSV
+                </Button>
+                <Button 
+                  onClick={() => setShowAddDialog(true)}
+                  className="bg-primary text-white hover:bg-primary/90 font-medium"
+                >
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Set
+                </Button>
+              </>
+            )}
+            
+            {activeTab === "minifigures" && (
+              <Button 
+                onClick={() => setShowAddMinifigDialog(true)}
+                className="bg-primary text-white hover:bg-primary/90 font-medium"
+              >
+                <Plus className="mr-2 h-4 w-4" />
+                Add Minifigure
+              </Button>
+            )}
           </div>
         </div>
         
-        <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-          <div className="px-4 py-3 border-b border-neutral-200 flex flex-wrap gap-3 justify-between">
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant={filter === "All" ? "default" : "secondary"}
-                className={filter === "All" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
-                onClick={() => setFilter("All")}
-                size="sm"
-              >
-                All
-              </Button>
-              <Button
-                variant={filter === "For Sale" ? "default" : "secondary"}
-                className={filter === "For Sale" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
-                onClick={() => setFilter("For Sale")}
-                size="sm"
-              >
-                For Sale
-              </Button>
-              <Button
-                variant={filter === "Not For Sale" ? "default" : "secondary"}
-                className={filter === "Not For Sale" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
-                onClick={() => setFilter("Not For Sale")}
-                size="sm"
-              >
-                Not For Sale
-              </Button>
-              <Button
-                variant={filter === "Retired" ? "default" : "secondary"}
-                className={filter === "Retired" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
-                onClick={() => setFilter("Retired")}
-                size="sm"
-              >
-                Retired
-              </Button>
-            </div>
-            
-            <div className="flex items-center flex-wrap gap-3">
-              {selectedItems.length > 0 && (
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-neutral-500">
-                    {selectedItems.length} selected
-                  </span>
+        <Tabs defaultValue="sets" value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="grid w-full grid-cols-2 mb-4">
+            <TabsTrigger value="sets" className="flex items-center gap-2">
+              <Package className="h-4 w-4" />
+              Sets
+            </TabsTrigger>
+            <TabsTrigger value="minifigures" className="flex items-center gap-2">
+              <UserRound className="h-4 w-4" />
+              Minifigures
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="sets" className="mt-0">
+            <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+              <div className="px-4 py-3 border-b border-neutral-200 flex flex-wrap gap-3 justify-between">
+                <div className="flex flex-wrap gap-2">
                   <Button
-                    variant="outline"
+                    variant={filter === "All" ? "default" : "secondary"}
+                    className={filter === "All" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
+                    onClick={() => setFilter("All")}
                     size="sm"
-                    className="text-green-600 border-green-200 hover:bg-green-50"
-                    onClick={() => handleBulkForSale(true)}
                   >
-                    <Tag className="mr-1 h-3 w-3" />
-                    Mark For Sale
+                    All
                   </Button>
                   <Button
-                    variant="outline"
+                    variant={filter === "For Sale" ? "default" : "secondary"}
+                    className={filter === "For Sale" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
+                    onClick={() => setFilter("For Sale")}
                     size="sm"
-                    className="text-blue-600 border-blue-200 hover:bg-blue-50"
-                    onClick={() => handleBulkForSale(false)}
                   >
-                    <CheckCheck className="mr-1 h-3 w-3" />
-                    Mark Not For Sale
+                    For Sale
                   </Button>
                   <Button
-                    variant="outline"
+                    variant={filter === "Not For Sale" ? "default" : "secondary"}
+                    className={filter === "Not For Sale" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
+                    onClick={() => setFilter("Not For Sale")}
                     size="sm"
-                    className="text-red-600 border-red-200 hover:bg-red-50"
-                    onClick={handleBulkDelete}
                   >
-                    <Trash2 className="mr-1 h-3 w-3" />
-                    Delete
+                    Not For Sale
+                  </Button>
+                  <Button
+                    variant={filter === "Retired" ? "default" : "secondary"}
+                    className={filter === "Retired" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
+                    onClick={() => setFilter("Retired")}
+                    size="sm"
+                  >
+                    Retired
                   </Button>
                 </div>
-              )}
-              
-              <div className="flex items-center gap-2 text-sm ml-auto">
-                <span className="text-neutral-500">Sort by:</span>
-                <select 
-                  className="bg-neutral-200 rounded-lg px-2 py-1 text-neutral-500 outline-none focus:ring-1 focus:ring-accent"
-                  value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value as SortOption)}
-                >
-                  <option>Best Performance</option>
-                  <option>Recent Additions</option>
-                  <option>Current Value</option>
-                  <option>ROI</option>
-                </select>
+                
+                <div className="flex items-center flex-wrap gap-3">
+                  {selectedItems.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-neutral-500">
+                        {selectedItems.length} selected
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-green-600 border-green-200 hover:bg-green-50"
+                        onClick={() => handleBulkForSale(true)}
+                      >
+                        <Tag className="mr-1 h-3 w-3" />
+                        Mark For Sale
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                        onClick={() => handleBulkForSale(false)}
+                      >
+                        <CheckCheck className="mr-1 h-3 w-3" />
+                        Mark Not For Sale
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-red-600 border-red-200 hover:bg-red-50"
+                        onClick={handleBulkDelete}
+                      >
+                        <Trash2 className="mr-1 h-3 w-3" />
+                        Delete
+                      </Button>
+                    </div>
+                  )}
+                  
+                  <div className="flex items-center gap-2 text-sm ml-auto">
+                    <span className="text-neutral-500">Sort by:</span>
+                    <select 
+                      className="bg-neutral-200 rounded-lg px-2 py-1 text-neutral-500 outline-none focus:ring-1 focus:ring-accent"
+                      value={sortBy}
+                      onChange={(e) => setSortBy(e.target.value as SortOption)}
+                    >
+                      <option>Best Performance</option>
+                      <option>Recent Additions</option>
+                      <option>Current Value</option>
+                      <option>ROI</option>
+                    </select>
+                  </div>
+                </div>
               </div>
+              
+              <CollectionTable 
+                data={sortedCollections} 
+                loading={isLoadingCollections}
+                pagination={true}
+                enableSelection={true}
+                selectedRows={selectedItems}
+                onSelectedRowsChange={setSelectedItems}
+              />
             </div>
-          </div>
+          </TabsContent>
           
-          <CollectionTable 
-            data={sortedCollections} 
-            loading={isLoadingCollections}
-            pagination={true}
-            enableSelection={true}
-            selectedRows={selectedItems}
-            onSelectedRowsChange={setSelectedItems}
-          />
-        </div>
+          <TabsContent value="minifigures" className="mt-0">
+            <div className="bg-white rounded-xl shadow-sm overflow-hidden">
+              <div className="px-4 py-3 border-b border-neutral-200 flex flex-wrap gap-3 justify-between">
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    variant="default"
+                    className="bg-red-600 text-white"
+                    size="sm"
+                  >
+                    All
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="bg-neutral-200 hover:bg-neutral-300"
+                    size="sm"
+                  >
+                    For Sale
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    className="bg-neutral-200 hover:bg-neutral-300"
+                    size="sm"
+                  >
+                    Not For Sale
+                  </Button>
+                </div>
+                
+                <div className="flex items-center flex-wrap gap-3">
+                  {selectedMinifigs.length > 0 && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm text-neutral-500">
+                        {selectedMinifigs.length} selected
+                      </span>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="text-red-600 border-red-200 hover:bg-red-50"
+                        onClick={handleBulkMinifigDelete}
+                      >
+                        <Trash2 className="mr-1 h-3 w-3" />
+                        Delete
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </div>
+              
+              <MinifiguresTable 
+                data={minifigures} 
+                loading={isLoadingMinifigs}
+                pagination={true}
+                enableSelection={true}
+                selectedRows={selectedMinifigs}
+                onSelectedRowsChange={setSelectedMinifigs}
+              />
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
 
+      {/* Dialogs */}
       <AddSetDialog 
         open={showAddDialog} 
         onOpenChange={setShowAddDialog}
@@ -251,6 +453,12 @@ export default function Collection() {
         open={showImportDialog}
         onOpenChange={setShowImportDialog}
         onSuccess={() => refetchCollections()}
+      />
+      
+      <AddMinifigureDialog
+        open={showAddMinifigDialog}
+        onOpenChange={setShowAddMinifigDialog}
+        onSuccess={() => queryClient.invalidateQueries({ queryKey: ['/api/minifigure-collections'] })}
       />
     </div>
   );
