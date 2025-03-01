@@ -120,6 +120,8 @@ export default function SetDetails() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/watchlist/${userId}/${setId}`] });
+      // Update local state immediately for a responsive UI
+      setIsInWatchlist(true);
       toast({
         title: "Added to watchlist",
         description: "You'll be notified of price changes for this set",
@@ -141,6 +143,8 @@ export default function SetDetails() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [`/api/watchlist/${userId}/${setId}`] });
+      // Update local state immediately for a responsive UI
+      setIsInWatchlist(false);
       toast({
         title: "Removed from watchlist",
         description: "Set has been removed from your watchlist",
@@ -417,7 +421,7 @@ export default function SetDetails() {
                       disabled={addToWatchlistMutation.isPending || removeFromWatchlistMutation.isPending}
                     >
                       <Heart 
-                        className={`h-5 w-5 ${(watchlistStatus && watchlistStatus.inWatchlist) ? 'fill-red-500 text-red-500' : 'text-neutral-500'}`} 
+                        className={`h-5 w-5 ${isInWatchlist ? 'fill-red-500 text-red-500' : 'text-neutral-500'}`} 
                       />
                     </Button>
                   ) : (
