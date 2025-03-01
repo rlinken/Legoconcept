@@ -126,7 +126,7 @@ export default function AuthPage() {
         <div className="w-full bg-white p-8 rounded-lg shadow-md">
           <div className="flex items-center justify-center mb-8">
             <Building2 className="h-10 w-10 text-primary mr-2" />
-            <h1 className="text-3xl font-bold">BrickVest</h1>
+            <h1 className="text-3xl font-bold">BrickTrax</h1>
           </div>
 
           <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
@@ -217,7 +217,7 @@ export default function AuthPage() {
                 <div className="text-center mb-6">
                   <h2 className="text-2xl font-bold">Create your account</h2>
                   <p className="text-muted-foreground mt-2">
-                    Join BrickVest to track your LEGO collection
+                    Join BrickTrax to track your LEGO collection
                   </p>
                 </div>
 
@@ -352,7 +352,7 @@ export default function AuthPage() {
         </div>
         {/* App Description */}
         <div className="mt-6 text-center text-sm text-muted-foreground">
-          <p>BrickVest helps LEGO collectors track, manage, and maximize the value of their collection.</p>
+          <p>BrickTrax helps LEGO collectors track, manage, and maximize the value of their collection.</p>
         </div>
       </div>
     </div>

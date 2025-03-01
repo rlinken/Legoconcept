@@ -24,10 +24,10 @@ export function Header() {
           <Link href="/">
             <div className="cursor-pointer">
               <div className="hidden md:flex items-center">
-                <span className="text-primary font-heading font-bold text-2xl">Brick<span className="text-black">Vest</span></span>
+                <span className="text-primary font-heading font-bold text-2xl">Brick<span className="text-black">Trax</span></span>
               </div>
               <div className="md:hidden flex items-center">
-                <span className="text-primary font-heading font-bold text-xl">BV</span>
+                <span className="text-primary font-heading font-bold text-xl">BT</span>
               </div>
             </div>
           </Link>
