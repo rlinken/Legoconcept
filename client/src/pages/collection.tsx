@@ -37,7 +37,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export default function Collection() {
-  const { collections, isLoadingCollections, refetchCollections } = useApp();
+  const { collections, isLoadingCollections, refetchCollections, userId } = useApp();
   const { toast } = useToast();
   const [filter, setFilter] = useState<CollectionItemStatus>("All");
   const [sortBy, setSortBy] = useState<SortOption>("Best Performance");
@@ -80,7 +80,12 @@ export default function Collection() {
       return await apiRequest("POST", `/api/collections/bulk-delete`, { ids });
     },
     onSuccess: () => {
+      // Invalidate both the generic collection endpoint and the user-specific one
       queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/collections/${userId}`] });
+      // Force a refetch to ensure the UI is updated
+      refetchCollections();
+      
       toast({
         title: "Sets removed",
         description: `${selectedItems.length} sets have been removed from your collection.`,
@@ -105,7 +110,12 @@ export default function Collection() {
       });
     },
     onSuccess: () => {
+      // Invalidate both the generic collection endpoint and the user-specific one
       queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
+      queryClient.invalidateQueries({ queryKey: [`/api/collections/${userId}`] });
+      // Force a refetch to ensure the UI is updated
+      refetchCollections();
+      
       toast({
         title: "Sets updated",
         description: `${selectedItems.length} sets have been updated.`,
