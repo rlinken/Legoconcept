@@ -5,21 +5,28 @@ import {
   marketListings,
   marketTransactions,
   watchlistItems,
+  priceAlerts,
+  notifications,
   type User,
   type LegoSet,
   type UserCollection,
   type MarketListing,
   type MarketTransaction,
   type WatchlistItem,
+  type PriceAlert,
+  type Notification,
   type InsertUser,
   type InsertLegoSet,
   type InsertUserCollection,
   type InsertMarketListing,
   type InsertMarketTransaction,
   type InsertWatchlistItem,
+  type InsertPriceAlert,
+  type InsertNotification,
   type CollectionItemWithDetails,
   type MarketListingWithDetails,
-  type WatchlistItemWithDetails
+  type WatchlistItemWithDetails,
+  type PriceAlertWithDetails
 } from "@shared/schema";
 import * as expressSession from "express-session";
 import connectPg from "connect-pg-simple";

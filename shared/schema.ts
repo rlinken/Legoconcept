@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, doublePrecision } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, doublePrecision, json } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -69,6 +69,33 @@ export const watchlistItems = pgTable("watchlist_items", {
   addedDate: timestamp("added_date").defaultNow().notNull(),
 });
 
+// Price alerts schema (for alerting users about price changes)
+export const priceAlerts = pgTable("price_alerts", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  setId: integer("set_id").notNull().references(() => legoSets.id),
+  targetPrice: doublePrecision("target_price").notNull(),
+  alertType: text("alert_type").notNull(), // "above", "below", "percentage_increase", "percentage_decrease"
+  percentage: doublePrecision("percentage"), // Only used for percentage alerts
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  lastTriggered: timestamp("last_triggered"),
+});
+
+// User notifications schema
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  type: text("type").notNull(), // "price_alert", "market_listing", "system"
+  relatedId: integer("related_id"), // Optional ID of related entity (set, listing, etc.)
+  relatedType: text("related_type"), // "set", "listing", etc.
+  metadata: json("metadata"), // Additional data as JSON
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  isRead: boolean("is_read").default(false).notNull(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -121,6 +148,25 @@ export const insertWatchlistItemSchema = createInsertSchema(watchlistItems).pick
   setId: true,
 });
 
+export const insertPriceAlertSchema = createInsertSchema(priceAlerts).pick({
+  userId: true,
+  setId: true,
+  targetPrice: true,
+  alertType: true,
+  percentage: true,
+  isActive: true,
+});
+
+export const insertNotificationSchema = createInsertSchema(notifications).pick({
+  userId: true,
+  title: true,
+  message: true,
+  type: true,
+  relatedId: true,
+  relatedType: true,
+  metadata: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -140,6 +186,12 @@ export type MarketTransaction = typeof marketTransactions.$inferSelect;
 export type InsertWatchlistItem = z.infer<typeof insertWatchlistItemSchema>;
 export type WatchlistItem = typeof watchlistItems.$inferSelect;
 
+export type InsertPriceAlert = z.infer<typeof insertPriceAlertSchema>;
+export type PriceAlert = typeof priceAlerts.$inferSelect;
+
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Notification = typeof notifications.$inferSelect;
+
 // Combined types for frontend use
 export type CollectionItemWithDetails = UserCollection & {
   legoSet: LegoSet;
@@ -151,5 +203,9 @@ export type MarketListingWithDetails = MarketListing & {
 };
 
 export type WatchlistItemWithDetails = WatchlistItem & {
+  legoSet: LegoSet;
+};
+
+export type PriceAlertWithDetails = PriceAlert & {
   legoSet: LegoSet;
 };
