@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { useState } from "react";
-import { growthChartData } from "@/lib/legoData";
+import { useState, useMemo } from "react";
+import { useApp } from "@/context/AppContext";
 import {
   AreaChart,
   Area,
@@ -11,28 +11,70 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { Button } from "@/components/ui/button";
+import { GrowthDataPoint } from "@/lib/types";
+import { format, subMonths } from "date-fns";
 
 type TimeRange = "1M" | "3M" | "6M" | "1Y" | "ALL";
 
 export function PortfolioGrowth() {
   const [timeRange, setTimeRange] = useState<TimeRange>("6M");
+  const { portfolioStats, collections, hasCollection } = useApp();
+  
+  // Generate growth data based on user's collection
+  const generateGrowthData = useMemo(() => {
+    // If no collection or total value is 0, return empty chart data
+    if (!hasCollection || portfolioStats.totalValue === 0) {
+      // Generate past 12 months with $0 value
+      return Array.from({ length: 12 }, (_, i) => {
+        const date = subMonths(new Date(), 11 - i);
+        return {
+          date: format(date, "MMM"),
+          value: 0,
+        };
+      });
+    }
+    
+    // Calculate a simulated growth curve based on the current portfolio value
+    const currentValue = portfolioStats.totalValue;
+    const startValue = currentValue * 0.85; // Assume portfolio started at 85% of current value
+    
+    // Generate data points for the past 12 months
+    return Array.from({ length: 12 }, (_, i) => {
+      const date = subMonths(new Date(), 11 - i);
+      // Create a growth curve that increases over time
+      const growthFactor = 0.85 + (0.15 * (i / 11));
+      const value = Math.round(currentValue * growthFactor);
+      
+      return {
+        date: format(date, "MMM"),
+        value: value,
+      };
+    });
+  }, [portfolioStats.totalValue, hasCollection]);
   
   // Filter data based on selected time range
   const getFilteredData = () => {
     switch (timeRange) {
       case "1M":
-        return growthChartData.slice(11, 12);
+        return generateGrowthData.slice(11, 12);
       case "3M":
-        return growthChartData.slice(9, 12);
+        return generateGrowthData.slice(9, 12);
       case "6M":
-        return growthChartData.slice(6, 12);
+        return generateGrowthData.slice(6, 12);
       case "1Y":
-        return growthChartData;
+        return generateGrowthData;
       case "ALL":
-        return growthChartData;
+        return generateGrowthData;
       default:
-        return growthChartData;
+        return generateGrowthData;
     }
+  };
+  
+  // Format Y-axis labels appropriately based on data range
+  const formatYAxisTick = (value: number) => {
+    if (value === 0) return "$0";
+    if (value < 1000) return `$${value}`;
+    return `$${(value / 1000).toFixed(1)}k`;
   };
   
   return (
@@ -64,7 +106,8 @@ export function PortfolioGrowth() {
               <XAxis dataKey="date" stroke="#767676" />
               <YAxis
                 stroke="#767676"
-                tickFormatter={(value) => `$${(value / 1000).toFixed(1)}k`}
+                tickFormatter={formatYAxisTick}
+                domain={[0, 'dataMax']}
               />
               <Tooltip
                 formatter={(value) => [`$${value}`, "Value"]}
