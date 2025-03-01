@@ -25,6 +25,7 @@ const loginSchema = z.object({
 
 // Registration form schema with additional fields
 const registerSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
   username: z.string().min(3, "Username must be at least 3 characters"),
   email: z.string().email("Please enter a valid email address"),
   password: z
@@ -65,6 +66,7 @@ export default function AuthPage() {
   const registerForm = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
+      name: "",
       username: "",
       email: "",
       password: "",
@@ -85,13 +87,13 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="flex h-screen">
-      {/* Form Section */}
-      <div className="w-full md:w-1/2 h-full flex flex-col items-center justify-center px-4 md:px-8 py-12 bg-white">
-        <div className="w-full max-w-md">
-          <div className="flex items-center mb-8">
-            <Building2 className="h-8 w-8 text-primary mr-2" />
-            <h1 className="text-2xl font-bold">BrickVest</h1>
+    <div className="flex h-screen bg-gradient-to-br from-blue-50 via-gray-50 to-blue-100 bg-lego-pattern">
+      {/* Centered Form Section */}
+      <div className="w-full mx-auto max-w-md flex flex-col items-center justify-center px-4 py-12">
+        <div className="w-full bg-white p-8 rounded-lg shadow-md">
+          <div className="flex items-center justify-center mb-8">
+            <Building2 className="h-10 w-10 text-primary mr-2" />
+            <h1 className="text-3xl font-bold">BrickVest</h1>
           </div>
 
           <Tabs value={activeTab} onValueChange={(value: any) => setActiveTab(value)} className="w-full">
@@ -182,6 +184,27 @@ export default function AuthPage() {
 
                 <Form {...registerForm}>
                   <form onSubmit={registerForm.handleSubmit(onRegisterSubmit)} className="space-y-4">
+                    <FormField
+                      control={registerForm.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Full Name</FormLabel>
+                          <FormControl>
+                            <div className="relative">
+                              <User className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground/60" />
+                              <Input 
+                                placeholder="Enter your full name" 
+                                className="pl-10" 
+                                {...field} 
+                              />
+                            </div>
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    
                     <FormField
                       control={registerForm.control}
                       name="username"
@@ -281,49 +304,9 @@ export default function AuthPage() {
             </TabsContent>
           </Tabs>
         </div>
-      </div>
-
-      {/* Hero Section */}
-      <div className="hidden md:block md:w-1/2 bg-gradient-to-br from-primary-500 to-primary-800 text-white p-12">
-        <div className="h-full flex flex-col justify-center">
-          <h2 className="text-4xl font-bold mb-6">Manage Your LEGO Investment Portfolio</h2>
-          <p className="text-xl mb-8">
-            BrickVest helps LEGO collectors track, manage, and maximize the value of their collection.
-          </p>
-          <ul className="space-y-4">
-            <li className="flex items-center">
-              <div className="rounded-full bg-white/20 p-1 mr-3">
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
-              </div>
-              Track your collection's value over time
-            </li>
-            <li className="flex items-center">
-              <div className="rounded-full bg-white/20 p-1 mr-3">
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
-              </div>
-              Set price alerts for sets in your watchlist
-            </li>
-            <li className="flex items-center">
-              <div className="rounded-full bg-white/20 p-1 mr-3">
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
-              </div>
-              Analyze market trends from multiple sources
-            </li>
-            <li className="flex items-center">
-              <div className="rounded-full bg-white/20 p-1 mr-3">
-                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                  <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
-                </svg>
-              </div>
-              Buy and sell with other collectors
-            </li>
-          </ul>
+        {/* App Description */}
+        <div className="mt-6 text-center text-sm text-muted-foreground">
+          <p>BrickVest helps LEGO collectors track, manage, and maximize the value of their collection.</p>
         </div>
       </div>
     </div>
