@@ -74,9 +74,9 @@ export function Sidebar() {
             Market Trends
           </NavItem>
           <NavItem 
-            href="/history" 
+            href="/transactions" 
             icon={<History className="text-xl" />} 
-            active={location === "/history"}
+            active={location === "/transactions"}
           >
             Transaction History
           </NavItem>
