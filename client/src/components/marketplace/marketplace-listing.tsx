@@ -131,8 +131,8 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             </DialogDescription>
           </DialogHeader>
           
-          <div className="flex items-center space-x-4 py-4">
-            <div className="w-20 h-20 rounded overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 py-4 space-y-3 sm:space-y-0">
+            <div className="w-full sm:w-20 h-32 sm:h-20 rounded overflow-hidden">
               <img 
                 src={listing.legoSet.imageUrl} 
                 alt={listing.legoSet.name} 
@@ -165,10 +165,16 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             </div>
           </div>
           
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowBuyDialog(false)}>Cancel</Button>
+          <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:gap-0">
             <Button 
-              className="bg-primary text-white hover:bg-primary/90" 
+              variant="outline" 
+              onClick={() => setShowBuyDialog(false)} 
+              className="w-full sm:w-auto"
+            >
+              Cancel
+            </Button>
+            <Button 
+              className="bg-primary text-white hover:bg-primary/90 w-full sm:w-auto" 
               onClick={handleBuy}
               disabled={buyMutation.isPending}
             >
@@ -188,8 +194,8 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             </DialogDescription>
           </DialogHeader>
           
-          <div className="flex items-center space-x-4 py-4">
-            <div className="w-20 h-20 rounded overflow-hidden">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 py-4 space-y-3 sm:space-y-0">
+            <div className="w-full sm:w-20 h-32 sm:h-20 rounded overflow-hidden">
               <img 
                 src={listing.legoSet.imageUrl} 
                 alt={listing.legoSet.name} 
@@ -232,10 +238,16 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             </div>
           </div>
           
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowBidDialog(false)}>Cancel</Button>
+          <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:gap-0">
             <Button 
-              className="bg-accent text-white hover:bg-accent/90"
+              variant="outline" 
+              onClick={() => setShowBidDialog(false)}
+              className="w-full sm:w-auto"
+            >
+              Cancel
+            </Button>
+            <Button 
+              className="bg-accent text-white hover:bg-accent/90 w-full sm:w-auto"
               onClick={() => {
                 toast({
                   title: "Bid placed!",

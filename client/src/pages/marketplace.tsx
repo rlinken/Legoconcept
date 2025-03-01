@@ -24,19 +24,32 @@ export default function Marketplace() {
     ? ["All", ...Array.from(new Set(marketListings.map(listing => listing.legoSet.theme)))]
     : ["All"];
 
+  const resetFilters = () => {
+    setSearchQuery("");
+    setSelectedTheme("");
+    setMinPrice(0);
+    setMaxPrice(0);
+    setSelectedStatuses([]);
+  };
+
   // Filter listings
   const filteredListings = marketListings.filter(listing => {
     const matchesSearch = searchQuery === "" || 
       listing.legoSet.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
       listing.legoSet.setNumber.toLowerCase().includes(searchQuery.toLowerCase());
     
-    const matchesTheme = theme === "All" || listing.legoSet.theme === theme;
+    const matchesTheme = selectedTheme === "" || listing.legoSet.theme === selectedTheme;
     
     const matchesPrice = 
-      listing.price >= priceRange[0] && 
-      listing.price <= priceRange[1];
+      (minPrice === 0 || listing.price >= minPrice) && 
+      (maxPrice === 0 || listing.price <= maxPrice);
     
-    return matchesSearch && matchesTheme && matchesPrice;
+    const matchesStatus = 
+      selectedStatuses.length === 0 || 
+      selectedStatuses.includes(listing.condition) || 
+      (selectedStatuses.includes("Retired") && listing.legoSet.isRetired);
+    
+    return matchesSearch && matchesTheme && matchesPrice && matchesStatus;
   });
 
   return (
@@ -58,10 +71,25 @@ export default function Marketplace() {
           </CardHeader>
         </Card>
         
+        {/* Mobile filter toggle */}
+        <div className="lg:hidden mb-4">
+          <Button 
+            onClick={() => setShowMobileFilters(!showMobileFilters)}
+            variant="outline"
+            className="w-full flex items-center justify-between"
+          >
+            <span>Filters ({filteredListings.length} results)</span>
+            {showMobileFilters ? 
+              <ChevronUp className="h-4 w-4 ml-2" /> : 
+              <ChevronDown className="h-4 w-4 ml-2" />
+            }
+          </Button>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Filters sidebar */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-xl shadow-sm p-5 sticky top-20">
+          {/* Filters sidebar - both mobile and desktop */}
+          <div className={`lg:col-span-1 ${showMobileFilters ? 'block' : 'hidden lg:block'}`}>
+            <div className="bg-white rounded-xl shadow-sm p-5 lg:sticky lg:top-20">
               <h2 className="font-bold text-lg mb-4">Filters</h2>
               
               <div className="mb-6">
@@ -82,10 +110,11 @@ export default function Marketplace() {
                 <label className="block text-sm font-medium mb-2">Theme</label>
                 <select 
                   className="w-full px-3 py-2 rounded-lg border border-neutral-300 focus:ring-2 focus:ring-accent focus:border-accent focus:outline-none"
-                  value={theme}
-                  onChange={(e) => setTheme(e.target.value)}
+                  value={selectedTheme}
+                  onChange={(e) => setSelectedTheme(e.target.value)}
                 >
-                  {uniqueThemes.map((t) => (
+                  <option value="">All Themes</option>
+                  {uniqueThemes.filter(t => t !== "All").map((t) => (
                     <option key={t} value={t}>{t}</option>
                   ))}
                 </select>
@@ -98,36 +127,71 @@ export default function Marketplace() {
                     type="number"
                     placeholder="Min"
                     min={0}
-                    value={priceRange[0]}
-                    onChange={(e) => setPriceRange([Number(e.target.value), priceRange[1]])}
+                    value={minPrice === 0 ? "" : minPrice}
+                    onChange={(e) => setMinPrice(Number(e.target.value))}
                   />
                   <Input
                     type="number"
                     placeholder="Max"
                     min={0}
-                    value={priceRange[1]}
-                    onChange={(e) => setPriceRange([priceRange[0], Number(e.target.value)])}
+                    value={maxPrice === 0 ? "" : maxPrice}
+                    onChange={(e) => setMaxPrice(Number(e.target.value))}
                   />
                 </div>
               </div>
               
-              <Button 
-                className="w-full flex items-center justify-center"
-                variant="outline"
-              >
-                <Filter className="mr-2 h-4 w-4" />
-                Reset Filters
-              </Button>
+              <div className="mb-6">
+                <label className="block text-sm font-medium mb-2">Status</label>
+                <div className="space-y-2">
+                  {["New", "Used", "Retired", "Hot Deal"].map((status) => (
+                    <div key={status} className="flex items-center">
+                      <Checkbox
+                        id={`status-${status}`}
+                        checked={selectedStatuses.includes(status)}
+                        onCheckedChange={(checked) => {
+                          if (checked) {
+                            setSelectedStatuses([...selectedStatuses, status]);
+                          } else {
+                            setSelectedStatuses(selectedStatuses.filter(s => s !== status));
+                          }
+                        }}
+                      />
+                      <label
+                        htmlFor={`status-${status}`}
+                        className="ml-2 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                      >
+                        {status}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button
+                  variant="outline"
+                  className="w-full sm:w-1/2"
+                  onClick={() => resetFilters()}
+                >
+                  Reset
+                </Button>
+                <Button
+                  className="w-full sm:w-1/2 bg-red-600 hover:bg-red-700 text-white"
+                  onClick={() => setShowMobileFilters(false)}
+                >
+                  Apply Filters
+                </Button>
+              </div>
             </div>
           </div>
           
           {/* Listings */}
-          <div className="lg:col-span-3">
-            <div className="flex justify-between items-center mb-4">
+          <div className={`lg:col-span-3 ${showMobileFilters ? 'hidden lg:block' : 'block'}`}>
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 gap-2">
               <h2 className="text-lg font-semibold">
                 {filteredListings.length} Available Listings
               </h2>
-              <select className="bg-neutral-200 rounded-lg px-3 py-1 text-neutral-500 outline-none focus:ring-1 focus:ring-accent text-sm">
+              <select className="w-full sm:w-auto bg-neutral-200 rounded-lg px-3 py-1 text-neutral-500 outline-none focus:ring-1 focus:ring-accent text-sm">
                 <option>Latest</option>
                 <option>Price: Low to High</option>
                 <option>Price: High to Low</option>
@@ -136,7 +200,7 @@ export default function Marketplace() {
             </div>
             
             {isLoadingMarketplace ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {Array(6).fill(0).map((_, index) => (
                   <Card key={index}>
                     <Skeleton className="h-48 w-full" />
@@ -154,7 +218,7 @@ export default function Marketplace() {
                 <p className="text-neutral-500">Try adjusting your filters to find what you're looking for.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {filteredListings.map((listing) => (
                   <MarketplaceListing key={listing.id} listing={listing} />
                 ))}
