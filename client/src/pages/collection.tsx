@@ -114,16 +114,42 @@ export default function Collection() {
     if (selectedItems.length === 0) return;
     
     if (confirm(`Are you sure you want to remove ${selectedItems.length} sets from your collection?`)) {
-      const ids = selectedItems.map(item => item.id);
-      bulkDeleteMutation.mutate(ids);
+      // Ensure we're sending numeric IDs
+      const ids = selectedItems.map(item => Number(item.id));
+      // Filter out any NaN values that could cause issues
+      const validIds = ids.filter(id => !isNaN(id));
+      
+      if (validIds.length === 0) {
+        toast({
+          title: "Error",
+          description: "No valid IDs found in selection",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      bulkDeleteMutation.mutate(validIds);
     }
   };
   
   const handleBulkForSale = (forSale: boolean) => {
     if (selectedItems.length === 0) return;
     
-    const ids = selectedItems.map(item => item.id);
-    bulkUpdateForSaleMutation.mutate({ ids, forSale });
+    // Ensure we're sending numeric IDs
+    const ids = selectedItems.map(item => Number(item.id));
+    // Filter out any NaN values that could cause issues
+    const validIds = ids.filter(id => !isNaN(id));
+    
+    if (validIds.length === 0) {
+      toast({
+        title: "Error",
+        description: "No valid IDs found in selection",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    bulkUpdateForSaleMutation.mutate({ ids: validIds, forSale });
   };
 
   // State for the selected tab
@@ -227,8 +253,21 @@ export default function Collection() {
     if (selectedMinifigs.length === 0) return;
     
     if (confirm(`Are you sure you want to remove ${selectedMinifigs.length} minifigures from your collection?`)) {
-      const ids = selectedMinifigs.map(item => item.id);
-      bulkMinifigDeleteMutation.mutate(ids);
+      // Ensure we're sending numeric IDs
+      const ids = selectedMinifigs.map(item => Number(item.id));
+      // Filter out any NaN values that could cause issues
+      const validIds = ids.filter(id => !isNaN(id));
+      
+      if (validIds.length === 0) {
+        toast({
+          title: "Error",
+          description: "No valid IDs found in selection",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      bulkMinifigDeleteMutation.mutate(validIds);
     }
   };
 

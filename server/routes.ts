@@ -447,6 +447,96 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     res.status(204).send();
   });
+  
+  // DELETE /api/collections/bulk-delete - Delete multiple collection items
+  app.delete("/api/collections/bulk-delete", async (req, res) => {
+    const { ids } = req.body;
+    
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ message: "Invalid request. Expected an array of IDs." });
+    }
+    
+    try {
+      // Process each ID individually
+      const results = await Promise.all(
+        ids.map(async (id) => {
+          // Make sure we're working with integers
+          const numericId = parseInt(String(id), 10);
+          
+          // Skip invalid IDs
+          if (isNaN(numericId)) {
+            return { id, success: false, error: "Invalid ID format" };
+          }
+          
+          try {
+            const success = await storage.deleteUserCollection(numericId);
+            return { id: numericId, success };
+          } catch (error) {
+            return { id: numericId, success: false, error: (error as Error).message };
+          }
+        })
+      );
+      
+      // Count successful deletions
+      const successCount = results.filter(r => r.success).length;
+      
+      res.json({ 
+        success: true, 
+        message: `Successfully deleted ${successCount} out of ${ids.length} items`,
+        results
+      });
+    } catch (error) {
+      res.status(500).json({ 
+        success: false, 
+        message: `Error in bulk delete operation: ${(error as Error).message}`
+      });
+    }
+  });
+  
+  // PATCH /api/collections/bulk-update - Update multiple collection items
+  app.patch("/api/collections/bulk-update", async (req, res) => {
+    const { ids, updates } = req.body;
+    
+    if (!Array.isArray(ids) || ids.length === 0 || !updates) {
+      return res.status(400).json({ message: "Invalid request. Expected an array of IDs and updates object." });
+    }
+    
+    try {
+      // Process each ID individually
+      const results = await Promise.all(
+        ids.map(async (id) => {
+          // Make sure we're working with integers
+          const numericId = parseInt(String(id), 10);
+          
+          // Skip invalid IDs
+          if (isNaN(numericId)) {
+            return { id, success: false, error: "Invalid ID format" };
+          }
+          
+          try {
+            const updated = await storage.updateUserCollection(numericId, updates);
+            return { id: numericId, success: !!updated };
+          } catch (error) {
+            return { id: numericId, success: false, error: (error as Error).message };
+          }
+        })
+      );
+      
+      // Count successful updates
+      const successCount = results.filter(r => r.success).length;
+      
+      res.json({ 
+        success: true, 
+        message: `Successfully updated ${successCount} out of ${ids.length} items`,
+        results
+      });
+    } catch (error) {
+      res.status(500).json({ 
+        success: false, 
+        message: `Error in bulk update operation: ${(error as Error).message}`
+      });
+    }
+  });
 
   // GET /api/marketplace - Get all active marketplace listings
   app.get("/api/marketplace", async (req, res) => {
