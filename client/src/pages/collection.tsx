@@ -56,7 +56,7 @@ export default function Collection() {
         
         <div className="bg-white rounded-xl shadow-sm overflow-hidden">
           <div className="px-4 py-3 border-b border-neutral-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div className="flex space-x-2">
+            <div className="flex flex-wrap gap-2">
               <Button
                 variant={filter === "All" ? "default" : "secondary"}
                 className={filter === "All" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
@@ -91,7 +91,7 @@ export default function Collection() {
               </Button>
             </div>
             
-            <div className="flex items-center space-x-2 text-sm">
+            <div className="flex items-center gap-2 text-sm">
               <span className="text-neutral-500">Sort by:</span>
               <select 
                 className="bg-neutral-200 rounded-lg px-2 py-1 text-neutral-500 outline-none focus:ring-1 focus:ring-accent"

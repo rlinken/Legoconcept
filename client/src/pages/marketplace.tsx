@@ -5,15 +5,19 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Search, Filter, Database } from "lucide-react";
+import { Search, Filter, Database, ChevronDown, ChevronUp } from "lucide-react";
 import { MarketListingWithDetails } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
+import { Checkbox } from "@/components/ui/checkbox";
 
 export default function Marketplace() {
   const { marketListings, isLoadingMarketplace } = useApp();
   const [searchQuery, setSearchQuery] = useState("");
-  const [theme, setTheme] = useState<string>("All");
-  const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000]);
+  const [selectedTheme, setSelectedTheme] = useState<string>("");
+  const [minPrice, setMinPrice] = useState(0);
+  const [maxPrice, setMaxPrice] = useState(0);
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [showMobileFilters, setShowMobileFilters] = useState(false);
 
   // Get unique themes from listings
   const uniqueThemes = marketListings.length > 0
