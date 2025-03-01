@@ -982,6 +982,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // Import price alert controller
+  const { 
+    getUserPriceAlerts,
+    getPriceAlert,
+    createPriceAlert,
+    updatePriceAlert,
+    deletePriceAlert
+  } = await import('./api/priceAlertController');
+  
+  // Price alerts endpoints
+  app.get("/api/price-alerts/user/:userId", getUserPriceAlerts);
+  app.get("/api/price-alerts/:id", getPriceAlert);
+  app.post("/api/price-alerts", createPriceAlert);
+  app.patch("/api/price-alerts/:id", updatePriceAlert);
+  app.delete("/api/price-alerts/:id", deletePriceAlert);
+  
   // POST /api/initialize-price-alerts - Re-initialize price alerts data for testing
   app.post("/api/initialize-price-alerts", async (req, res) => {
     try {
