@@ -158,6 +158,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
                 setShowBidDialog(true);
               }}
             >
+              <Tag className="mr-2 h-4 w-4" />
               Place Bid
             </Button>
           </div>
@@ -326,6 +327,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
                 }, 1500);
               }}
             >
+              <Tag className="mr-2 h-4 w-4" />
               Place Bid
             </Button>
           </DialogFooter>
