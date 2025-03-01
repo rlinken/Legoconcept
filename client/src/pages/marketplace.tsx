@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { MarketplaceListing } from "@/components/marketplace/marketplace-listing";
-import { ApiIntegrationInfo } from "@/components/marketplace/api-info";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Search, Filter } from "lucide-react";
+import { Search, Filter, Database } from "lucide-react";
 import { MarketListingWithDetails } from "@shared/schema";
+import { Badge } from "@/components/ui/badge";
 
 export default function Marketplace() {
   const { marketListings, isLoadingMarketplace } = useApp();
@@ -39,9 +39,20 @@ export default function Marketplace() {
     <div className="container mx-auto">
       <div className="mb-6">
         <h1 className="text-2xl font-heading font-bold mb-4">Marketplace</h1>
-        <div className="mb-6">
-          <ApiIntegrationInfo />
-        </div>
+        
+        {/* API Integration Info Summary Card */}
+        <Card className="mb-6">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <span>Marketplace</span>
+              <Badge variant="outline" className="ml-2">BETA</Badge>
+            </CardTitle>
+            <CardDescription className="flex items-center">
+              <Database className="h-3 w-3 mr-2" />
+              Our platform integrates with BrickLink, Rebrickable, eBay, and Brickset to provide accurate price data
+            </CardDescription>
+          </CardHeader>
+        </Card>
         
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
           {/* Filters sidebar */}
