@@ -134,12 +134,37 @@ export function NewConversation({
   // Create a new conversation
   const createConversationMutation = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest("POST", "/api/conversations", {
-        participantIds: [currentUserId, selectedUser?.id],
-        listingId: selectedListing?.id,
+      // Make sure participant IDs are valid numbers
+      if (!selectedUser?.id) {
+        throw new Error("Invalid recipient selected");
+      }
+      
+      // Create conversation data object
+      const conversationData = {
+        participantIds: [currentUserId, selectedUser.id],
         initialMessage: initialMessage.trim(),
+      };
+      
+      // Only add listingId if we're messaging about a listing
+      if (includeAboutListing && selectedListing?.id) {
+        Object.assign(conversationData, { listingId: selectedListing.id });
+      }
+      
+      // Make the API request with proper Content-Type header
+      const response = await fetch("/api/conversations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify(conversationData)
       });
-      return response.json();
+      
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Failed to create conversation: ${errorText}`);
+      }
+      
+      return await response.json();
     },
     onSuccess: (data) => {
       toast({

@@ -22,7 +22,11 @@ export default function MessagingPage() {
     const sellerId = params.get('sellerId');
     
     if (isNew && setId && sellerId) {
+      // Show the new conversation dialog immediately
       setShowNewConversation(true);
+      
+      // Allow a small delay for the parameters to be processed by the dialog
+      console.log("Opening messaging dialog with setId:", setId, "sellerId:", sellerId);
     }
   }, [location]);
 
