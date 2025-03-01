@@ -355,7 +355,13 @@ export default function SetDetails() {
                         variant="ghost"
                         size="icon"
                         className="h-10 w-10 rounded-full"
-                        onClick={() => (watchlistStatus && watchlistStatus.inWatchlist) ? removeFromWatchlistMutation.mutate() : addToWatchlistMutation.mutate()}
+                        onClick={() => {
+                          if (watchlistStatus && watchlistStatus.inWatchlist) {
+                            removeFromWatchlistMutation.mutate();
+                          } else {
+                            addToWatchlistMutation.mutate();
+                          }
+                        }}
                         disabled={addToWatchlistMutation.isPending || removeFromWatchlistMutation.isPending}
                       >
                         <Heart 
@@ -391,7 +397,13 @@ export default function SetDetails() {
                       variant="ghost"
                       size="icon"
                       className="h-10 w-10 rounded-full"
-                      onClick={() => (watchlistStatus && watchlistStatus.inWatchlist) ? removeFromWatchlistMutation.mutate() : addToWatchlistMutation.mutate()}
+                      onClick={() => {
+                        if (watchlistStatus && watchlistStatus.inWatchlist) {
+                          removeFromWatchlistMutation.mutate();
+                        } else {
+                          addToWatchlistMutation.mutate();
+                        }
+                      }}
                       disabled={addToWatchlistMutation.isPending || removeFromWatchlistMutation.isPending}
                     >
                       <Heart 
