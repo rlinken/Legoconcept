@@ -1,24 +1,36 @@
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { MessageSquare, ChevronDown, User, Settings, LogOut } from "lucide-react";
+import { MessageSquare, ChevronDown, User, Settings, LogOut, Loader2 } from "lucide-react";
 import { GlobalSearch } from "@/components/search/global-search";
 import { NotificationCenter } from "@/components/notifications/notification-center";
+import { useAuth } from "@/hooks/use-auth";
+import { Link } from "wouter";
 
 // Demo user ID for prototype
 const DEMO_USER_ID = 1;
 
 export function Header() {
+  const { user, logoutMutation } = useAuth();
+  
+  const handleLogout = () => {
+    logoutMutation.mutate();
+  };
+  
   return (
     <header className="bg-white border-b border-neutral-300 sticky top-0 z-50">
       <div className="container mx-auto px-4 py-2 flex items-center justify-between">
         <div className="flex items-center space-x-2">
-          <div className="hidden md:flex items-center">
-            <span className="text-primary font-heading font-bold text-2xl">Brick<span className="text-black">Vest</span></span>
-          </div>
-          <div className="md:hidden flex items-center">
-            <span className="text-primary font-heading font-bold text-xl">BV</span>
-          </div>
+          <Link href="/">
+            <div className="cursor-pointer">
+              <div className="hidden md:flex items-center">
+                <span className="text-primary font-heading font-bold text-2xl">Brick<span className="text-black">Vest</span></span>
+              </div>
+              <div className="md:hidden flex items-center">
+                <span className="text-primary font-heading font-bold text-xl">BV</span>
+              </div>
+            </div>
+          </Link>
         </div>
         
         <div className="flex-1 max-w-2xl mx-4">
@@ -38,7 +50,7 @@ export function Header() {
               <Button variant="ghost" className="flex items-center space-x-1">
                 <Avatar className="w-8 h-8">
                   <AvatarImage src="https://images.unsplash.com/photo-1599566150163-29194dcaad36" alt="Profile" />
-                  <AvatarFallback>U</AvatarFallback>
+                  <AvatarFallback>{user?.name ? user.name.charAt(0) : 'U'}</AvatarFallback>
                 </Avatar>
                 <ChevronDown className="h-4 w-4 text-neutral-500" />
               </Button>
@@ -52,8 +64,12 @@ export function Header() {
                 <Settings className="mr-2 h-4 w-4" />
                 <span>Settings</span>
               </DropdownMenuItem>
-              <DropdownMenuItem>
-                <LogOut className="mr-2 h-4 w-4" />
+              <DropdownMenuItem onClick={handleLogout} disabled={logoutMutation.isPending}>
+                {logoutMutation.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <LogOut className="mr-2 h-4 w-4" />
+                )}
                 <span>Logout</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
