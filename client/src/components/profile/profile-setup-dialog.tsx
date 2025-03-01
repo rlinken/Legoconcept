@@ -1,0 +1,262 @@
+import React, { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { User } from "@shared/schema";
+import { useAuth } from "@/hooks/use-auth";
+import { useToast } from "@/hooks/use-toast";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import {
+  Avatar,
+  AvatarFallback,
+  AvatarImage,
+} from "@/components/ui/avatar";
+import { Camera } from "lucide-react";
+
+// Profile update schema
+const profileSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  username: z.string().min(3, "Username must be at least 3 characters"),
+});
+
+type ProfileFormValues = z.infer<typeof profileSchema>;
+
+interface ProfileSetupDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  isNewUser?: boolean;
+}
+
+export function ProfileSetupDialog({
+  open,
+  onOpenChange,
+  isNewUser = false,
+}: ProfileSetupDialogProps) {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [imageUrl, setImageUrl] = useState<string>("");
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      name: user?.name || "",
+      username: user?.username || "",
+      profileImage: user?.profileImage || "",
+    },
+  });
+
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: ProfileFormValues) => {
+      // If there's an image file, upload it first
+      if (imageFile) {
+        setUploading(true);
+        // Create a FormData object to handle file upload
+        const formData = new FormData();
+        formData.append("profileImage", imageFile);
+
+        try {
+          // In a real implementation, this would upload to a server/S3/etc.
+          // For now, we'll simulate by creating a data URL
+          const reader = new FileReader();
+          await new Promise<void>((resolve) => {
+            reader.onload = () => {
+              if (typeof reader.result === "string") {
+                data.profileImage = reader.result;
+                resolve();
+              }
+            };
+            reader.readAsDataURL(imageFile);
+          });
+        } catch (error) {
+          console.error("Error uploading image:", error);
+          toast({
+            title: "Upload failed",
+            description: "Failed to upload profile image.",
+            variant: "destructive",
+          });
+        } finally {
+          setUploading(false);
+        }
+      }
+
+      // Update user profile
+      const response = await apiRequest("PATCH", `/api/user/${user?.id}`, data);
+      const updatedUser = await response.json();
+      return updatedUser;
+    },
+    onSuccess: (updatedUser: User) => {
+      queryClient.setQueryData(["/api/user"], updatedUser);
+      toast({
+        title: "Profile updated",
+        description: "Your profile has been successfully updated.",
+      });
+      onOpenChange(false);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Update failed",
+        description: error.message || "Failed to update profile.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setImageFile(file);
+      const imageUrl = URL.createObjectURL(file);
+      setImageUrl(imageUrl);
+    }
+  };
+
+  const onSubmit = (data: ProfileFormValues) => {
+    updateProfileMutation.mutate(data);
+  };
+
+  // Generate avatar initials from name or username
+  const getInitials = () => {
+    if (form.watch("name")) {
+      return form.watch("name").split(" ")[0].charAt(0).toUpperCase();
+    }
+    return form.watch("username").charAt(0).toUpperCase();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-[425px]">
+        <DialogHeader>
+          <DialogTitle>
+            {isNewUser ? "Complete Your Profile" : "Edit Profile"}
+          </DialogTitle>
+          <DialogDescription>
+            {isNewUser
+              ? "Welcome to BrickTrack! Let's set up your profile to get started."
+              : "Make changes to your profile here."}
+          </DialogDescription>
+        </DialogHeader>
+
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="space-y-6 py-4"
+          >
+            {/* Profile Image */}
+            <div className="flex flex-col items-center justify-center space-y-4">
+              <div className="relative">
+                <Avatar className="h-24 w-24">
+                  <AvatarImage
+                    src={
+                      imageUrl || user?.profileImage || ""
+                    }
+                    alt="Profile"
+                  />
+                  <AvatarFallback className="text-2xl">
+                    {getInitials()}
+                  </AvatarFallback>
+                </Avatar>
+                <label
+                  htmlFor="profileImage"
+                  className="absolute bottom-0 right-0 rounded-full bg-primary p-1.5 text-white cursor-pointer hover:bg-primary/90 transition-colors"
+                >
+                  <Camera className="h-4 w-4" />
+                  <input
+                    id="profileImage"
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={handleImageChange}
+                  />
+                </label>
+              </div>
+              <FormDescription>
+                {imageFile ? imageFile.name : "Click the camera to upload a profile picture"}
+              </FormDescription>
+            </div>
+
+            {/* Name */}
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="John Doe" {...field} />
+                  </FormControl>
+                  <FormDescription>
+                    This is your display name.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Username */}
+            <FormField
+              control={form.control}
+              name="username"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Username</FormLabel>
+                  <FormControl>
+                    <Input placeholder="johndoe" {...field} />
+                  </FormControl>
+                  <FormDescription>
+                    This is your unique username on BrickTrack.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <DialogFooter>
+              {!isNewUser && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => onOpenChange(false)}
+                  className="mr-2"
+                >
+                  Cancel
+                </Button>
+              )}
+              <Button
+                type="submit"
+                disabled={updateProfileMutation.isPending || uploading}
+              >
+                {updateProfileMutation.isPending || uploading
+                  ? "Saving..."
+                  : isNewUser
+                  ? "Complete Setup"
+                  : "Save Changes"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}

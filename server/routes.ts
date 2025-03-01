@@ -123,6 +123,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes and middleware
   setupAuth(app);
   
+  // PATCH /api/user/:id - Update user profile
+  app.patch('/api/user/:id', async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ error: 'Not authenticated' });
+    }
+    
+    // Only allow users to update their own profile
+    const userId = parseInt(req.params.id);
+    if (req.user.id !== userId) {
+      return res.status(403).json({ error: 'Not authorized to update this profile' });
+    }
+    
+    try {
+      // Validate the request body
+      const { name, username } = req.body;
+      const updateData: Partial<User> = {};
+      
+      if (name !== undefined) updateData.name = name;
+      
+      // If username is being changed, check if it's already taken
+      if (username !== undefined && username !== req.user.username) {
+        const existingUser = await storage.getUserByUsername(username);
+        if (existingUser) {
+          return res.status(400).json({ error: 'Username already taken' });
+        }
+        updateData.username = username;
+      }
+      
+      // Update the user in storage
+      const updatedUser = await storage.updateUser(userId, updateData);
+      if (!updatedUser) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      
+      // Return the updated user
+      res.json(updatedUser);
+    } catch (error) {
+      console.error('Error updating user profile:', error);
+      res.status(500).json({ error: 'Failed to update profile' });
+    }
+  });
+  
   // GET /api/sets - Get all lego sets (with optional pagination)
   app.get("/api/sets", async (req, res) => {
     const limit = req.query.limit ? parseInt(req.query.limit as string) : 100;
