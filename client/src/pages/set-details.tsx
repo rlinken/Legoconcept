@@ -4,6 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { LegoSet, User, MarketListing, WatchlistItem } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/use-auth";
 import { formatPrice, formatGrowthPercentage, createLegoImageFallbackChain } from "@/lib/utils";
 
 import {
@@ -62,8 +63,9 @@ export default function SetDetails() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
   const setId = parseInt(params?.id || "0");
-  // In a real app, this would come from auth context
-  const userId = 1; 
+  // Get authenticated user from auth context
+  const { user } = useAuth();
+  const userId = user?.id;
   const [hasMinifigures, setHasMinifigures] = useState(false);
   // For parts filtering
   const [activePartsFilter, setActivePartsFilter] = useState('all');
@@ -96,7 +98,7 @@ export default function SetDetails() {
   // Check if set is in watchlist
   const { data: watchlistStatus = { inWatchlist: false }, isLoading: isLoadingWatchlist } = useQuery<{ inWatchlist: boolean }>({
     queryKey: [`/api/watchlist/${userId}/${setId}`],
-    enabled: !!setId,
+    enabled: !!setId && !!userId,
     // Using catch error retry false to handle expected 404s
     retry: false,
     gcTime: 0,
@@ -324,21 +326,63 @@ export default function SetDetails() {
             </div>
 
             <div className="flex space-x-4 mt-auto">
-              <Button className="flex-1" variant="default">
-                <ShoppingCart className="mr-2 h-4 w-4" />
-                List For Sale
-              </Button>
-              <Button 
-                className="flex-1" 
-                variant="outline"
-                onClick={() => (watchlistStatus && watchlistStatus.inWatchlist) ? removeFromWatchlistMutation.mutate() : addToWatchlistMutation.mutate()}
-                disabled={addToWatchlistMutation.isPending || removeFromWatchlistMutation.isPending}
-              >
-                <Heart 
-                  className={`mr-2 h-4 w-4 ${(watchlistStatus && watchlistStatus.inWatchlist) ? 'fill-red-500 text-red-500' : ''}`} 
-                />
-                {(watchlistStatus && watchlistStatus.inWatchlist) ? 'Remove from Watchlist' : 'Add to Watchlist'}
-              </Button>
+              {marketListings && marketListings.length > 0 ? (
+                // Show Buy Now / Place Bid buttons when there are marketplace listings
+                <div className="flex-1 space-y-2">
+                  {/* Get the best price from available marketplace listings */}
+                  {marketListings.length > 0 && (
+                    <div className="mb-2">
+                      <p className="text-sm text-neutral-500">Available from:</p>
+                      <p className="text-xl font-semibold text-primary">
+                        {formatPrice(marketListings[0].price)}
+                      </p>
+                    </div>
+                  )}
+                  <div className="flex space-x-2">
+                    <Button className="flex-1" variant="default">
+                      <ShoppingCart className="mr-2 h-4 w-4" />
+                      Buy Now
+                    </Button>
+                    <Button className="flex-1" variant="outline">
+                      <Tag className="mr-2 h-4 w-4" />
+                      Place Bid
+                    </Button>
+                  </div>
+                  <Button variant="ghost" className="w-full text-primary text-sm" size="sm">
+                    Contact Seller
+                  </Button>
+                </div>
+              ) : (
+                // Show List For Sale button when there are no marketplace listings
+                <Button className="flex-1" variant="default">
+                  <ShoppingCart className="mr-2 h-4 w-4" />
+                  List For Sale
+                </Button>
+              )}
+              
+              {/* Watchlist button is always shown */}
+              {userId ? (
+                <Button 
+                  className="flex-1" 
+                  variant="outline"
+                  onClick={() => (watchlistStatus && watchlistStatus.inWatchlist) ? removeFromWatchlistMutation.mutate() : addToWatchlistMutation.mutate()}
+                  disabled={addToWatchlistMutation.isPending || removeFromWatchlistMutation.isPending}
+                >
+                  <Heart 
+                    className={`mr-2 h-4 w-4 ${(watchlistStatus && watchlistStatus.inWatchlist) ? 'fill-red-500 text-red-500' : ''}`} 
+                  />
+                  {(watchlistStatus && watchlistStatus.inWatchlist) ? 'Remove from Watchlist' : 'Add to Watchlist'}
+                </Button>
+              ) : (
+                <Button 
+                  className="flex-1" 
+                  variant="outline"
+                  onClick={() => navigate("/auth")}
+                >
+                  <Heart className="mr-2 h-4 w-4" />
+                  Login to Add to Watchlist
+                </Button>
+              )}
             </div>
           </div>
         </div>
