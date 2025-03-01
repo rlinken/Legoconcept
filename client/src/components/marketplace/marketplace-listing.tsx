@@ -255,13 +255,17 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               Cancel
             </Button>
             <Button 
-              className="bg-accent text-white hover:bg-accent/90 w-full sm:w-auto"
+              className="bg-green-600 text-white hover:bg-green-700 w-full sm:w-auto font-medium"
               onClick={() => {
                 toast({
                   title: "Bid placed!",
-                  description: "Your bid has been submitted.",
+                  description: "Your bid has been submitted. View your bid in Transaction History.",
                 });
                 setShowBidDialog(false);
+                // Redirect to transaction history to see the bid
+                setTimeout(() => {
+                  window.location.href = '/transactions';
+                }, 1500);
               }}
             >
               Place Bid

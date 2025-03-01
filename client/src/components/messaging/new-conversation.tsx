@@ -121,7 +121,8 @@ export function NewConversation({
                 id: parseInt(sellerId),
                 username: "Seller",
                 email: "seller@example.com",
-                password: ""
+                password: "",
+                createdAt: new Date()
               });
               setInitialMessage(`Hi! I'm interested in your LEGO set listing. Would you be open to discussing the price or answering some questions about the set condition?`);
             }
