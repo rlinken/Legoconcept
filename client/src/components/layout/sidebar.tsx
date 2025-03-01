@@ -9,7 +9,8 @@ import {
   Heart, 
   Settings, 
   HelpCircle,
-  Bell
+  Bell,
+  Shield
 } from "lucide-react";
 
 interface NavItemProps {
@@ -111,6 +112,13 @@ export function Sidebar() {
                 active={location === "/help"}
               >
                 Help Center
+              </NavItem>
+              <NavItem 
+                href="/admin" 
+                icon={<Shield className="text-xl" />} 
+                active={location === "/admin"}
+              >
+                Admin
               </NavItem>
             </ul>
           </div>

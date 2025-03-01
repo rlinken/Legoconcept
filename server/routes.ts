@@ -13,6 +13,7 @@ import {
 } from "@shared/schema";
 import * as legoSetApiController from './api/legoSetApiController';
 import * as rebrickableApi from './api/rebrickableApi';
+import * as integrationController from './api/integrationController';
 import { z } from "zod";
 
 /**
@@ -1070,6 +1071,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to initialize price alerts", error: String(error) });
     }
   });
+
+  // API Integration routes for the admin interface
+  // GET /api/integrations - Get status of all API integrations
+  app.get("/api/integrations", integrationController.getApiIntegrationStatus);
+  
+  // GET /api/integrations/:id/test - Test a specific API integration
+  app.get("/api/integrations/rebrickable/test", integrationController.testRebrickableConnection);
+  app.get("/api/integrations/bricklink/test", integrationController.testBrickLinkConnection);
+  app.get("/api/integrations/ebay/test", integrationController.testEbayConnection);
+  app.get("/api/integrations/brickset/test", integrationController.testBricksetConnection);
+  
+  // PUT /api/integrations/:id - Update an API integration (enable/disable)
+  app.put("/api/integrations/:id", integrationController.updateApiIntegration);
+  
+  // PUT /api/integrations/:id/key - Update API key for an integration
+  app.put("/api/integrations/:id/key", integrationController.updateApiKey);
 
   const httpServer = createServer(app);
 
