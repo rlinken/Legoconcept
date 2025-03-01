@@ -27,19 +27,31 @@ export function LegoImage({ src, alt, setNumber, className = "", size = "md" }: 
     lg: "w-full h-full max-w-md"
   };
   
-  // Default LEGO brick SVG component
+  // Default LEGO brick SVG component - stacked blocks like the empty state image
   const DefaultLegoImage = () => (
     <svg 
       xmlns="http://www.w3.org/2000/svg" 
       viewBox="0 0 100 100" 
       className={`w-full h-full p-2 bg-neutral-100 ${className}`}
       fill="none"
-      stroke="currentColor"
     >
-      <rect x="20" y="30" width="60" height="30" rx="3" fill="#e5e5e5" stroke="#d4d4d4" />
-      <rect x="30" y="20" width="15" height="10" rx="2" fill="#f5f5f5" stroke="#d4d4d4" />
-      <rect x="55" y="20" width="15" height="10" rx="2" fill="#f5f5f5" stroke="#d4d4d4" />
-      <text x="50" y="70" textAnchor="middle" fontSize="10" fill="#a3a3a3">LEGO</text>
+      {/* Red stacked blocks logo */}
+      <g transform="translate(25, 25) scale(0.5)">
+        {/* First cube (bottom left) */}
+        <polygon points="0,35 30,15 60,35 30,55" fill="#e11d48" stroke="#be123c" strokeWidth="1" />
+        <polygon points="0,35 0,65 30,85 30,55" fill="#be123c" stroke="#9f1239" strokeWidth="1" />
+        <polygon points="30,55 30,85 60,65 60,35" fill="#9f1239" stroke="#881337" strokeWidth="1" />
+        
+        {/* Second cube (top middle) */}
+        <polygon points="30,15 60,-5 90,15 60,35" fill="#e11d48" stroke="#be123c" strokeWidth="1" />
+        <polygon points="30,15 30,45 60,65 60,35" fill="#be123c" stroke="#9f1239" strokeWidth="1" />
+        <polygon points="60,35 60,65 90,45 90,15" fill="#9f1239" stroke="#881337" strokeWidth="1" />
+        
+        {/* Third cube (bottom right) */}
+        <polygon points="60,35 90,15 120,35 90,55" fill="#e11d48" stroke="#be123c" strokeWidth="1" />
+        <polygon points="60,35 60,65 90,85 90,55" fill="#be123c" stroke="#9f1239" strokeWidth="1" />
+        <polygon points="90,55 90,85 120,65 120,35" fill="#9f1239" stroke="#881337" strokeWidth="1" />
+      </g>
     </svg>
   );
 
