@@ -338,15 +338,40 @@ export default function SetDetails() {
                       </p>
                     </div>
                   )}
-                  <div className="flex space-x-2">
+                  <div className="flex items-center space-x-2">
                     <Button className="flex-1" variant="default">
                       <ShoppingCart className="mr-2 h-4 w-4" />
                       Buy Now
                     </Button>
-                    <Button className="flex-1" variant="outline">
+                    <Button className="flex-1" variant="outline" 
+                      style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)', borderColor: 'rgba(34, 197, 94, 0.2)', color: '#16a34a' }}>
                       <Tag className="mr-2 h-4 w-4" />
                       Place Bid
                     </Button>
+                    
+                    {/* Watchlist button as an icon only */}
+                    {userId ? (
+                      <Button 
+                        variant="ghost"
+                        size="icon"
+                        className="h-10 w-10 rounded-full"
+                        onClick={() => (watchlistStatus && watchlistStatus.inWatchlist) ? removeFromWatchlistMutation.mutate() : addToWatchlistMutation.mutate()}
+                        disabled={addToWatchlistMutation.isPending || removeFromWatchlistMutation.isPending}
+                      >
+                        <Heart 
+                          className={`h-5 w-5 ${(watchlistStatus && watchlistStatus.inWatchlist) ? 'fill-red-500 text-red-500' : 'text-neutral-500'}`} 
+                        />
+                      </Button>
+                    ) : (
+                      <Button 
+                        variant="ghost"
+                        size="icon"
+                        className="h-10 w-10 rounded-full"
+                        onClick={() => navigate("/auth")}
+                      >
+                        <Heart className="h-5 w-5 text-neutral-500" />
+                      </Button>
+                    )}
                   </div>
                   <Button variant="ghost" className="w-full text-primary text-sm" size="sm">
                     Contact Seller
@@ -354,34 +379,36 @@ export default function SetDetails() {
                 </div>
               ) : (
                 // Show List For Sale button when there are no marketplace listings
-                <Button className="flex-1" variant="default">
-                  <ShoppingCart className="mr-2 h-4 w-4" />
-                  List For Sale
-                </Button>
-              )}
-              
-              {/* Watchlist button is always shown */}
-              {userId ? (
-                <Button 
-                  className="flex-1" 
-                  variant="outline"
-                  onClick={() => (watchlistStatus && watchlistStatus.inWatchlist) ? removeFromWatchlistMutation.mutate() : addToWatchlistMutation.mutate()}
-                  disabled={addToWatchlistMutation.isPending || removeFromWatchlistMutation.isPending}
-                >
-                  <Heart 
-                    className={`mr-2 h-4 w-4 ${(watchlistStatus && watchlistStatus.inWatchlist) ? 'fill-red-500 text-red-500' : ''}`} 
-                  />
-                  {(watchlistStatus && watchlistStatus.inWatchlist) ? 'Remove from Watchlist' : 'Add to Watchlist'}
-                </Button>
-              ) : (
-                <Button 
-                  className="flex-1" 
-                  variant="outline"
-                  onClick={() => navigate("/auth")}
-                >
-                  <Heart className="mr-2 h-4 w-4" />
-                  Login to Add to Watchlist
-                </Button>
+                <div className="flex items-center space-x-2 flex-1">
+                  <Button className="flex-1" variant="default">
+                    <ShoppingCart className="mr-2 h-4 w-4" />
+                    List For Sale
+                  </Button>
+                  
+                  {/* Watchlist button as an icon only */}
+                  {userId ? (
+                    <Button 
+                      variant="ghost"
+                      size="icon"
+                      className="h-10 w-10 rounded-full"
+                      onClick={() => (watchlistStatus && watchlistStatus.inWatchlist) ? removeFromWatchlistMutation.mutate() : addToWatchlistMutation.mutate()}
+                      disabled={addToWatchlistMutation.isPending || removeFromWatchlistMutation.isPending}
+                    >
+                      <Heart 
+                        className={`h-5 w-5 ${(watchlistStatus && watchlistStatus.inWatchlist) ? 'fill-red-500 text-red-500' : 'text-neutral-500'}`} 
+                      />
+                    </Button>
+                  ) : (
+                    <Button 
+                      variant="ghost"
+                      size="icon"
+                      className="h-10 w-10 rounded-full"
+                      onClick={() => navigate("/auth")}
+                    >
+                      <Heart className="h-5 w-5 text-neutral-500" />
+                    </Button>
+                  )}
+                </div>
               )}
             </div>
           </div>
