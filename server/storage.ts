@@ -199,20 +199,42 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateUserCollection(id: number, collectionUpdate: Partial<UserCollection>): Promise<UserCollection | undefined> {
-    const [updatedCollection] = await db.update(userCollections)
-      .set(collectionUpdate)
-      .where(eq(userCollections.id, id))
-      .returning();
-      
-    return updatedCollection;
+    // Validate id to ensure it's a valid number before passing to the database
+    if (typeof id !== 'number' || isNaN(id)) {
+      console.error(`Invalid ID passed to updateUserCollection: ${id}`);
+      return undefined;
+    }
+    
+    try {
+      const [updatedCollection] = await db.update(userCollections)
+        .set(collectionUpdate)
+        .where(eq(userCollections.id, id))
+        .returning();
+        
+      return updatedCollection;
+    } catch (error) {
+      console.error(`Error updating collection with ID ${id}:`, error);
+      return undefined;
+    }
   }
 
   async deleteUserCollection(id: number): Promise<boolean> {
-    const [deleted] = await db.delete(userCollections)
-      .where(eq(userCollections.id, id))
-      .returning();
-      
-    return !!deleted;
+    // Validate id to ensure it's a valid number before passing to the database
+    if (typeof id !== 'number' || isNaN(id)) {
+      console.error(`Invalid ID passed to deleteUserCollection: ${id}`);
+      return false;
+    }
+    
+    try {
+      const [deleted] = await db.delete(userCollections)
+        .where(eq(userCollections.id, id))
+        .returning();
+        
+      return !!deleted;
+    } catch (error) {
+      console.error(`Error deleting collection with ID ${id}:`, error);
+      return false;
+    }
   }
 
   // Market listing methods
@@ -266,11 +288,22 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteMarketListing(id: number): Promise<boolean> {
-    const [deleted] = await db.delete(marketListings)
-      .where(eq(marketListings.id, id))
-      .returning();
-      
-    return !!deleted;
+    // Validate id to ensure it's a valid number before passing to the database
+    if (typeof id !== 'number' || isNaN(id)) {
+      console.error(`Invalid ID passed to deleteMarketListing: ${id}`);
+      return false;
+    }
+    
+    try {
+      const [deleted] = await db.delete(marketListings)
+        .where(eq(marketListings.id, id))
+        .returning();
+        
+      return !!deleted;
+    } catch (error) {
+      console.error(`Error deleting market listing with ID ${id}:`, error);
+      return false;
+    }
   }
 
   // Market transaction methods
