@@ -91,23 +91,41 @@ export function NewConversation({
       const sellerId = params.get('sellerId');
       
       if (setId && sellerId) {
+        let setName = "";
+        
         // Get set details
         fetch(`/api/sets/${setId}`)
           .then(res => res.json())
           .then(setData => {
-            setSelectedListing({ id: parseInt(setId), legoSet: setData });
-            setIncludeAboutListing(true);
+            if (setData) {
+              setName = setData.name || "LEGO set";
+              setSelectedListing({ id: parseInt(setId), legoSet: setData });
+              setIncludeAboutListing(true);
+
+              // Also get the seller details here to ensure both are loaded
+              return fetch(`/api/users/${sellerId}`);
+            }
           })
-          .catch(err => console.error("Failed to load set details:", err));
-        
-        // Get seller details
-        fetch(`/api/users/${sellerId}`)
-          .then(res => res.json())
+          .then(res => res?.json())
           .then(userData => {
-            setSelectedUser(userData);
-            setInitialMessage(`Hi! I'm interested in your LEGO set listing. Would you be open to discussing the price or answering some questions about the set condition?`);
+            if (userData) {
+              setSelectedUser(userData);
+              setInitialMessage(`Hi! I'm interested in your ${setName} listing. Would you be open to discussing the price or answering some questions about the set condition?`);
+            }
           })
-          .catch(err => console.error("Failed to load user details:", err));
+          .catch(err => {
+            console.error("Failed to load set/user details:", err);
+            // Fallback: create a demo user
+            if (sellerId) {
+              setSelectedUser({
+                id: parseInt(sellerId),
+                username: "Seller",
+                email: "seller@example.com",
+                password: ""
+              });
+              setInitialMessage(`Hi! I'm interested in your LEGO set listing. Would you be open to discussing the price or answering some questions about the set condition?`);
+            }
+          });
       }
     }
   }, [open]);

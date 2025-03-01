@@ -15,6 +15,7 @@ import Watchlist from "@/pages/watchlist";
 import Alerts from "@/pages/alerts";
 import Admin from "@/pages/admin";
 import MessagingPage from "@/pages/messaging";
+import TransactionHistory from "@/pages/transaction-history";
 
 import { Header } from "./components/layout/header";
 import { Sidebar } from "./components/layout/sidebar";
@@ -35,6 +36,7 @@ function Router() {
             <Route path="/watchlist" component={Watchlist} />
             <Route path="/alerts" component={Alerts} />
             <Route path="/messaging" component={MessagingPage} />
+            <Route path="/transactions" component={TransactionHistory} />
             <Route path="/set/:id" component={SetDetails} />
             <Route path="/admin" component={Admin} />
             <Route component={NotFound} />
