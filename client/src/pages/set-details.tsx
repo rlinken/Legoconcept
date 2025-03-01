@@ -77,8 +77,8 @@ export default function SetDetails() {
     amazon: false
   });
   
-  // Used to prevent infinite loop when toggling watchlist
-  const [currentWatchlistStatus, setCurrentWatchlistStatus] = useState(false);
+  // Track watchlist status to prevent infinite loops and properly toggle state
+  const [isInWatchlist, setIsInWatchlist] = useState(false);
 
   // Fetch set data
   const { data: set, isLoading: isLoadingSet } = useQuery<LegoSet>({
@@ -224,6 +224,13 @@ export default function SetDetails() {
     }
   }, [set, minifigures]);
 
+  // Update local state when watchlist query data changes
+  useEffect(() => {
+    if (watchlistStatus) {
+      setIsInWatchlist(watchlistStatus.inWatchlist);
+    }
+  }, [watchlistStatus]);
+
   // Combined price points (real or simulated)
   const allPricePoints = priceHistory.length > 0 ? priceHistory : simulatedPricePoints;
 
@@ -359,7 +366,7 @@ export default function SetDetails() {
                         size="icon"
                         className="h-10 w-10 rounded-full"
                         onClick={() => {
-                          if (watchlistStatus && watchlistStatus.inWatchlist) {
+                          if (isInWatchlist) {
                             removeFromWatchlistMutation.mutate();
                           } else {
                             addToWatchlistMutation.mutate();
@@ -368,7 +375,7 @@ export default function SetDetails() {
                         disabled={addToWatchlistMutation.isPending || removeFromWatchlistMutation.isPending}
                       >
                         <Heart 
-                          className={`h-5 w-5 ${(watchlistStatus && watchlistStatus.inWatchlist) ? 'fill-red-500 text-red-500' : 'text-neutral-500'}`} 
+                          className={`h-5 w-5 ${isInWatchlist ? 'fill-red-500 text-red-500' : 'text-neutral-500'}`} 
                         />
                       </Button>
                     ) : (
@@ -401,7 +408,7 @@ export default function SetDetails() {
                       size="icon"
                       className="h-10 w-10 rounded-full"
                       onClick={() => {
-                        if (watchlistStatus && watchlistStatus.inWatchlist) {
+                        if (isInWatchlist) {
                           removeFromWatchlistMutation.mutate();
                         } else {
                           addToWatchlistMutation.mutate();
