@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Layers, Store, BarChart2 } from "lucide-react";
+import { LayoutDashboard, Layers, Store, BarChart2, Bell } from "lucide-react";
 
 interface MobileNavItemProps {
   href: string;
@@ -52,6 +52,12 @@ export function MobileNav() {
           icon={<BarChart2 className="h-5 w-5" />} 
           label="Trends" 
           active={location === "/trends"}
+        />
+        <MobileNavItem 
+          href="/alerts" 
+          icon={<Bell className="h-5 w-5" />} 
+          label="Alerts" 
+          active={location === "/alerts"}
         />
       </div>
     </div>

@@ -8,7 +8,8 @@ import {
   History, 
   Heart, 
   Settings, 
-  HelpCircle
+  HelpCircle,
+  Bell
 } from "lucide-react";
 
 interface NavItemProps {
@@ -84,6 +85,13 @@ export function Sidebar() {
             active={location === "/watchlist"}
           >
             Watchlist
+          </NavItem>
+          <NavItem 
+            href="/alerts" 
+            icon={<Bell className="text-xl" />} 
+            active={location === "/alerts"}
+          >
+            Price Alerts
           </NavItem>
         </ul>
         
