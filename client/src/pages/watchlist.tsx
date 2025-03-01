@@ -24,6 +24,7 @@ export default function Watchlist() {
 
   // Mutation to remove item from watchlist
   const removeFromWatchlist = async (userId: number, setId: number) => {
+    if (!userId) return; // Make sure userId is defined
     await apiRequest("DELETE", `/api/watchlist/${userId}/${setId}`);
     // Invalidate the watchlist query to refresh the data
     queryClient.invalidateQueries({ queryKey: [`/api/watchlist/${userId}`] });
@@ -107,7 +108,7 @@ export default function Watchlist() {
                   className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity bg-white/80 hover:bg-white"
                   onClick={(e) => {
                     e.stopPropagation();
-                    removeFromWatchlist(userId, item.setId);
+                    if (userId) removeFromWatchlist(userId, item.setId);
                   }}
                 >
                   <X className="h-4 w-4" />

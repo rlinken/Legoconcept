@@ -55,12 +55,10 @@ export default function Marketplace() {
   return (
     <div className="container mx-auto">
       <div className="mb-6">
-        <h1 className="text-2xl font-heading font-bold mb-4">Marketplace</h1>
-        
         {/* API Integration Info Summary Card */}
         <Card className="mb-6">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-2xl">
               <span>Marketplace</span>
               <Badge variant="outline" className="ml-2">BETA</Badge>
             </CardTitle>

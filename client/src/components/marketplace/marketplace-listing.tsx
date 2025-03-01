@@ -16,6 +16,9 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { MarketListingWithDetails } from "@shared/schema";
 import { useApp } from "@/context/AppContext";
+import { useLocation } from "wouter";
+import { Info, ShoppingCart, Tag } from "lucide-react";
+import { LegoImage } from "@/components/ui/lego-image";
 
 interface MarketplaceListingProps {
   listing: MarketListingWithDetails;
@@ -24,8 +27,10 @@ interface MarketplaceListingProps {
 export function MarketplaceListing({ listing }: MarketplaceListingProps) {
   const { toast } = useToast();
   const { userId } = useApp();
+  const [, navigate] = useLocation();
   const [showBuyDialog, setShowBuyDialog] = useState(false);
   const [showBidDialog, setShowBidDialog] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
   
   const calculateRetailComparison = () => {
     const difference = ((listing.price - listing.legoSet.retailPrice) / listing.legoSet.retailPrice) * 100;
@@ -43,6 +48,10 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
     } else {
       return <Badge className="bg-amber-100 text-amber-800 border-none">Trending</Badge>;
     }
+  };
+
+  const handleViewDetails = () => {
+    navigate(`/set/${listing.setId}`);
   };
   
   const buyMutation = useMutation({
@@ -78,38 +87,51 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
   
   return (
     <>
-      <Card className="bg-white rounded-xl overflow-hidden shadow-sm transition-all duration-200 hover:translate-y-[-2px] hover:shadow-md">
-        <div className="h-48 overflow-hidden">
-          <img 
-            src={listing.legoSet.imageUrl} 
-            className="w-full h-full object-cover" 
-            alt={listing.legoSet.name}
-            onError={(e) => {
-              // If image fails to load, try to fetch from BrickLink
-              const target = e.target as HTMLImageElement;
-              target.onerror = null; // Prevent infinite callback loop
-              
-              // Try to load from a fallback URL based on set number
-              const setNumber = listing.legoSet.setNumber.split('-')[0]; // Remove suffix
-              target.src = `https://img.bricklink.com/ItemImage/SN/0/${setNumber}.png`;
-              
-              // If that fails too, show our custom default lego image
-              target.onerror = () => {
-                target.src = "/static/default-lego-image.svg";
-              };
-            }}
-          />
-        </div>
-        <CardContent className="p-4">
-          <div className="flex items-start justify-between">
-            <div>
-              <h3 className="font-medium">{listing.legoSet.name}</h3>
-              <div className="text-xs text-neutral-500">Set #{listing.legoSet.setNumber}</div>
-            </div>
+      <Card className="bg-white rounded-xl overflow-hidden shadow-sm transition-all duration-200 hover:translate-y-[-2px] hover:shadow-md cursor-pointer group">
+        {/* Clickable image area */}
+        <div 
+          className="h-48 overflow-hidden relative"
+          onClick={handleViewDetails}
+        >
+          {/* Overlay with view details button on hover */}
+          <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10">
+            <Button 
+              variant="outline" 
+              className="bg-white/90 hover:bg-white text-black border-none"
+            >
+              <Info className="mr-2 h-4 w-4" />
+              View Details
+            </Button>
+          </div>
+          
+          {/* Status badge */}
+          <div className="absolute top-2 right-2 z-20">
             {getStatusBadge()}
           </div>
-          <div className="mt-3">
-            <div className="text-xs text-neutral-500">Last Sale: ${listing.legoSet.currentValue.toFixed(2)}</div>
+          
+          {/* Image with improved handling */}
+          <div className="w-full h-full bg-neutral-100 flex items-center justify-center p-2">
+            <LegoImage 
+              src={listing.legoSet.imageUrl} 
+              alt={listing.legoSet.name}
+              setNumber={listing.legoSet.setNumber}
+              size="lg"
+              className="max-h-full object-contain"
+            />
+          </div>
+        </div>
+        
+        <CardContent className="p-4">
+          <div onClick={handleViewDetails} className="cursor-pointer">
+            <h3 className="font-medium line-clamp-1 group-hover:text-primary transition-colors">{listing.legoSet.name}</h3>
+            <div className="text-xs text-neutral-500 mb-2">Set #{listing.legoSet.setNumber}</div>
+          </div>
+          
+          <div className="mt-1">
+            <div className="text-xs text-neutral-500 flex items-center">
+              <Tag className="h-3 w-3 mr-1" />
+              Last Sale: ${listing.legoSet.currentValue.toFixed(2)}
+            </div>
             <div className="flex items-baseline space-x-1">
               <span className="font-bold text-lg">{formatPrice(listing.price)}</span>
               <span className={`text-xs ${listing.price > listing.legoSet.retailPrice ? 'text-green-600' : 'text-red-600'}`}>
@@ -117,25 +139,37 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               </span>
             </div>
           </div>
+          
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button 
-              className="bg-primary text-white hover:bg-primary/90"
-              onClick={() => setShowBuyDialog(true)}
+              className="bg-primary text-white hover:bg-primary/90 flex items-center justify-center"
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowBuyDialog(true);
+              }}
             >
+              <ShoppingCart className="mr-1 h-4 w-4" />
               Buy Now
             </Button>
             <Button 
               className="bg-green-600 hover:bg-green-700 text-white font-medium"
-              onClick={() => setShowBidDialog(true)}
+              onClick={(e) => {
+                e.stopPropagation();
+                setShowBidDialog(true);
+              }}
             >
               Place Bid
             </Button>
           </div>
+          
           <div className="mt-2 flex justify-center">
             <Button 
               variant="link" 
               className="text-xs text-primary hover:text-primary/80 flex items-center p-0 h-auto underline"
-              onClick={() => window.location.href = `/messaging?new=1&setId=${listing.legoSet.id}&sellerId=${listing.userId}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                window.location.href = `/messaging?new=1&setId=${listing.legoSet.id}&sellerId=${listing.userId}`;
+              }}
             >
               Contact Seller
             </Button>
