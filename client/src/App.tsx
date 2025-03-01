@@ -54,6 +54,7 @@ function ProtectedLayout() {
         <Route path="/transactions" component={TransactionHistory} />
         <Route path="/set/:id" component={SetDetails} />
         <Route path="/admin" component={Admin} />
+        <Route path="/profile" component={ProfilePage} />
         <Route component={NotFound} />
       </Switch>
     </MainLayout>

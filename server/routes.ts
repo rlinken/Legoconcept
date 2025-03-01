@@ -1352,6 +1352,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // User profile routes
+  app.patch("/api/users/:id", async (req, res) => {
+    try {
+      // Check if user is authenticated
+      if (!req.isAuthenticated()) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+      
+      const userId = parseInt(req.params.id);
+      
+      // Check if user is updating their own profile or is an admin
+      if (req.user.id !== userId && !req.user.isAdmin) {
+        return res.status(403).json({ message: "Permission denied" });
+      }
+      
+      // Check for username change
+      if (req.body.username && req.body.username !== req.user.username) {
+        // Only admins can change usernames
+        if (!req.user.isAdmin) {
+          return res.status(403).json({ message: "Only administrators can change usernames" });
+        }
+        
+        // Check if the new username is already taken
+        const existingUser = await storage.getUserByUsername(req.body.username);
+        if (existingUser && existingUser.id !== userId) {
+          return res.status(400).json({ message: "Username already exists" });
+        }
+      }
+      
+      // Update the user profile
+      const updatedUser = await storage.updateUser(userId, {
+        name: req.body.name,
+        username: req.body.username,
+        email: req.body.email,
+        bio: req.body.bio,
+        dreamLego: req.body.dreamLego,
+        firstLego: req.body.firstLego,
+      });
+      
+      if (!updatedUser) {
+        return res.status(404).json({ message: "User not found" });
+      }
+      
+      // Remove sensitive information before sending the response
+      const { password, ...userWithoutPassword } = updatedUser;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Error updating user profile:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;
