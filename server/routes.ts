@@ -981,6 +981,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Failed to update prices" });
     }
   });
+  
+  // POST /api/initialize-price-alerts - Re-initialize price alerts data for testing
+  app.post("/api/initialize-price-alerts", async (req, res) => {
+    try {
+      // Check price alerts table first
+      const allAlerts = await storage.getAllActivePriceAlerts();
+      
+      // Clear any existing alerts (we'll implement this simply by not adding more if they exist)
+      if (allAlerts.length > 0) {
+        console.log(`Found ${allAlerts.length} existing price alerts`);
+        return res.json({ 
+          success: true, 
+          message: "Price alerts already exist", 
+          alerts: allAlerts 
+        });
+      }
+      
+      // We'll use the demo user with ID 1 for sample alerts
+      
+      const sets = await storage.getLegoSets(3);
+      if (sets.length === 0) {
+        return res.status(404).json({ message: "No LEGO sets available to create alerts" });
+      }
+      
+      // Create sample price alerts
+      const alerts = [
+        {
+          userId: 1, // Demo user
+          setId: sets[0].id,
+          alertType: "above",
+          targetPrice: 270.00,
+          isActive: true
+        },
+        {
+          userId: 1,
+          setId: sets[1].id,
+          alertType: "percentage_increase",
+          targetPrice: 300.00, // Base price for percentage alerts
+          percentage: 10,
+          isActive: true
+        },
+        {
+          userId: 1,
+          setId: sets[2].id,
+          alertType: "below",
+          targetPrice: 800.00,
+          isActive: true
+        }
+      ];
+      
+      // Save each alert
+      const createdAlerts = await Promise.all(
+        alerts.map(alert => storage.createPriceAlert(alert))
+      );
+      
+      // Create a sample notification
+      await storage.createNotification({
+        userId: 1,
+        title: "Price Alerts Initialized",
+        message: "Sample price alerts have been created for testing",
+        type: "system"
+      });
+      
+      res.json({ 
+        success: true, 
+        message: "Price alerts initialized successfully", 
+        alerts: createdAlerts 
+      });
+    } catch (error) {
+      console.error("Error initializing price alerts:", error);
+      res.status(500).json({ message: "Failed to initialize price alerts", error: String(error) });
+    }
+  });
 
   const httpServer = createServer(app);
 
