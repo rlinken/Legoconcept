@@ -96,6 +96,33 @@ export const notifications = pgTable("notifications", {
   isRead: boolean("is_read").default(false).notNull(),
 });
 
+// Message conversations schema (tracks conversation threads between users)
+export const conversations = pgTable("conversations", {
+  id: serial("id").primaryKey(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+  listingId: integer("listing_id").references(() => marketListings.id), // Optional - if conversation is about a specific listing
+});
+
+// Conversation participants schema (links users to conversations)
+export const conversationParticipants = pgTable("conversation_participants", {
+  id: serial("id").primaryKey(),
+  conversationId: integer("conversation_id").notNull().references(() => conversations.id),
+  userId: integer("user_id").notNull().references(() => users.id),
+  joinedAt: timestamp("joined_at").defaultNow().notNull(),
+  lastReadMessageId: integer("last_read_message_id"), // To track which messages are unread
+});
+
+// Messages schema (the actual messages in conversations)
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  conversationId: integer("conversation_id").notNull().references(() => conversations.id),
+  senderId: integer("sender_id").notNull().references(() => users.id),
+  content: text("content").notNull(),
+  sentAt: timestamp("sent_at").defaultNow().notNull(),
+  readAt: timestamp("read_at"), // Null if unread
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
@@ -167,6 +194,22 @@ export const insertNotificationSchema = createInsertSchema(notifications).pick({
   metadata: true,
 });
 
+export const insertConversationSchema = createInsertSchema(conversations).pick({
+  listingId: true,
+});
+
+export const insertConversationParticipantSchema = createInsertSchema(conversationParticipants).pick({
+  conversationId: true,
+  userId: true,
+  lastReadMessageId: true,
+});
+
+export const insertMessageSchema = createInsertSchema(messages).pick({
+  conversationId: true,
+  senderId: true,
+  content: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -191,6 +234,15 @@ export type PriceAlert = typeof priceAlerts.$inferSelect;
 
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type Notification = typeof notifications.$inferSelect;
+
+export type InsertConversation = z.infer<typeof insertConversationSchema>;
+export type Conversation = typeof conversations.$inferSelect;
+
+export type InsertConversationParticipant = z.infer<typeof insertConversationParticipantSchema>;
+export type ConversationParticipant = typeof conversationParticipants.$inferSelect;
+
+export type InsertMessage = z.infer<typeof insertMessageSchema>;
+export type Message = typeof messages.$inferSelect;
 
 // Combined types for frontend use
 export type CollectionItemWithDetails = UserCollection & {
