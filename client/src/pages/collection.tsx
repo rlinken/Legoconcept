@@ -25,6 +25,16 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 export default function Collection() {
   const { collections, isLoadingCollections, refetchCollections } = useApp();
@@ -112,24 +122,28 @@ export default function Collection() {
   
   const handleBulkDelete = () => {
     if (selectedItems.length === 0) return;
+    // Show the confirmation dialog
+    setShowDeleteSetsDialog(true);
+  };
+  
+  // Process bulk deletion after confirmation
+  const confirmBulkDelete = () => {
+    // Ensure we're sending numeric IDs
+    const ids = selectedItems.map(item => Number(item.id));
+    // Filter out any NaN values that could cause issues
+    const validIds = ids.filter(id => !isNaN(id));
     
-    if (confirm(`Are you sure you want to remove ${selectedItems.length} sets from your collection?`)) {
-      // Ensure we're sending numeric IDs
-      const ids = selectedItems.map(item => Number(item.id));
-      // Filter out any NaN values that could cause issues
-      const validIds = ids.filter(id => !isNaN(id));
-      
-      if (validIds.length === 0) {
-        toast({
-          title: "Error",
-          description: "No valid IDs found in selection",
-          variant: "destructive",
-        });
-        return;
-      }
-      
-      bulkDeleteMutation.mutate(validIds);
+    if (validIds.length === 0) {
+      toast({
+        title: "Error",
+        description: "No valid IDs found in selection",
+        variant: "destructive",
+      });
+      return;
     }
+    
+    bulkDeleteMutation.mutate(validIds);
+    setShowDeleteSetsDialog(false);
   };
   
   const handleBulkForSale = (forSale: boolean) => {
@@ -158,6 +172,10 @@ export default function Collection() {
   // State for the minifigures dialog
   const [showAddMinifigDialog, setShowAddMinifigDialog] = useState(false);
   const [selectedMinifigs, setSelectedMinifigs] = useState<any[]>([]);
+  
+  // State for confirmation dialogs
+  const [showDeleteSetsDialog, setShowDeleteSetsDialog] = useState(false);
+  const [showDeleteMinifigsDialog, setShowDeleteMinifigsDialog] = useState(false);
   
   // Fetch minifigure collection data
   const { data: minifigures = [], isLoading: isLoadingMinifigs } = useQuery({
@@ -251,24 +269,28 @@ export default function Collection() {
   
   const handleBulkMinifigDelete = () => {
     if (selectedMinifigs.length === 0) return;
+    // Show the confirmation dialog
+    setShowDeleteMinifigsDialog(true);
+  };
+  
+  // Process bulk minifigure deletion after confirmation
+  const confirmBulkMinifigDelete = () => {
+    // Ensure we're sending numeric IDs
+    const ids = selectedMinifigs.map(item => Number(item.id));
+    // Filter out any NaN values that could cause issues
+    const validIds = ids.filter(id => !isNaN(id));
     
-    if (confirm(`Are you sure you want to remove ${selectedMinifigs.length} minifigures from your collection?`)) {
-      // Ensure we're sending numeric IDs
-      const ids = selectedMinifigs.map(item => Number(item.id));
-      // Filter out any NaN values that could cause issues
-      const validIds = ids.filter(id => !isNaN(id));
-      
-      if (validIds.length === 0) {
-        toast({
-          title: "Error",
-          description: "No valid IDs found in selection",
-          variant: "destructive",
-        });
-        return;
-      }
-      
-      bulkMinifigDeleteMutation.mutate(validIds);
+    if (validIds.length === 0) {
+      toast({
+        title: "Error",
+        description: "No valid IDs found in selection",
+        variant: "destructive",
+      });
+      return;
     }
+    
+    bulkMinifigDeleteMutation.mutate(validIds);
+    setShowDeleteMinifigsDialog(false);
   };
 
   return (
@@ -510,6 +532,49 @@ export default function Collection() {
         onOpenChange={setShowAddMinifigDialog}
         onSuccess={() => queryClient.invalidateQueries({ queryKey: ['/api/minifigure-collections'] })}
       />
+      
+      {/* Delete Confirmation Dialogs */}
+      <AlertDialog open={showDeleteSetsDialog} onOpenChange={setShowDeleteSetsDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {selectedItems.length} Sets</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete {selectedItems.length} sets from your collection? 
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmBulkDelete} className="bg-red-600 hover:bg-red-700">
+              {bulkDeleteMutation.isPending && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      
+      <AlertDialog open={showDeleteMinifigsDialog} onOpenChange={setShowDeleteMinifigsDialog}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {selectedMinifigs.length} Minifigures</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete {selectedMinifigs.length} minifigures from your collection? 
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmBulkMinifigDelete} className="bg-red-600 hover:bg-red-700">
+              {bulkMinifigDeleteMutation.isPending && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
