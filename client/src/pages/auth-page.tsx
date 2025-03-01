@@ -47,6 +47,7 @@ type RegisterFormValues = z.infer<typeof registerSchema>;
 export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
+  const [formError, setFormError] = useState<string | null>(null);
 
   // Login form configuration
   const loginForm = useForm<LoginFormValues>({
@@ -69,6 +70,19 @@ export default function AuthPage() {
     },
   });
 
+  // Clear form error when switching tabs
+  const handleTabChange = (value: string) => {
+    setFormError(null);
+    setActiveTab(value as "login" | "register");
+  };
+
+  // Reset form error when user changes input
+  const resetFormError = () => {
+    if (formError) {
+      setFormError(null);
+    }
+  };
+
   // If user is already logged in, redirect to home page
   if (user) {
     return <Redirect to="/" />;
@@ -76,14 +90,31 @@ export default function AuthPage() {
 
   // Login form submission handler
   const onLoginSubmit = (data: LoginFormValues) => {
-    loginMutation.mutate(data);
+    setFormError(null);
+    loginMutation.mutate(data, {
+      onError: (error) => {
+        setFormError(error.message);
+      }
+    });
   };
 
   // Register form submission handler
   const onRegisterSubmit = (data: RegisterFormValues) => {
+    setFormError(null);
     // Extract the confirmPassword field before submitting
     const { confirmPassword, ...registrationData } = data;
-    registerMutation.mutate(registrationData);
+    registerMutation.mutate(registrationData, {
+      onError: (error) => {
+        setFormError(error.message);
+        // If username already exists, set the error on the username field
+        if (error.message.includes("Username already exists")) {
+          registerForm.setError("username", {
+            type: "manual",
+            message: "Username already exists, please choose another one"
+          });
+        }
+      }
+    });
   };
 
   return (
@@ -96,11 +127,17 @@ export default function AuthPage() {
             <h1 className="text-3xl font-bold">BrickVest</h1>
           </div>
 
-          <Tabs value={activeTab} onValueChange={(value: any) => setActiveTab(value)} className="w-full">
+          <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
             <TabsList className="grid w-full grid-cols-2 mb-8">
               <TabsTrigger value="login">Login</TabsTrigger>
               <TabsTrigger value="register">Register</TabsTrigger>
             </TabsList>
+            
+            {formError && (
+              <div className="mt-4 p-3 bg-destructive/15 border border-destructive/30 text-destructive rounded-md text-sm">
+                Error: {formError}
+              </div>
+            )}
 
             {/* Login Form */}
             <TabsContent value="login">
@@ -217,7 +254,14 @@ export default function AuthPage() {
                               <Input 
                                 placeholder="Choose a username" 
                                 className="pl-10" 
-                                {...field} 
+                                onChange={(e) => {
+                                  resetFormError();
+                                  field.onChange(e);
+                                }}
+                                value={field.value}
+                                name={field.name}
+                                onBlur={field.onBlur}
+                                ref={field.ref}
                               />
                             </div>
                           </FormControl>
