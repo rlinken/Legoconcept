@@ -16,6 +16,7 @@ import SetDetails from "@/pages/set-details";
 import Watchlist from "@/pages/watchlist";
 import Alerts from "@/pages/alerts";
 import Admin from "@/pages/admin";
+import ProfilePage from "@/pages/profile";
 import MessagingPage from "@/pages/messaging";
 import TransactionHistory from "@/pages/transaction-history";
 import AuthPage from "@/pages/auth-page";

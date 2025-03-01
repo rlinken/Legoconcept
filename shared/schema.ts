@@ -10,6 +10,10 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   email: text("email").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  bio: text("bio"),
+  dreamLego: text("dream_lego"),
+  firstLego: text("first_lego"),
+  isAdmin: boolean("is_admin").default(false).notNull(),
 });
 
 // Lego set schema
@@ -130,6 +134,9 @@ export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
   email: true,
+  bio: true,
+  dreamLego: true,
+  firstLego: true,
 });
 
 export const insertLegoSetSchema = createInsertSchema(legoSets).pick({

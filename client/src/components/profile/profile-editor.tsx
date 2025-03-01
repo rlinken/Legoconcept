@@ -1,0 +1,303 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { User } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
+import { AlertCircle, Loader2 } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useAuth } from "@/hooks/use-auth";
+
+// Form schema
+const profileSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters").max(50, "Name must be less than 50 characters"),
+  username: z.string().min(3, "Username must be at least 3 characters").max(30, "Username must be less than 30 characters"),
+  email: z.string().email("Please enter a valid email address"),
+  bio: z.string().max(500, "Bio must be less than 500 characters").optional(),
+  dreamLego: z.string().max(100, "Dream LEGO must be less than 100 characters").optional(),
+  firstLego: z.string().max(100, "First LEGO must be less than 100 characters").optional(),
+});
+
+type ProfileFormValues = z.infer<typeof profileSchema>;
+
+export function ProfileEditor() {
+  const { toast } = useToast();
+  const { user } = useAuth();
+  const [error, setError] = useState<string | null>(null);
+  
+  // Fetch the current user data
+  const { data: userData, isLoading: isLoadingUser, error: userError } = useQuery<User>({
+    queryKey: ["/api/user"],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/user");
+      if (!res.ok) throw new Error("Failed to load user profile");
+      return res.json();
+    },
+  });
+
+  // Prepare the form
+  const form = useForm<ProfileFormValues>({
+    resolver: zodResolver(profileSchema),
+    defaultValues: {
+      name: userData?.name || "",
+      username: userData?.username || "",
+      email: userData?.email || "",
+      bio: userData?.bio || "",
+      dreamLego: userData?.dreamLego || "",
+      firstLego: userData?.firstLego || "",
+    },
+    // Update form values when user data is loaded
+    values: userData ? {
+      name: userData.name || "",
+      username: userData.username || "",
+      email: userData.email || "",
+      bio: userData.bio || "",
+      dreamLego: userData.dreamLego || "",
+      firstLego: userData.firstLego || "",
+    } : undefined,
+  });
+
+  // Check if user has admin privileges
+  const isAdmin = userData?.isAdmin || false;
+  
+  // Determine if username is editable (only by admins)
+  const isUsernameEditable = isAdmin;
+
+  // Update profile mutation
+  const updateProfileMutation = useMutation({
+    mutationFn: async (data: ProfileFormValues) => {
+      const res = await apiRequest("PATCH", `/api/users/${userData?.id}`, data);
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.message || "Failed to update profile");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      // Invalidate queries to update the UI
+      queryClient.invalidateQueries({ queryKey: ["/api/user"] });
+      toast({
+        title: "Profile updated",
+        description: "Your profile has been updated successfully.",
+      });
+      setError(null);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to update profile",
+        description: error.message,
+        variant: "destructive",
+      });
+      setError(error.message);
+    },
+  });
+
+  // Handle form submission
+  const onSubmit = (data: ProfileFormValues) => {
+    // If not admin and trying to change username, reject
+    if (!isAdmin && data.username !== userData?.username) {
+      setError("Only administrators can change usernames.");
+      toast({
+        title: "Permission denied",
+        description: "Only administrators can change usernames.",
+        variant: "destructive",
+      });
+      return;
+    }
+    
+    updateProfileMutation.mutate(data);
+  };
+
+  if (isLoadingUser) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (userError) {
+    return (
+      <Alert variant="destructive">
+        <AlertCircle className="h-4 w-4" />
+        <AlertTitle>Error</AlertTitle>
+        <AlertDescription>
+          Failed to load profile information. Please try again later.
+        </AlertDescription>
+      </Alert>
+    );
+  }
+
+  return (
+    <Card className="w-full max-w-2xl mx-auto">
+      <CardHeader>
+        <CardTitle>Edit Profile</CardTitle>
+        <CardDescription>
+          Update your personal information and profile details.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {error && (
+          <Alert variant="destructive" className="mb-4">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Error</AlertTitle>
+            <AlertDescription>{error}</AlertDescription>
+          </Alert>
+        )}
+        
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Your full name" {...field} />
+                  </FormControl>
+                  <FormDescription>
+                    This is your display name visible to other users.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="username"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Username</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Your username" 
+                      {...field} 
+                      disabled={!isUsernameEditable}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    {isUsernameEditable 
+                      ? "Choose a unique username for your account."
+                      : "Username can only be changed by administrators."}
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input 
+                      type="email" 
+                      placeholder="Your email address" 
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Your email address is used for notifications and account recovery.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="bio"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Bio</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="Tell us about yourself..." 
+                      {...field} 
+                      value={field.value || ""}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    A brief description about yourself and your LEGO interests.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="dreamLego"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Dream LEGO Set</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Your dream LEGO set" 
+                      {...field} 
+                      value={field.value || ""}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    The LEGO set you dream of owning one day.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="firstLego"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>First LEGO Set</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Your first LEGO set" 
+                      {...field} 
+                      value={field.value || ""}
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    The first LEGO set you ever owned.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <Button 
+              type="submit" 
+              className="w-full" 
+              disabled={updateProfileMutation.isPending}
+            >
+              {updateProfileMutation.isPending ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                "Save Changes"
+              )}
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+      <CardFooter className="flex justify-between text-sm text-muted-foreground">
+        <p>Last updated: {new Date().toLocaleDateString()}</p>
+      </CardFooter>
+    </Card>
+  );
+}
