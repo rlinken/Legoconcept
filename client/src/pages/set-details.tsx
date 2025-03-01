@@ -4,7 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { LegoSet, User, MarketListing, WatchlistItem } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
-import { formatPrice, formatGrowthPercentage } from "@/lib/utils";
+import { formatPrice, formatGrowthPercentage, createLegoImageFallbackChain } from "@/lib/utils";
 
 import {
   ArrowLeft,
@@ -277,15 +277,15 @@ export default function SetDetails() {
                 onError={(e) => {
                   // If image fails to load, try to fetch from BrickLink
                   const target = e.target as HTMLImageElement;
-                  target.onerror = null; // Prevent infinite callback loop
+                  const { bricklinkUrl, defaultUrl } = createLegoImageFallbackChain(set.setNumber);
                   
-                  // Try to load from a fallback URL based on set number
-                  const setNumber = set.setNumber.split('-')[0]; // Remove suffix
-                  target.src = `https://img.bricklink.com/ItemImage/SN/0/${setNumber}.png`;
+                  // Try BrickLink URL first
+                  target.onerror = null;
+                  target.src = bricklinkUrl;
                   
-                  // If that fails too, show our custom default lego image
+                  // If BrickLink fails, use default SVG
                   target.onerror = () => {
-                    target.src = "/static/default-lego-image.svg";
+                    target.src = defaultUrl;
                   };
                 }}
               />

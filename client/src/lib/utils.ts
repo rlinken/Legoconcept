@@ -68,3 +68,22 @@ export function formatDate(date: string | Date): string {
     day: 'numeric'
   });
 }
+
+/**
+ * Creates a fallback image URL chain for LEGO sets
+ * Will try BrickLink first, then fall back to our custom SVG
+ * @param setNumber LEGO set number (e.g. "71043")
+ * @returns An object with the BrickLink URL and default fallback URL
+ */
+export function createLegoImageFallbackChain(setNumber: string): {
+  bricklinkUrl: string;
+  defaultUrl: string;
+} {
+  // Remove any suffix (e.g., "71043-1" becomes "71043")
+  const cleanSetNumber = setNumber.split('-')[0];
+  
+  return {
+    bricklinkUrl: `https://img.bricklink.com/ItemImage/SN/0/${cleanSetNumber}.png`,
+    defaultUrl: "/static/default-lego-image.svg"
+  };
+}

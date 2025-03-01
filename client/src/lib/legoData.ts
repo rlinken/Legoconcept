@@ -35,7 +35,8 @@ export const trendingSetsData: TrendingSet[] = [
     theme: "Harry Potter",
     currentValue: 499.99,
     growth: 24.5,
-    imageUrl: "https://m.media-amazon.com/images/I/91mx7Hn8oAL._AC_SL1500_.jpg"
+    // Use reliable BrickLink URL directly
+    imageUrl: "https://img.bricklink.com/ItemImage/SN/0/71043.png"
   },
   {
     id: 2,
@@ -44,7 +45,8 @@ export const trendingSetsData: TrendingSet[] = [
     theme: "Creator Expert",
     currentValue: 319.99,
     growth: 18.7,
-    imageUrl: "https://m.media-amazon.com/images/I/81Tcn7OO7hL._AC_SL1500_.jpg"
+    // Use reliable BrickLink URL directly
+    imageUrl: "https://img.bricklink.com/ItemImage/SN/0/10283.png"
   },
   {
     id: 1,
@@ -53,7 +55,8 @@ export const trendingSetsData: TrendingSet[] = [
     theme: "Ideas",
     currentValue: 279.99,
     growth: 15.2,
-    imageUrl: "https://m.media-amazon.com/images/I/81PwMdksXFL._AC_SL1500_.jpg"
+    // Use reliable BrickLink URL directly
+    imageUrl: "https://img.bricklink.com/ItemImage/SN/0/21327.png"
   },
 ];
 

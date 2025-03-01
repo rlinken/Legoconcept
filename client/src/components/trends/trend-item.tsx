@@ -1,33 +1,50 @@
 import { TrendingSet } from "@/lib/types";
 import { formatPrice } from "@/lib/utils";
+import { useState, useEffect } from "react";
 
 interface TrendItemProps {
   set: TrendingSet;
 }
 
 export function TrendItem({ set }: TrendItemProps) {
+  const [imgSrc, setImgSrc] = useState<string>(set.imageUrl);
+  const [imgLoaded, setImgLoaded] = useState<boolean>(false);
+  const [imgError, setImgError] = useState<boolean>(false);
+
+  // Pre-load the default SVG to ensure it's ready if needed
+  useEffect(() => {
+    const preloadImage = new Image();
+    preloadImage.src = "/static/default-lego-image.svg";
+  }, []);
+
+  // Handle image error fallback chain
+  const handleImageError = () => {
+    if (!imgError) {
+      // If this is the first error, try BrickLink
+      setImgError(true);
+      const setNumber = set.setNumber.split('-')[0]; // Remove suffix
+      setImgSrc(`https://img.bricklink.com/ItemImage/SN/0/${setNumber}.png`);
+    } else {
+      // If we already tried BrickLink, use default image
+      setImgSrc("/static/default-lego-image.svg");
+    }
+  };
+
   return (
     <div className="flex items-center justify-between p-3 rounded-lg hover:bg-neutral-50 transition-colors">
       <div className="flex items-center space-x-3">
-        <div className="w-10 h-10 rounded overflow-hidden flex-shrink-0">
+        <div className="w-10 h-10 rounded overflow-hidden flex-shrink-0 bg-neutral-100 relative">
+          {/* Show skeleton loader until image loads */}
+          {!imgLoaded && (
+            <div className="absolute inset-0 animate-pulse bg-neutral-200 rounded"></div>
+          )}
           <img 
-            src={set.imageUrl} 
+            src={imgSrc} 
             alt={set.name} 
-            className="w-full h-full object-cover"
-            onError={(e) => {
-              // If image fails to load, try to fetch from BrickLink
-              const target = e.target as HTMLImageElement;
-              target.onerror = null; // Prevent infinite callback loop
-              
-              // Try to load from a fallback URL based on set number
-              const setNumber = set.setNumber.split('-')[0]; // Remove suffix
-              target.src = `https://img.bricklink.com/ItemImage/SN/0/${setNumber}.png`;
-              
-              // If that fails too, show our custom default lego image
-              target.onerror = () => {
-                target.src = "/static/default-lego-image.svg";
-              };
-            }}
+            loading="lazy"
+            className={`w-full h-full object-cover transition-opacity duration-300 ${imgLoaded ? 'opacity-100' : 'opacity-0'}`}
+            onLoad={() => setImgLoaded(true)}
+            onError={handleImageError}
           />
         </div>
         <div>
