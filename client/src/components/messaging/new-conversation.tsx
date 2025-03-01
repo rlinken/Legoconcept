@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -82,6 +82,35 @@ export function NewConversation({
     },
     enabled: includeAboutListing && searchListing.length >= 2,
   });
+
+  // Handle URL parameters for direct messaging from marketplace listings
+  useEffect(() => {
+    if (open) {
+      const params = new URLSearchParams(window.location.search);
+      const setId = params.get('setId');
+      const sellerId = params.get('sellerId');
+      
+      if (setId && sellerId) {
+        // Get set details
+        fetch(`/api/sets/${setId}`)
+          .then(res => res.json())
+          .then(setData => {
+            setSelectedListing({ id: parseInt(setId), legoSet: setData });
+            setIncludeAboutListing(true);
+          })
+          .catch(err => console.error("Failed to load set details:", err));
+        
+        // Get seller details
+        fetch(`/api/users/${sellerId}`)
+          .then(res => res.json())
+          .then(userData => {
+            setSelectedUser(userData);
+            setInitialMessage(`Hi! I'm interested in your LEGO set listing. Would you be open to discussing the price or answering some questions about the set condition?`);
+          })
+          .catch(err => console.error("Failed to load user details:", err));
+      }
+    }
+  }, [open]);
 
   // Create a new conversation
   const createConversationMutation = useMutation({

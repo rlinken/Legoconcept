@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "wouter";
 import { ConversationList } from "@/components/messaging/conversation-list";
 import { MessageThread } from "@/components/messaging/message-thread";
 import { NewConversation } from "@/components/messaging/new-conversation";
@@ -11,6 +12,19 @@ const DEMO_USER_ID = 1;
 export default function MessagingPage() {
   const [selectedConversationId, setSelectedConversationId] = useState<number | null>(null);
   const [showNewConversation, setShowNewConversation] = useState(false);
+  const [location] = useLocation();
+
+  // Parse URL parameters for direct messaging from marketplace listings
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const isNew = params.get('new') === '1';
+    const setId = params.get('setId');
+    const sellerId = params.get('sellerId');
+    
+    if (isNew && setId && sellerId) {
+      setShowNewConversation(true);
+    }
+  }, [location]);
 
   // Handle selecting a conversation
   const handleSelectConversation = (conversationId: number) => {
@@ -20,6 +34,11 @@ export default function MessagingPage() {
   // Handle new conversation created
   const handleConversationCreated = (conversationId: number) => {
     setSelectedConversationId(conversationId);
+    
+    // Clear URL parameters after creating conversation
+    const url = new URL(window.location.href);
+    url.search = '';
+    window.history.replaceState({}, '', url.toString());
   };
 
   return (

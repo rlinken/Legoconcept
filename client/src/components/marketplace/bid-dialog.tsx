@@ -149,39 +149,33 @@ export function BidDialog({ open, onOpenChange, set, onSuccess }: BidDialogProps
           </div>
         )}
         
-        {/* Recommended bid options */}
+        {/* StockX-style Recommended bid options */}
         <div className="mb-4">
           <h3 className="text-sm font-medium mb-2">Pricing Options</h3>
           <div className="grid grid-cols-3 gap-2">
-            <Card 
-              className="cursor-pointer hover:border-primary/50 transition-colors" 
+            <button 
+              className="border rounded-md p-3 text-center hover:border-primary/50 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20" 
               onClick={() => selectRecommendedBid(recommendedBids.goodBid)}
             >
-              <CardContent className="p-3 text-center">
-                <p className="text-lg font-semibold">{formatPrice(recommendedBids.goodBid)}</p>
-                <p className="text-xs text-muted-foreground">Good Bid</p>
-              </CardContent>
-            </Card>
+              <p className="text-lg font-semibold">{formatPrice(recommendedBids.goodBid)}</p>
+              <p className="text-xs text-muted-foreground">Good Bid</p>
+            </button>
             
-            <Card 
-              className="cursor-pointer hover:border-primary/50 border-primary/30 transition-colors"
+            <button 
+              className="border rounded-md p-3 text-center border-primary hover:border-primary/70 bg-primary/5 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20"
               onClick={() => selectRecommendedBid(recommendedBids.betterBid)}
             >
-              <CardContent className="p-3 text-center">
-                <p className="text-lg font-semibold">{formatPrice(recommendedBids.betterBid)}</p>
-                <p className="text-xs text-muted-foreground">Better Bid</p>
-              </CardContent>
-            </Card>
+              <p className="text-lg font-semibold text-primary">{formatPrice(recommendedBids.betterBid)}</p>
+              <p className="text-xs text-primary">Better Bid</p>
+            </button>
             
-            <Card 
-              className="cursor-pointer hover:border-primary/50 transition-colors"
+            <button 
+              className="border rounded-md p-3 text-center hover:border-primary/50 cursor-pointer transition-colors focus:outline-none focus:ring-2 focus:ring-primary/20"
               onClick={() => selectRecommendedBid(recommendedBids.buyNow)}
             >
-              <CardContent className="p-3 text-center">
-                <p className="text-lg font-semibold">{formatPrice(recommendedBids.buyNow)}</p>
-                <p className="text-xs text-muted-foreground">Buy Now</p>
-              </CardContent>
-            </Card>
+              <p className="text-lg font-semibold">{formatPrice(recommendedBids.buyNow)}</p>
+              <p className="text-xs text-muted-foreground">Buy Now</p>
+            </button>
           </div>
         </div>
         

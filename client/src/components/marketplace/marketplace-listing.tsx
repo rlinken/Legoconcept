@@ -112,10 +112,19 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             </Button>
             <Button 
               variant="outline" 
-              className="border-accent text-accent hover:bg-accent/10"
+              className="border-primary border-2 text-primary hover:bg-primary/10 font-medium"
               onClick={() => setShowBidDialog(true)}
             >
               Place Bid
+            </Button>
+          </div>
+          <div className="mt-2 flex justify-end">
+            <Button 
+              variant="ghost" 
+              className="text-xs text-muted-foreground hover:text-primary flex items-center p-0 h-auto"
+              onClick={() => window.location.href = `/messaging?new=1&setId=${listing.legoSet.id}&sellerId=${listing.userId}`}
+            >
+              Contact Seller
             </Button>
           </div>
         </CardContent>
