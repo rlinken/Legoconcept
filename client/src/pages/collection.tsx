@@ -7,7 +7,7 @@ import { AddMinifigureDialog } from "@/components/collection/add-minifigure-dial
 import { ImportCsvDialog } from "@/components/collection/import-csv-dialog";
 import { RefreshCollectionButton } from "@/components/collection/refresh-collection-button";
 import { Button } from "@/components/ui/button";
-import { Plus, FileUp, CheckCheck, Trash2, Tag, Package, UserRound } from "lucide-react";
+import { Plus, FileUp, CheckCheck, Trash2, Tag, Package, UserRound, Loader2 } from "lucide-react";
 import { CollectionItemStatus, SortOption } from "@/lib/types";
 import { CollectionItemWithDetails } from "@shared/schema";
 import { useMutation, useQuery } from "@tanstack/react-query";

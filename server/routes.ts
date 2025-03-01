@@ -457,17 +457,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     try {
-      // Process each ID individually
+      // Filter out invalid IDs upfront
+      const validIds = ids
+        .map(id => {
+          // First convert to string to ensure we can parse anything
+          const idStr = String(id);
+          // Then parse to integer with base 10
+          const numericId = parseInt(idStr, 10);
+          // Return the number only if it's valid
+          return isNaN(numericId) ? null : numericId;
+        })
+        .filter((id): id is number => id !== null);
+      
+      if (validIds.length === 0) {
+        return res.status(400).json({ message: "No valid IDs found in the request." });
+      }
+      
+      // Process each valid ID
       const results = await Promise.all(
-        ids.map(async (id) => {
-          // Make sure we're working with integers
-          const numericId = parseInt(String(id), 10);
-          
-          // Skip invalid IDs
-          if (isNaN(numericId)) {
-            return { id, success: false, error: "Invalid ID format" };
-          }
-          
+        validIds.map(async (numericId) => {
           try {
             const success = await storage.deleteUserCollection(numericId);
             return { id: numericId, success };
@@ -502,17 +510,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     
     try {
-      // Process each ID individually
+      // Filter out invalid IDs upfront
+      const validIds = ids
+        .map(id => {
+          // First convert to string to ensure we can parse anything
+          const idStr = String(id);
+          // Then parse to integer with base 10
+          const numericId = parseInt(idStr, 10);
+          // Return the number only if it's valid
+          return isNaN(numericId) ? null : numericId;
+        })
+        .filter((id): id is number => id !== null);
+      
+      if (validIds.length === 0) {
+        return res.status(400).json({ message: "No valid IDs found in the request." });
+      }
+      
+      // Process each valid ID
       const results = await Promise.all(
-        ids.map(async (id) => {
-          // Make sure we're working with integers
-          const numericId = parseInt(String(id), 10);
-          
-          // Skip invalid IDs
-          if (isNaN(numericId)) {
-            return { id, success: false, error: "Invalid ID format" };
-          }
-          
+        validIds.map(async (numericId) => {
           try {
             const updated = await storage.updateUserCollection(numericId, updates);
             return { id: numericId, success: !!updated };
