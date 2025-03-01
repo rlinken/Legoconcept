@@ -50,7 +50,7 @@ export function Header() {
               <Button variant="ghost" className="flex items-center space-x-1">
                 <Avatar className="w-8 h-8">
                   <AvatarImage src="https://images.unsplash.com/photo-1599566150163-29194dcaad36" alt="Profile" />
-                  <AvatarFallback>{user?.name ? user.name.charAt(0) : 'U'}</AvatarFallback>
+                  <AvatarFallback>{user?.name ? user.name.split(' ')[0].charAt(0) : 'U'}</AvatarFallback>
                 </Avatar>
                 <ChevronDown className="h-4 w-4 text-neutral-500" />
               </Button>

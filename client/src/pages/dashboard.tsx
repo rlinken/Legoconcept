@@ -30,7 +30,7 @@ export default function Dashboard() {
       {user && !hasCollection && !isLoadingCollections && (
         <Card className="mb-6 bg-gradient-to-r from-blue-50 to-blue-100 border-blue-200">
           <CardHeader>
-            <CardTitle className="text-2xl">Welcome to BrickVest, {user.name || user.username}!</CardTitle>
+            <CardTitle className="text-2xl">Welcome to BrickVest, {user.name ? user.name.split(' ')[0] : user.username}!</CardTitle>
             <CardDescription>
               Start tracking your LEGO collection and discover investment opportunities.
             </CardDescription>
