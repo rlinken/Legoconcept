@@ -361,8 +361,7 @@ export default function SetDetails() {
                       <ShoppingCart className="mr-2 h-4 w-4" />
                       Buy Now
                     </Button>
-                    <Button className="flex-1" variant="outline" 
-                      style={{ backgroundColor: 'rgba(34, 197, 94, 0.1)', borderColor: 'rgba(34, 197, 94, 0.2)', color: '#16a34a' }}>
+                    <Button className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium border-0">
                       <Tag className="mr-2 h-4 w-4" />
                       Place Bid
                     </Button>
