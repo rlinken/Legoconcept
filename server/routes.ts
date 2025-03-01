@@ -1,6 +1,7 @@
-import type { Express } from "express";
+import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { setupAuth } from "./auth";
 import { 
   insertUserCollectionSchema, 
   insertMarketTransactionSchema, 
@@ -119,6 +120,9 @@ const refreshMinifigureCollectionData = async (req: Request, res: Response) => {
 };
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Set up authentication routes and middleware
+  setupAuth(app);
+  
   // GET /api/sets - Get all lego sets (with optional pagination)
   app.get("/api/sets", async (req, res) => {
     const limit = req.query.limit ? parseInt(req.query.limit as string) : 100;
