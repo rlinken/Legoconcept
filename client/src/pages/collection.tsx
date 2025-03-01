@@ -5,6 +5,7 @@ import { MinifiguresTable } from "@/components/collection/minifigures-table";
 import { AddSetDialog } from "@/components/collection/add-set-dialog";
 import { AddMinifigureDialog } from "@/components/collection/add-minifigure-dialog";
 import { ImportCsvDialog } from "@/components/collection/import-csv-dialog";
+import { RefreshCollectionButton } from "@/components/collection/refresh-collection-button";
 import { Button } from "@/components/ui/button";
 import { Plus, FileUp, CheckCheck, Trash2, Tag, Package, UserRound } from "lucide-react";
 import { CollectionItemStatus, SortOption } from "@/lib/types";
@@ -239,6 +240,10 @@ export default function Collection() {
           <div className="flex items-center gap-2">
             {activeTab === "sets" && (
               <>
+                <RefreshCollectionButton
+                  collectionType="sets"
+                  className="border-neutral-300 mr-1"
+                />
                 <Button 
                   onClick={() => setShowImportDialog(true)}
                   variant="outline"
@@ -258,13 +263,19 @@ export default function Collection() {
             )}
             
             {activeTab === "minifigures" && (
-              <Button 
-                onClick={() => setShowAddMinifigDialog(true)}
-                className="bg-primary text-white hover:bg-primary/90 font-medium"
-              >
-                <Plus className="mr-2 h-4 w-4" />
-                Add Minifigure
-              </Button>
+              <>
+                <RefreshCollectionButton
+                  collectionType="minifigures"
+                  className="border-neutral-300 mr-1"
+                />
+                <Button 
+                  onClick={() => setShowAddMinifigDialog(true)}
+                  className="bg-primary text-white hover:bg-primary/90 font-medium"
+                >
+                  <Plus className="mr-2 h-4 w-4" />
+                  Add Minifigure
+                </Button>
+              </>
             )}
           </div>
         </div>
