@@ -9,15 +9,17 @@ import { WatchlistItemWithDetails } from "@shared/schema";
 import { useLocation } from "wouter";
 import { Badge } from "@/components/ui/badge";
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useAuth } from "@/hooks/use-auth";
 
 export default function Watchlist() {
   const [, navigate] = useLocation();
-  // Hardcoded user ID for demo (in real app, this would come from auth)
-  const userId = 1;
+  const { user } = useAuth();
+  const userId = user?.id;
   
   // Get user's watchlist
   const { data: watchlistItems, isLoading } = useQuery<WatchlistItemWithDetails[]>({
-    queryKey: [`/api/watchlist/${userId}`],
+    queryKey: userId ? [`/api/watchlist/${userId}`] : ['watchlist', 'empty'],
+    enabled: !!userId, // Only run query if userId exists
   });
 
   // Mutation to remove item from watchlist
