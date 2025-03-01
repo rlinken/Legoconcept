@@ -226,14 +226,34 @@ export class DatabaseStorage implements IStorage {
     }
     
     try {
-      const [deleted] = await db.delete(userCollections)
+      console.log(`Attempting to delete collection with ID: ${id}`);
+      
+      // First check if this collection has any related market listings
+      const allListings = await this.getMarketListings();
+      const relatedListings = allListings.filter(l => l.collectionId === id);
+      
+      // If there are related listings, delete them first
+      if (relatedListings.length > 0) {
+        console.log(`Found ${relatedListings.length} related market listings for collection ID ${id}`);
+        for (const listing of relatedListings) {
+          console.log(`Deleting related market listing ID ${listing.id}`);
+          await this.deleteMarketListing(listing.id);
+        }
+      }
+      
+      // Now perform the actual deletion
+      console.log(`Executing delete query for collection ID ${id}`);
+      const result = await db.delete(userCollections)
         .where(eq(userCollections.id, id))
         .returning();
-        
-      return !!deleted;
+      
+      console.log(`Delete result for collection ID ${id}:`, result);
+      
+      const deleted = result.length > 0;
+      return deleted;
     } catch (error) {
       console.error(`Error deleting collection with ID ${id}:`, error);
-      return false;
+      throw error; // Let the error propagate up to be handled by the route handler
     }
   }
 

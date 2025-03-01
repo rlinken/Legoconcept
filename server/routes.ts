@@ -477,31 +477,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       // Process each valid ID
+      console.log(`Processing deletion for ${validIds.length} collection items...`);
+      
       const results = await Promise.all(
         validIds.map(async (numericId) => {
           try {
-            // First, check if this collection item is listed in marketplace
-            const collection = await storage.getUserCollection(numericId);
-            if (!collection) {
-              return { id: numericId, success: false, message: "Collection not found" };
-            }
+            console.log(`Starting deletion process for collection ID: ${numericId}`);
             
-            // If the collection item is for sale, we need to delete the market listing first
-            if (collection.forSale) {
-              // Find all marketplace listings for this collection item
-              const allListings = await storage.getMarketListings();
-              const collectionListings = allListings.filter(
-                listing => listing.collectionId === numericId
-              );
-              
-              // Delete all those market listings
-              for (const listing of collectionListings) {
-                await storage.deleteMarketListing(listing.id);
-              }
-            }
-            
-            // Now we can safely delete the collection item
+            // We'll let the storage method handle the deletion of any related market listings
+            // and directly attempt to delete the collection item
             const success = await storage.deleteUserCollection(numericId);
+            console.log(`Deletion result for collection ID ${numericId}:`, success);
+            
             return { id: numericId, success };
           } catch (error) {
             console.error(`Error deleting collection ID ${numericId}:`, error);
