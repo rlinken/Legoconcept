@@ -144,7 +144,7 @@ export function ProfileSetupDialog({
           </DialogTitle>
           <DialogDescription>
             {isNewUser
-              ? "Welcome to BrickTrack! Let's set up your profile to get started."
+              ? "Welcome to BrickTrax! Let's set up your profile to get started."
               : "Make changes to your profile here."}
           </DialogDescription>
         </DialogHeader>

@@ -7,7 +7,8 @@ import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { formatDistance } from 'date-fns';
 import { formatPrice } from '@/lib/utils';
-import { Loader2 } from 'lucide-react';
+import { Loader2, PackageOpen, ArchiveX } from 'lucide-react';
+import { useAuth } from '@/hooks/use-auth';
 
 // Fake bid data - would be replaced with real API data
 const fakeBids = [
@@ -141,33 +142,47 @@ const statusColors: Record<string, { color: string, label: string }> = {
 
 export default function TransactionHistory() {
   const [activeTab, setActiveTab] = useState('bids');
+  const { user } = useAuth();
+  
+  // Define types for our transaction data
+  type Bid = typeof fakeBids[0];
+  type Purchase = typeof fakePurchases[0];
+  type Sale = typeof fakeSales[0];
   
   // In a real implementation, these would be API calls
-  const { data: bids, isLoading: isLoadingBids } = useQuery({
-    queryKey: ['/api/bids/user/1'],
+  const { data: bids, isLoading: isLoadingBids } = useQuery<Bid[]>({
+    queryKey: ['/api/bids/user', user?.id],
     queryFn: async () => {
+      // For new users, return empty array
+      if (!user) return [];
+      
       // Simulate API delay
       await new Promise(resolve => setTimeout(resolve, 500));
-      return fakeBids;
-    }
+      
+      // For demo purposes, return empty array for new users
+      return []; // Show no transactions for any user (remove demo data)
+    },
+    enabled: !!user
   });
   
-  const { data: purchases, isLoading: isLoadingPurchases } = useQuery({
-    queryKey: ['/api/purchases/user/1'],
+  const { data: purchases, isLoading: isLoadingPurchases } = useQuery<Purchase[]>({
+    queryKey: ['/api/purchases/user', user?.id],
     queryFn: async () => {
+      if (!user) return [];
       await new Promise(resolve => setTimeout(resolve, 500));
-      return fakePurchases;
+      return []; // Show no transactions for any user (remove demo data)
     },
-    enabled: activeTab === 'purchases'
+    enabled: !!user && activeTab === 'purchases'
   });
   
-  const { data: sales, isLoading: isLoadingSales } = useQuery({
-    queryKey: ['/api/sales/user/1'],
+  const { data: sales, isLoading: isLoadingSales } = useQuery<Sale[]>({
+    queryKey: ['/api/sales/user', user?.id],
     queryFn: async () => {
+      if (!user) return [];
       await new Promise(resolve => setTimeout(resolve, 500));
-      return fakeSales;
+      return []; // Show no transactions for any user (remove demo data)
     },
-    enabled: activeTab === 'sales'
+    enabled: !!user && activeTab === 'sales'
   });
 
   return (
@@ -267,8 +282,12 @@ export default function TransactionHistory() {
                 </div>
               ) : (
                 <div className="text-center py-10">
-                  <p className="text-muted-foreground">You haven't placed any bids yet.</p>
-                  <Button className="mt-4" variant="outline" onClick={() => window.location.href = '/marketplace'}>
+                  <div className="mx-auto w-16 h-16 mb-4 text-muted-foreground">
+                    <ArchiveX className="h-16 w-16" />
+                  </div>
+                  <h3 className="text-lg font-medium mb-2">No bids yet</h3>
+                  <p className="text-muted-foreground mb-6">You haven't placed any bids yet.</p>
+                  <Button variant="outline" onClick={() => window.location.href = '/marketplace'}>
                     Browse Marketplace
                   </Button>
                 </div>
@@ -344,8 +363,12 @@ export default function TransactionHistory() {
                 </div>
               ) : (
                 <div className="text-center py-10">
-                  <p className="text-muted-foreground">You haven't made any purchases yet.</p>
-                  <Button className="mt-4" variant="outline" onClick={() => window.location.href = '/marketplace'}>
+                  <div className="mx-auto w-16 h-16 mb-4 text-muted-foreground">
+                    <PackageOpen className="h-16 w-16" />
+                  </div>
+                  <h3 className="text-lg font-medium mb-2">No purchases yet</h3>
+                  <p className="text-muted-foreground mb-6">You haven't made any purchases yet.</p>
+                  <Button variant="outline" onClick={() => window.location.href = '/marketplace'}>
                     Browse Marketplace
                   </Button>
                 </div>
@@ -421,8 +444,12 @@ export default function TransactionHistory() {
                 </div>
               ) : (
                 <div className="text-center py-10">
-                  <p className="text-muted-foreground">You haven't made any sales yet.</p>
-                  <Button className="mt-4" variant="outline" onClick={() => window.location.href = '/marketplace'}>
+                  <div className="mx-auto w-16 h-16 mb-4 text-muted-foreground">
+                    <DollarSign className="h-16 w-16" />
+                  </div>
+                  <h3 className="text-lg font-medium mb-2">No sales yet</h3>
+                  <p className="text-muted-foreground mb-6">You haven't made any sales yet.</p>
+                  <Button variant="outline" onClick={() => window.location.href = '/marketplace'}>
                     Create Listing
                   </Button>
                 </div>

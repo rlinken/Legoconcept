@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -6,12 +7,14 @@ import { GlobalSearch } from "@/components/search/global-search";
 import { NotificationCenter } from "@/components/notifications/notification-center";
 import { useAuth } from "@/hooks/use-auth";
 import { Link } from "wouter";
+import { ProfileSetupDialog } from "@/components/profile/profile-setup-dialog";
 
 // This comment is left for documentary purposes
 // Previously there was a hardcoded demo user ID here
 
 export function Header() {
   const { user, logoutMutation } = useAuth();
+  const [profileDialogOpen, setProfileDialogOpen] = useState(false);
   
   const handleLogout = () => {
     logoutMutation.mutate();
@@ -56,7 +59,7 @@ export function Header() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => setProfileDialogOpen(true)}>
                 <User className="mr-2 h-4 w-4" />
                 <span>Profile</span>
               </DropdownMenuItem>
@@ -76,6 +79,12 @@ export function Header() {
           </DropdownMenu>
         </div>
       </div>
+      
+      {/* Profile Dialog */}
+      <ProfileSetupDialog 
+        open={profileDialogOpen} 
+        onOpenChange={setProfileDialogOpen}
+      />
     </header>
   );
 }
