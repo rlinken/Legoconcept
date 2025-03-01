@@ -105,13 +105,15 @@ export default function AuthPage() {
     const { confirmPassword, ...registrationData } = data;
     registerMutation.mutate(registrationData, {
       onError: (error) => {
-        setFormError(error.message);
         // If username already exists, set the error on the username field
         if (error.message.includes("Username already exists")) {
           registerForm.setError("username", {
             type: "manual",
             message: "Username already exists, please choose another one"
           });
+        } else {
+          // Only set form error for errors that aren't field-specific
+          setFormError(error.message);
         }
       }
     });
