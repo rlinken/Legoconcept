@@ -4,6 +4,8 @@ import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppProvider } from "./context/AppContext";
+import { AuthProvider } from "@/hooks/use-auth";
+import { ProtectedRoute } from "@/lib/protected-route";
 
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
@@ -16,31 +18,20 @@ import Alerts from "@/pages/alerts";
 import Admin from "@/pages/admin";
 import MessagingPage from "@/pages/messaging";
 import TransactionHistory from "@/pages/transaction-history";
+import AuthPage from "@/pages/auth-page";
 
 import { Header } from "./components/layout/header";
 import { Sidebar } from "./components/layout/sidebar";
 import { MobileNav } from "./components/layout/mobile-nav";
 
-function Router() {
+function MainLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
       <div className="flex flex-1">
         <Sidebar />
         <main className="flex-1 p-4">
-          <Switch>
-            <Route path="/" component={Dashboard} />
-            <Route path="/collection" component={Collection} />
-            <Route path="/marketplace" component={Marketplace} />
-            <Route path="/trends" component={Trends} />
-            <Route path="/watchlist" component={Watchlist} />
-            <Route path="/alerts" component={Alerts} />
-            <Route path="/messaging" component={MessagingPage} />
-            <Route path="/transactions" component={TransactionHistory} />
-            <Route path="/set/:id" component={SetDetails} />
-            <Route path="/admin" component={Admin} />
-            <Route component={NotFound} />
-          </Switch>
+          {children}
         </main>
       </div>
       <MobileNav />
@@ -48,14 +39,45 @@ function Router() {
   );
 }
 
+function ProtectedLayout() {
+  return (
+    <MainLayout>
+      <Switch>
+        <Route path="/" component={Dashboard} />
+        <Route path="/collection" component={Collection} />
+        <Route path="/marketplace" component={Marketplace} />
+        <Route path="/trends" component={Trends} />
+        <Route path="/watchlist" component={Watchlist} />
+        <Route path="/alerts" component={Alerts} />
+        <Route path="/messaging" component={MessagingPage} />
+        <Route path="/transactions" component={TransactionHistory} />
+        <Route path="/set/:id" component={SetDetails} />
+        <Route path="/admin" component={Admin} />
+        <Route component={NotFound} />
+      </Switch>
+    </MainLayout>
+  );
+}
+
+function Router() {
+  return (
+    <Switch>
+      <Route path="/auth" component={AuthPage} />
+      <ProtectedRoute path="/*" component={ProtectedLayout} />
+    </Switch>
+  );
+}
+
 function App() {
   return (
     <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-        <AppProvider>
-          <Router />
-          <Toaster />
-        </AppProvider>
+        <AuthProvider>
+          <AppProvider>
+            <Router />
+            <Toaster />
+          </AppProvider>
+        </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>
   );

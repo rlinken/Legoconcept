@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Cube, Loader2, Lock, User } from "lucide-react";
+import { Loader2, Lock, User, Building2 } from "lucide-react";
 
 // Login form schema
 const loginSchema = z.object({
@@ -90,7 +90,7 @@ export default function AuthPage() {
       <div className="w-full md:w-1/2 h-full flex flex-col items-center justify-center px-4 md:px-8 py-12 bg-white">
         <div className="w-full max-w-md">
           <div className="flex items-center mb-8">
-            <Cube className="h-8 w-8 text-primary mr-2" />
+            <Building2 className="h-8 w-8 text-primary mr-2" />
             <h1 className="text-2xl font-bold">BrickVest</h1>
           </div>
 
