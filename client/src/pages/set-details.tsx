@@ -119,7 +119,9 @@ export default function SetDetails() {
       return await res.json();
     },
     onSuccess: () => {
+      // Invalidate both the specific watchlist item and the full watchlist queries
       queryClient.invalidateQueries({ queryKey: [`/api/watchlist/${userId}/${setId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/watchlist/${userId}`] });
       // Update local state immediately for a responsive UI
       setIsInWatchlist(true);
       toast({
@@ -142,7 +144,9 @@ export default function SetDetails() {
       await apiRequest("DELETE", `/api/watchlist/${userId}/${setId}`);
     },
     onSuccess: () => {
+      // Invalidate both the specific watchlist item and the full watchlist queries
       queryClient.invalidateQueries({ queryKey: [`/api/watchlist/${userId}/${setId}`] });
+      queryClient.invalidateQueries({ queryKey: [`/api/watchlist/${userId}`] });
       // Update local state immediately for a responsive UI
       setIsInWatchlist(false);
       toast({
