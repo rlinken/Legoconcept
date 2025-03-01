@@ -5,8 +5,11 @@ import {
   insertUserCollectionSchema, 
   insertMarketTransactionSchema, 
   insertWatchlistItemSchema,
+  insertPriceAlertSchema,
+  insertNotificationSchema,
   type MarketListingWithDetails,
-  type WatchlistItemWithDetails
+  type WatchlistItemWithDetails,
+  type PriceAlertWithDetails
 } from "@shared/schema";
 import * as legoSetApiController from './api/legoSetApiController';
 import * as rebrickableApi from './api/rebrickableApi';

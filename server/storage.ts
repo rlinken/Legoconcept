@@ -74,6 +74,21 @@ export interface IStorage {
   getWatchlistItem(userId: number, setId: number): Promise<WatchlistItem | undefined>;
   addToWatchlist(watchlistItem: InsertWatchlistItem): Promise<WatchlistItem>;
   removeFromWatchlist(userId: number, setId: number): Promise<boolean>;
+  
+  // Price alert methods
+  getPriceAlert(id: number): Promise<PriceAlert | undefined>;
+  getUserPriceAlerts(userId: number): Promise<PriceAlertWithDetails[]>;
+  getAllActivePriceAlerts(): Promise<PriceAlert[]>;
+  createPriceAlert(alert: InsertPriceAlert): Promise<PriceAlert>;
+  updatePriceAlert(id: number, alert: Partial<PriceAlert>): Promise<PriceAlert | undefined>;
+  deletePriceAlert(id: number): Promise<boolean>;
+  
+  // Notification methods
+  getNotification(id: number): Promise<Notification | undefined>;
+  getUserNotifications(userId: number): Promise<Notification[]>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  markNotificationAsRead(id: number): Promise<Notification | undefined>;
+  deleteNotification(id: number): Promise<boolean>;
 }
 
 import { db } from './db';
@@ -340,6 +355,108 @@ export class DatabaseStorage implements IStorage {
     return !!deleted;
   }
   
+  // Price alert methods
+  async getPriceAlert(id: number): Promise<PriceAlert | undefined> {
+    const [alert] = await db.select()
+      .from(priceAlerts)
+      .where(eq(priceAlerts.id, id));
+      
+    return alert;
+  }
+  
+  async getUserPriceAlerts(userId: number): Promise<PriceAlertWithDetails[]> {
+    const alerts = await db.select({
+      id: priceAlerts.id,
+      userId: priceAlerts.userId,
+      setId: priceAlerts.setId,
+      alertType: priceAlerts.alertType,
+      targetPrice: priceAlerts.targetPrice,
+      percentage: priceAlerts.percentage,
+      isActive: priceAlerts.isActive,
+      createdAt: priceAlerts.createdAt,
+      lastTriggered: priceAlerts.lastTriggered,
+      legoSet: legoSets
+    })
+    .from(priceAlerts)
+    .leftJoin(legoSets, eq(priceAlerts.setId, legoSets.id))
+    .where(eq(priceAlerts.userId, userId))
+    .orderBy(desc(priceAlerts.createdAt));
+    
+    return alerts as unknown as PriceAlertWithDetails[];
+  }
+  
+  async getAllActivePriceAlerts(): Promise<PriceAlert[]> {
+    return await db.select()
+      .from(priceAlerts)
+      .where(eq(priceAlerts.isActive, true));
+  }
+  
+  async createPriceAlert(insertAlert: InsertPriceAlert): Promise<PriceAlert> {
+    const [alert] = await db.insert(priceAlerts)
+      .values(insertAlert)
+      .returning();
+      
+    return alert;
+  }
+  
+  async updatePriceAlert(id: number, alertUpdate: Partial<PriceAlert>): Promise<PriceAlert | undefined> {
+    const [updatedAlert] = await db.update(priceAlerts)
+      .set(alertUpdate)
+      .where(eq(priceAlerts.id, id))
+      .returning();
+      
+    return updatedAlert;
+  }
+  
+  async deletePriceAlert(id: number): Promise<boolean> {
+    const [deleted] = await db.delete(priceAlerts)
+      .where(eq(priceAlerts.id, id))
+      .returning();
+      
+    return !!deleted;
+  }
+  
+  // Notification methods
+  async getNotification(id: number): Promise<Notification | undefined> {
+    const [notification] = await db.select()
+      .from(notifications)
+      .where(eq(notifications.id, id));
+      
+    return notification;
+  }
+  
+  async getUserNotifications(userId: number): Promise<Notification[]> {
+    return await db.select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt));
+  }
+  
+  async createNotification(insertNotification: InsertNotification): Promise<Notification> {
+    const [notification] = await db.insert(notifications)
+      .values(insertNotification)
+      .returning();
+      
+    return notification;
+  }
+  
+  async markNotificationAsRead(id: number): Promise<Notification | undefined> {
+    const [updatedNotification] = await db.update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.id, id))
+      .returning();
+      
+    return updatedNotification;
+  }
+  
+  async deleteNotification(id: number): Promise<boolean> {
+    const [deleted] = await db.delete(notifications)
+      .where(eq(notifications.id, id))
+      .returning();
+      
+    return !!deleted;
+  }
+  
   // Method to initialize database with sample data if it's empty
   async initializeData() {
     // Check if we have users
@@ -483,6 +600,50 @@ export class DatabaseStorage implements IStorage {
       for (const listing of listings) {
         await this.createMarketListing(listing);
       }
+      
+      // Add price alerts
+      const priceAlerts: InsertPriceAlert[] = [
+        {
+          userId: user.id,
+          setId: createdSets[0].id,
+          alertType: "above",
+          targetPrice: 270.00,
+          isActive: true,
+          createdAt: new Date()
+        },
+        {
+          userId: user.id,
+          setId: createdSets[1].id,
+          alertType: "percentage_increase",
+          percentage: 10,
+          isActive: true,
+          createdAt: new Date()
+        },
+        {
+          userId: user.id,
+          setId: createdSets[2].id,
+          alertType: "below",
+          targetPrice: 800.00,
+          isActive: true,
+          createdAt: new Date()
+        }
+      ];
+      
+      for (const alert of priceAlerts) {
+        await this.createPriceAlert(alert);
+      }
+      
+      // Add sample notification
+      const notification: InsertNotification = {
+        userId: user.id,
+        title: "Welcome to BrickVest",
+        message: "Track your LEGO collection and create price alerts to maximize your investment!",
+        type: "system",
+        isRead: false,
+        createdAt: new Date()
+      };
+      
+      await this.createNotification(notification);
       
       console.log("Database initialized with sample data");
     }
