@@ -76,9 +76,8 @@ export default function Collection() {
   // Mutation to handle bulk deletion
   const bulkDeleteMutation = useMutation({
     mutationFn: async (ids: number[]) => {
-      // For DELETE requests, we need to pass the body in the third parameter
-      // But because the server reads from req.body, we need to properly format the body
-      return await apiRequest("DELETE", `/api/collections/bulk-delete`, { ids });
+      // Use a POST request instead of DELETE since DELETE has issues with request bodies
+      return await apiRequest("POST", `/api/collections/bulk-delete`, { ids });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
@@ -250,7 +249,7 @@ export default function Collection() {
   // Mutation for bulk minifigure operations (would be implemented in production)
   const bulkMinifigDeleteMutation = useMutation({
     mutationFn: async (ids: number[]) => {
-      return await apiRequest("DELETE", `/api/minifigure-collections/bulk-delete`, { ids });
+      return await apiRequest("POST", `/api/minifigure-collections/bulk-delete`, { ids });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/minifigure-collections'] });

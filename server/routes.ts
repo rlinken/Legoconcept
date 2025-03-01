@@ -448,8 +448,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.status(204).send();
   });
   
-  // DELETE /api/collections/bulk-delete - Delete multiple collection items
-  app.delete("/api/collections/bulk-delete", async (req, res) => {
+  // POST /api/collections/bulk-delete - Delete multiple collection items
+  // Using POST instead of DELETE because some clients have trouble sending request bodies with DELETE
+  app.post("/api/collections/bulk-delete", async (req, res) => {
     const { ids } = req.body;
     
     if (!Array.isArray(ids) || ids.length === 0) {
