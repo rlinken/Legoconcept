@@ -3,9 +3,10 @@ import { useQuery } from "@tanstack/react-query";
 import { CollectionItemWithDetails, MarketListingWithDetails } from "@shared/schema";
 import { calculatePortfolioStats } from "@/lib/legoData";
 import { PortfolioStats } from "@/lib/types";
+import { useAuth } from "@/hooks/use-auth";
 
 interface AppContextType {
-  userId: number;
+  userId: number | null;
   collections: CollectionItemWithDetails[];
   marketListings: MarketListingWithDetails[];
   portfolioStats: PortfolioStats;
@@ -13,20 +14,32 @@ interface AppContextType {
   isLoadingMarketplace: boolean;
   refetchCollections: () => void;
   refetchMarketplace: () => void;
+  hasCollection: boolean;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
+// Default empty portfolio stats
+const defaultPortfolioStats: PortfolioStats = {
+  totalValue: 0,
+  investmentValue: 0,
+  totalROI: 0,
+  collectionSize: 0,
+  listedForSale: 0,
+};
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
-  // In a real app, this would come from auth context
-  const userId = 1;
+  // Get the authenticated user from auth context
+  const { user } = useAuth();
+  const userId = user?.id || null;
   
   const {
     data: collections = [],
     isLoading: isLoadingCollections,
     refetch: refetchCollections
   } = useQuery<CollectionItemWithDetails[]>({
-    queryKey: [`/api/collections/${userId}`],
+    queryKey: userId ? [`/api/collections/${userId}`] : ['collections', 'empty'],
+    enabled: !!userId, // Only run query if userId exists
   });
   
   const {
@@ -37,17 +50,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     queryKey: ['/api/marketplace'],
   });
   
-  const [portfolioStats, setPortfolioStats] = useState<PortfolioStats>({
-    totalValue: 0,
-    investmentValue: 0,
-    totalROI: 0,
-    collectionSize: 0,
-    listedForSale: 0,
-  });
+  const [portfolioStats, setPortfolioStats] = useState<PortfolioStats>(defaultPortfolioStats);
+  const hasCollection = collections.length > 0;
   
   useEffect(() => {
     if (collections.length > 0) {
       setPortfolioStats(calculatePortfolioStats(collections));
+    } else {
+      setPortfolioStats(defaultPortfolioStats);
     }
   }, [collections]);
   
@@ -61,7 +71,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         isLoadingCollections,
         isLoadingMarketplace,
         refetchCollections,
-        refetchMarketplace
+        refetchMarketplace,
+        hasCollection
       }}
     >
       {children}

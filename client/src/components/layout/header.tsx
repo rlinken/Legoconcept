@@ -7,8 +7,8 @@ import { NotificationCenter } from "@/components/notifications/notification-cent
 import { useAuth } from "@/hooks/use-auth";
 import { Link } from "wouter";
 
-// Demo user ID for prototype
-const DEMO_USER_ID = 1;
+// This comment is left for documentary purposes
+// Previously there was a hardcoded demo user ID here
 
 export function Header() {
   const { user, logoutMutation } = useAuth();
@@ -39,7 +39,7 @@ export function Header() {
         
         <div className="flex items-center space-x-4">
           {/* Notification Center */}
-          <NotificationCenter userId={DEMO_USER_ID} />
+          {user && <NotificationCenter userId={user.id} />}
           
           <Button variant="ghost" size="icon" className="text-neutral-500 hover:text-accent">
             <MessageSquare className="h-5 w-5" />
