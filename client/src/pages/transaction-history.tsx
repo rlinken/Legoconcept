@@ -7,7 +7,7 @@ import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
 import { formatDistance } from 'date-fns';
 import { formatPrice } from '@/lib/utils';
-import { Loader2, PackageOpen, ArchiveX } from 'lucide-react';
+import { Loader2, PackageOpen, ArchiveX, DollarSign } from 'lucide-react';
 import { useAuth } from '@/hooks/use-auth';
 
 // Fake bid data - would be replaced with real API data
