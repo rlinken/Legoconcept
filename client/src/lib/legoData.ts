@@ -18,12 +18,12 @@ export const growthChartData: GrowthDataPoint[] = [
 
 // Mock theme performance data
 export const themePerformanceData: ThemePerformance[] = [
-  { theme: "Star Wars", growth: 18.4, percentage: 84 },
-  { theme: "Harry Potter", growth: 15.2, percentage: 72 },
-  { theme: "Ideas", growth: 12.7, percentage: 65 },
-  { theme: "Creator Expert", growth: 9.8, percentage: 58 },
-  { theme: "Technic", growth: 7.3, percentage: 45 },
-  { theme: "City", growth: -2.1, percentage: 30 },
+  { theme: "Star Wars", growth: 18.4, percentage: 92 },
+  { theme: "Harry Potter", growth: 15.2, percentage: 85 },
+  { theme: "Ideas", growth: 12.7, percentage: 76 },
+  { theme: "Creator Expert", growth: 9.8, percentage: 65 },
+  { theme: "Technic", growth: 7.3, percentage: 55 },
+  { theme: "City", growth: -2.1, percentage: 10 }, // Negative growth is appropriately smaller
 ];
 
 // Mock trending sets data
