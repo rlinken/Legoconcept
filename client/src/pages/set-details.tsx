@@ -34,6 +34,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Input } from "@/components/ui/input";
+import { LegoImage } from "@/components/ui/lego-image";
 import { 
   Select, 
   SelectContent, 
@@ -270,24 +271,12 @@ export default function SetDetails() {
           {/* Left column - Image */}
           <div className="flex items-center justify-center p-4">
             <div className="w-full max-w-md aspect-square rounded-lg overflow-hidden shadow-md">
-              <img 
-                src={set.imageUrl}
-                alt={set.name}
-                className="w-full h-full object-contain"
-                onError={(e) => {
-                  // If image fails to load, try to fetch from BrickLink
-                  const target = e.target as HTMLImageElement;
-                  const { bricklinkUrl, defaultUrl } = createLegoImageFallbackChain(set.setNumber);
-                  
-                  // Try BrickLink URL first
-                  target.onerror = null;
-                  target.src = bricklinkUrl;
-                  
-                  // If BrickLink fails, use default SVG
-                  target.onerror = () => {
-                    target.src = defaultUrl;
-                  };
-                }}
+              <LegoImage 
+                src={set.imageUrl || ''} 
+                alt={set.name} 
+                setNumber={set.setNumber}
+                size="lg"
+                className="bg-white"
               />
             </div>
           </div>

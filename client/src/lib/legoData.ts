@@ -35,8 +35,8 @@ export const trendingSetsData: TrendingSet[] = [
     theme: "Harry Potter",
     currentValue: 499.99,
     growth: 24.5,
-    // Use reliable BrickLink URL directly
-    imageUrl: "https://img.bricklink.com/ItemImage/SN/0/71043.png"
+    // Use reliable image URL from LEGO.com
+    imageUrl: "https://www.lego.com/cdn/cs/set/assets/blt553a6f45ece2a8eb/71043.jpg"
   },
   {
     id: 2,
@@ -45,8 +45,8 @@ export const trendingSetsData: TrendingSet[] = [
     theme: "Creator Expert",
     currentValue: 319.99,
     growth: 18.7,
-    // Use reliable BrickLink URL directly
-    imageUrl: "https://img.bricklink.com/ItemImage/SN/0/10283.png"
+    // Use reliable image URL from LEGO.com
+    imageUrl: "https://www.lego.com/cdn/cs/set/assets/blt3c435efc3f856b9b/10283.jpg"
   },
   {
     id: 1,
@@ -55,8 +55,8 @@ export const trendingSetsData: TrendingSet[] = [
     theme: "Ideas",
     currentValue: 279.99,
     growth: 15.2,
-    // Use reliable BrickLink URL directly
-    imageUrl: "https://img.bricklink.com/ItemImage/SN/0/21327.png"
+    // Use reliable image URL from LEGO.com
+    imageUrl: "https://www.lego.com/cdn/cs/set/assets/blt3f33c487eedec406/21327.jpg"
   },
 ];
 
