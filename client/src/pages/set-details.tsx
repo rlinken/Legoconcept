@@ -274,6 +274,20 @@ export default function SetDetails() {
                 src={set.imageUrl}
                 alt={set.name}
                 className="w-full h-full object-contain"
+                onError={(e) => {
+                  // If image fails to load, try to fetch from BrickLink
+                  const target = e.target as HTMLImageElement;
+                  target.onerror = null; // Prevent infinite callback loop
+                  
+                  // Try to load from a fallback URL based on set number
+                  const setNumber = set.setNumber.split('-')[0]; // Remove suffix
+                  target.src = `https://img.bricklink.com/ItemImage/SN/0/${setNumber}.png`;
+                  
+                  // If that fails too, show our custom default lego image
+                  target.onerror = () => {
+                    target.src = "/static/default-lego-image.svg";
+                  };
+                }}
               />
             </div>
           </div>
