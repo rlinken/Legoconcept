@@ -813,6 +813,175 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Price Alert Routes
+  // GET /api/price-alerts/:userId - Get all price alerts for a user
+  app.get("/api/price-alerts/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const alerts = await storage.getUserPriceAlerts(userId);
+      res.json(alerts);
+    } catch (error) {
+      console.error("Error fetching price alerts:", error);
+      res.status(500).json({ message: "Failed to fetch price alerts" });
+    }
+  });
+
+  // GET /api/price-alerts/alert/:id - Get a specific price alert
+  app.get("/api/price-alerts/alert/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const alert = await storage.getPriceAlert(id);
+      
+      if (!alert) {
+        return res.status(404).json({ message: "Price alert not found" });
+      }
+      
+      res.json(alert);
+    } catch (error) {
+      console.error("Error fetching price alert:", error);
+      res.status(500).json({ message: "Failed to fetch price alert" });
+    }
+  });
+
+  // POST /api/price-alerts - Create a new price alert
+  app.post("/api/price-alerts", async (req, res) => {
+    try {
+      const alertData = insertPriceAlertSchema.parse(req.body);
+      
+      // Check if set exists
+      const set = await storage.getLegoSet(alertData.setId);
+      if (!set) {
+        return res.status(404).json({ message: "Set not found" });
+      }
+      
+      const alert = await storage.createPriceAlert(alertData);
+      
+      // Return with set details for convenience
+      const alertWithDetails = {
+        ...alert,
+        legoSet: set
+      };
+      
+      res.status(201).json(alertWithDetails);
+    } catch (error) {
+      console.error("Error creating price alert:", error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ message: "Invalid price alert data", errors: error.errors });
+      }
+      res.status(500).json({ message: "Failed to create price alert" });
+    }
+  });
+
+  // PUT /api/price-alerts/:id - Update a price alert
+  app.put("/api/price-alerts/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updatedAlert = await storage.updatePriceAlert(id, req.body);
+      
+      if (!updatedAlert) {
+        return res.status(404).json({ message: "Price alert not found" });
+      }
+      
+      res.json(updatedAlert);
+    } catch (error) {
+      console.error("Error updating price alert:", error);
+      res.status(500).json({ message: "Failed to update price alert" });
+    }
+  });
+
+  // DELETE /api/price-alerts/:id - Delete a price alert
+  app.delete("/api/price-alerts/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deletePriceAlert(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Price alert not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting price alert:", error);
+      res.status(500).json({ message: "Failed to delete price alert" });
+    }
+  });
+
+  // Notification Routes
+  // GET /api/notifications/:userId - Get all notifications for a user
+  app.get("/api/notifications/:userId", async (req, res) => {
+    try {
+      const userId = parseInt(req.params.userId);
+      const notifications = await storage.getUserNotifications(userId);
+      res.json(notifications);
+    } catch (error) {
+      console.error("Error fetching notifications:", error);
+      res.status(500).json({ message: "Failed to fetch notifications" });
+    }
+  });
+
+  // PUT /api/notifications/:id/read - Mark a notification as read
+  app.put("/api/notifications/:id/read", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updatedNotification = await storage.markNotificationAsRead(id);
+      
+      if (!updatedNotification) {
+        return res.status(404).json({ message: "Notification not found" });
+      }
+      
+      res.json(updatedNotification);
+    } catch (error) {
+      console.error("Error marking notification as read:", error);
+      res.status(500).json({ message: "Failed to mark notification as read" });
+    }
+  });
+
+  // DELETE /api/notifications/:id - Delete a notification
+  app.delete("/api/notifications/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const success = await storage.deleteNotification(id);
+      
+      if (!success) {
+        return res.status(404).json({ message: "Notification not found" });
+      }
+      
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting notification:", error);
+      res.status(500).json({ message: "Failed to delete notification" });
+    }
+  });
+
+  // Price Monitoring Service Routes
+  // POST /api/price-monitoring/check-alerts - Manually trigger price alert checks
+  app.post("/api/price-monitoring/check-alerts", async (req, res) => {
+    try {
+      // Import and use the price monitoring service
+      const { priceMonitoringService } = await import('./services/priceMonitoringService');
+      
+      const triggeredCount = await priceMonitoringService.checkAllPriceAlerts();
+      res.json({ success: true, triggeredCount, message: `Checked all price alerts. Triggered ${triggeredCount} alerts.` });
+    } catch (error) {
+      console.error("Error checking price alerts:", error);
+      res.status(500).json({ message: "Failed to check price alerts" });
+    }
+  });
+
+  // POST /api/price-monitoring/update-prices - Manually trigger price updates and alert checks
+  app.post("/api/price-monitoring/update-prices", async (req, res) => {
+    try {
+      // Import and use the price monitoring service
+      const { priceMonitoringService } = await import('./services/priceMonitoringService');
+      
+      await priceMonitoringService.updatePricesAndCheckAlerts();
+      res.json({ success: true, message: "Updated prices and checked alerts." });
+    } catch (error) {
+      console.error("Error updating prices:", error);
+      res.status(500).json({ message: "Failed to update prices" });
+    }
+  });
+
   const httpServer = createServer(app);
 
   return httpServer;

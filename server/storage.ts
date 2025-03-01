@@ -608,24 +608,22 @@ export class DatabaseStorage implements IStorage {
           setId: createdSets[0].id,
           alertType: "above",
           targetPrice: 270.00,
-          isActive: true,
-          createdAt: new Date()
+          isActive: true
         },
         {
           userId: user.id,
           setId: createdSets[1].id,
           alertType: "percentage_increase",
+          targetPrice: 300.00, // This is needed even for percentage alerts
           percentage: 10,
-          isActive: true,
-          createdAt: new Date()
+          isActive: true
         },
         {
           userId: user.id,
           setId: createdSets[2].id,
           alertType: "below",
           targetPrice: 800.00,
-          isActive: true,
-          createdAt: new Date()
+          isActive: true
         }
       ];
       
@@ -638,9 +636,7 @@ export class DatabaseStorage implements IStorage {
         userId: user.id,
         title: "Welcome to BrickVest",
         message: "Track your LEGO collection and create price alerts to maximize your investment!",
-        type: "system",
-        isRead: false,
-        createdAt: new Date()
+        type: "system"
       };
       
       await this.createNotification(notification);
