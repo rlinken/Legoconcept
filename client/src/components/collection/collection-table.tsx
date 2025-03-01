@@ -13,12 +13,18 @@ interface CollectionTableProps {
   data: CollectionItemWithDetails[];
   loading?: boolean;
   pagination?: boolean;
+  enableSelection?: boolean;
+  selectedRows?: CollectionItemWithDetails[];
+  onSelectedRowsChange?: (rows: CollectionItemWithDetails[]) => void;
 }
 
 export function CollectionTable({ 
   data, 
   loading = false,
-  pagination = true 
+  pagination = true,
+  enableSelection = false,
+  selectedRows = [],
+  onSelectedRowsChange
 }: CollectionTableProps) {
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -189,6 +195,10 @@ export function CollectionTable({
         data={data} 
         loading={loading}
         noDataMessage="No sets in your collection yet. Add some to get started!"
+        enableSelection={enableSelection}
+        selectedRows={selectedRows}
+        onSelectedRowsChange={onSelectedRowsChange}
+        rowIdentifier={(row: CollectionItemWithDetails) => row.id}
       />
       
       {pagination && data.length > 0 && (
