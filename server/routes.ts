@@ -453,6 +453,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/collections/bulk-delete", async (req, res) => {
     const { ids } = req.body;
     
+    console.log('Received bulk delete request with IDs:', ids);
+    
     if (!Array.isArray(ids) || ids.length === 0) {
       return res.status(400).json({ message: "Invalid request. Expected an array of IDs." });
     }
