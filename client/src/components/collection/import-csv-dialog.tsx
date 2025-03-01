@@ -38,6 +38,7 @@ export function ImportCsvDialog({
   open,
   onOpenChange,
   onSuccess,
+  userId = 1, // Default to user ID 1 for now
 }: ImportCsvDialogProps) {
   const { toast } = useToast();
   const [file, setFile] = useState<File | null>(null);
@@ -135,7 +136,58 @@ export function ImportCsvDialog({
     reader.readAsText(file);
   };
 
-  const importMutation = useMutation({
+  // First mutation to fetch set IDs by set numbers
+  const fetchSetsMutation = useMutation({
+    mutationFn: async (setNumbers: string[]) => {
+      const response = await apiRequest("POST", "/api/sets/lookup-by-numbers", { setNumbers });
+      return response.json();
+    },
+    onSuccess: (data: { [key: string]: number }) => {
+      // We have set numbers mapped to set IDs, now we can create collections
+      const importData = parsedData.map(row => {
+        const setId = data[row.setNumber];
+        if (!setId) {
+          toast({
+            title: "Warning",
+            description: `Set ${row.setNumber} not found and will be skipped.`,
+          });
+          return null;
+        }
+        
+        return {
+          userId,
+          setId,
+          purchasePrice: row.purchasePrice,
+          purchaseDate: new Date(row.purchaseDate),
+          condition: row.condition || "New",
+          forSale: !!row.forSale,
+          notes: row.notes || ""
+        };
+      }).filter(Boolean) as InsertUserCollection[];
+      
+      if (importData.length === 0) {
+        toast({
+          title: "Import failed",
+          description: "No valid sets found to import.",
+          variant: "destructive",
+        });
+        return;
+      }
+      
+      // Execute the second mutation to create collection items
+      createCollectionsMutation.mutate(importData);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Import failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
+  
+  // Second mutation to actually create collection items
+  const createCollectionsMutation = useMutation({
     mutationFn: async (data: InsertUserCollection[]) => {
       return await apiRequest("POST", "/api/collections/bulk-import", { items: data });
     },
@@ -158,17 +210,11 @@ export function ImportCsvDialog({
   });
 
   const handleImport = () => {
-    // Prepare data for import
-    const importData = parsedData.map(row => ({
-      setNumber: row.setNumber,
-      purchasePrice: row.purchasePrice,
-      purchaseDate: row.purchaseDate,
-      condition: row.condition || "New",
-      forSale: !!row.forSale,
-      notes: row.notes || ""
-    }));
+    // First step is to extract set numbers and fetch the corresponding set IDs
+    const setNumbers = parsedData.map(row => row.setNumber);
     
-    importMutation.mutate(importData as InsertUserCollection[]);
+    // Start the import process
+    fetchSetsMutation.mutate(setNumbers);
   };
 
   return (
@@ -263,9 +309,9 @@ export function ImportCsvDialog({
               </Button>
               <Button 
                 onClick={handleImport} 
-                disabled={importMutation.isPending || parsedData.length === 0}
+                disabled={fetchSetsMutation.isPending || createCollectionsMutation.isPending || parsedData.length === 0}
               >
-                {importMutation.isPending && (
+                {(fetchSetsMutation.isPending || createCollectionsMutation.isPending) && (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 )}
                 Import {parsedData.length} Sets
