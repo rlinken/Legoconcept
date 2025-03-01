@@ -274,7 +274,9 @@ export function MessageThread({ conversationId, currentUserId }: MessageThreadPr
                     <p className="text-sm">{message.content}</p>
                   </div>
                   <p className="text-xs text-muted-foreground mt-1">
-                    {formatMessageTime(message.sentAt)}
+                    {typeof message.sentAt === 'string' 
+                      ? formatMessageTime(message.sentAt) 
+                      : "recently"}
                   </p>
                 </div>
               </div>

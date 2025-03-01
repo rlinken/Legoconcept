@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { formatDistanceToNow } from "date-fns";
 import { User, Conversation, Message, LegoSet } from "@shared/schema";
 
 import {
@@ -76,7 +75,23 @@ export function ConversationList({
   // Format time for last message
   const formatLastMessageTime = (dateString: string) => {
     try {
-      return formatDistanceToNow(new Date(dateString), { addSuffix: true });
+      const date = new Date(dateString);
+      const now = new Date();
+      const diffMs = now.getTime() - date.getTime();
+      
+      // Convert to minutes/hours/days
+      const diffMins = Math.round(diffMs / (1000 * 60));
+      const diffHours = Math.round(diffMs / (1000 * 60 * 60));
+      const diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));
+      
+      if (diffMins < 1) return "just now";
+      if (diffMins < 60) return `${diffMins}m`;
+      if (diffHours < 24) return `${diffHours}h`;
+      if (diffDays === 1) return "yesterday";
+      if (diffDays < 7) return `${diffDays}d`;
+      
+      // For older messages, show the date
+      return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
     } catch (e) {
       return "recently";
     }
@@ -195,7 +210,9 @@ export function ConversationList({
                     <h4 className="font-medium text-sm truncate">{getOtherParticipantName(convo)}</h4>
                     {convo.lastMessage && (
                       <span className="text-xs text-muted-foreground">
-                        {formatLastMessageTime(convo.lastMessage.sentAt)}
+                        {typeof convo.lastMessage.sentAt === 'string' 
+                          ? formatLastMessageTime(convo.lastMessage.sentAt)
+                          : "recently"}
                       </span>
                     )}
                   </div>
