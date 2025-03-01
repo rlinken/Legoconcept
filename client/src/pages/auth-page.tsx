@@ -48,11 +48,6 @@ export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
 
-  // If user is already logged in, redirect to home page
-  if (user) {
-    return <Redirect to="/" />;
-  }
-
   // Login form configuration
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -73,6 +68,11 @@ export default function AuthPage() {
       confirmPassword: "",
     },
   });
+
+  // If user is already logged in, redirect to home page
+  if (user) {
+    return <Redirect to="/" />;
+  }
 
   // Login form submission handler
   const onLoginSubmit = (data: LoginFormValues) => {
