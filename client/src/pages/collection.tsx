@@ -76,6 +76,8 @@ export default function Collection() {
   // Mutation to handle bulk deletion
   const bulkDeleteMutation = useMutation({
     mutationFn: async (ids: number[]) => {
+      // For DELETE requests, we need to pass the body in the third parameter
+      // But because the server reads from req.body, we need to properly format the body
       return await apiRequest("DELETE", `/api/collections/bulk-delete`, { ids });
     },
     onSuccess: () => {
