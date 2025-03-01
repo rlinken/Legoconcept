@@ -317,7 +317,7 @@ export async function convertToLegoSet(rebrickableSet: RebrickableSet): Promise<
     releaseYear: rebrickableSet.year,
     isRetired: isRetired,
     pieceCount: rebrickableSet.num_parts,
-    imageUrl: rebrickableSet.set_img_url || 'https://placehold.co/600x400?text=No+Image+Available',
+    imageUrl: rebrickableSet.set_img_url || '/static/default-lego-image.svg',
   };
 }
 

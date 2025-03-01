@@ -89,9 +89,9 @@ export function CollectionTable({
                   const setNumber = row.legoSet.setNumber.split('-')[0]; // Remove suffix
                   target.src = `https://img.bricklink.com/ItemImage/SN/0/${setNumber}.png`;
                   
-                  // If that fails too, show a generic placeholder
+                  // If that fails too, show our custom default lego image
                   target.onerror = () => {
-                    target.src = "https://cdn-icons-png.flaticon.com/512/2448/2448938.png";
+                    target.src = "/static/default-lego-image.svg";
                   };
                 }}
               />
