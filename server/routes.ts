@@ -10,7 +10,8 @@ import {
   insertNotificationSchema,
   type MarketListingWithDetails,
   type WatchlistItemWithDetails,
-  type PriceAlertWithDetails
+  type PriceAlertWithDetails,
+  type User
 } from "@shared/schema";
 import * as legoSetApiController from './api/legoSetApiController';
 import * as rebrickableApi from './api/rebrickableApi';

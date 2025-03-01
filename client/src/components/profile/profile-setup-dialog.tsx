@@ -63,37 +63,28 @@ export function ProfileSetupDialog({
     defaultValues: {
       name: user?.name || "",
       username: user?.username || "",
-      profileImage: user?.profileImage || "",
     },
   });
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: ProfileFormValues) => {
-      // If there's an image file, upload it first
+      // We're temporarily disabling image upload until database support is added
       if (imageFile) {
         setUploading(true);
-        // Create a FormData object to handle file upload
-        const formData = new FormData();
-        formData.append("profileImage", imageFile);
-
         try {
-          // In a real implementation, this would upload to a server/S3/etc.
-          // For now, we'll simulate by creating a data URL
-          const reader = new FileReader();
-          await new Promise<void>((resolve) => {
-            reader.onload = () => {
-              if (typeof reader.result === "string") {
-                data.profileImage = reader.result;
-                resolve();
-              }
-            };
-            reader.readAsDataURL(imageFile);
+          // Just simulate a delay for UI feedback
+          await new Promise(resolve => setTimeout(resolve, 500));
+          
+          // Show a toast explaining that this feature is disabled
+          toast({
+            title: "Image upload disabled",
+            description: "Profile images are temporarily disabled while we upgrade our storage system.",
           });
         } catch (error) {
-          console.error("Error uploading image:", error);
+          console.error("Error handling image:", error);
           toast({
-            title: "Upload failed",
-            description: "Failed to upload profile image.",
+            title: "Processing failed",
+            description: "Failed to process image. This feature is temporarily disabled.",
             variant: "destructive",
           });
         } finally {
@@ -168,9 +159,7 @@ export function ProfileSetupDialog({
               <div className="relative">
                 <Avatar className="h-24 w-24">
                   <AvatarImage
-                    src={
-                      imageUrl || user?.profileImage || ""
-                    }
+                    src={imageUrl || ""}
                     alt="Profile"
                   />
                   <AvatarFallback className="text-2xl">
