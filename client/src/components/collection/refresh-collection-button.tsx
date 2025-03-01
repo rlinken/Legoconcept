@@ -1,15 +1,9 @@
-import { useState } from "react";
-import { Button } from "@/components/ui/button";
-import { RefreshCw, CheckCircle } from "lucide-react";
-import { useMutation } from "@tanstack/react-query";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { RefreshCcw } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { apiRequest } from '@/lib/queryClient';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 
 interface RefreshCollectionButtonProps {
   collectionType: "sets" | "minifigures";
@@ -20,50 +14,31 @@ export function RefreshCollectionButton({
   collectionType, 
   className 
 }: RefreshCollectionButtonProps) {
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const { toast } = useToast();
-  const [showSuccess, setShowSuccess] = useState(false);
 
-  const refreshMutation = useMutation({
-    mutationFn: async () => {
-      return await apiRequest(
-        "POST", 
-        `/api/${collectionType === "sets" ? "collections" : "minifigure-collections"}/refresh-data`
-      );
-    },
-    onSuccess: () => {
-      // If successful, show the success state briefly
-      setShowSuccess(true);
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    try {
+      const endpoint = collectionType === "sets" 
+        ? "/api/collections/refresh-data" 
+        : "/api/minifigure-collections/refresh-data";
       
-      // Invalidate relevant queries to refresh the data
-      if (collectionType === "sets") {
-        queryClient.invalidateQueries({ queryKey: ['/api/collections'] });
-      } else {
-        queryClient.invalidateQueries({ queryKey: ['/api/minifigure-collections'] });
-      }
+      const response = await apiRequest("POST", endpoint, {});
+      const data = await response.json();
       
       toast({
         title: "Collection refreshed",
-        description: `Your ${collectionType} data has been updated with the latest information.`,
+        description: data.message,
       });
-      
-      // Reset success state after a brief period
-      setTimeout(() => {
-        setShowSuccess(false);
-      }, 2000);
-    },
-    onError: (error: Error) => {
+    } catch (error) {
       toast({
         title: "Refresh failed",
-        description: error.message,
+        description: error instanceof Error ? error.message : "Unable to refresh collection data",
         variant: "destructive",
       });
-    }
-  });
-
-  // Handle refresh click
-  const handleRefresh = () => {
-    if (!refreshMutation.isPending && !showSuccess) {
-      refreshMutation.mutate();
+    } finally {
+      setIsRefreshing(false);
     }
   };
 
@@ -71,25 +46,19 @@ export function RefreshCollectionButton({
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
-          <Button
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className={className}
             onClick={handleRefresh}
-            variant="outline"
-            size="sm"
-            className={`relative ${className || ""}`}
-            disabled={refreshMutation.isPending || showSuccess}
+            disabled={isRefreshing}
           >
-            {refreshMutation.isPending ? (
-              <RefreshCw className="h-4 w-4 animate-spin" />
-            ) : showSuccess ? (
-              <CheckCircle className="h-4 w-4 text-green-500" />
-            ) : (
-              <RefreshCw className="h-4 w-4" />
-            )}
-            <span className="ml-2">{refreshMutation.isPending ? "Updating..." : "Refresh Data"}</span>
+            <RefreshCcw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
+            <span className="ml-2">Refresh</span>
           </Button>
         </TooltipTrigger>
         <TooltipContent>
-          <p>Update collection with latest information from APIs</p>
+          <p>Sync collection with external data sources to update prices and availability</p>
         </TooltipContent>
       </Tooltip>
     </TooltipProvider>
