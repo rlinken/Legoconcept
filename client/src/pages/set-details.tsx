@@ -76,6 +76,9 @@ export default function SetDetails() {
     ebay: false,
     amazon: false
   });
+  
+  // Used to prevent infinite loop when toggling watchlist
+  const [currentWatchlistStatus, setCurrentWatchlistStatus] = useState(false);
 
   // Fetch set data
   const { data: set, isLoading: isLoadingSet } = useQuery<LegoSet>({
