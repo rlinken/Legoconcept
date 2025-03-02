@@ -114,8 +114,8 @@ export function GlobalSearch() {
           ref={inputRef}
           value={searchTerm}
           onChange={handleChange}
-          placeholder="Search for LEGO sets, minifigures, parts..."
-          className="flex-1 border-none outline-none bg-transparent text-sm"
+          placeholder="Search LEGO sets..."
+          className="flex-1 border-none outline-none bg-transparent text-sm w-full"
           onClick={() => {
             if (searchTerm.length >= 2) {
               setOpen(true);
@@ -133,7 +133,7 @@ export function GlobalSearch() {
       </div>
       
       {open && searchTerm.length >= 2 && (
-        <div className="absolute top-full left-0 w-full mt-1 bg-white rounded-md shadow-lg border overflow-hidden z-[9999]">
+        <div className="absolute top-full left-0 w-full mt-1 bg-white rounded-md shadow-lg border overflow-hidden z-[9999] md:max-w-xl">
           {isLoading && (
             <div className="p-4 text-center">
               <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2 text-neutral-400" />
@@ -156,7 +156,7 @@ export function GlobalSearch() {
           )}
           
           {!isLoading && !error && data?.results && data.results.length > 0 && (
-            <div className="max-h-[400px] overflow-y-auto">
+            <div className="max-h-[60vh] md:max-h-[400px] overflow-y-auto">
               <div className="p-2 border-b">
                 <p className="text-xs text-neutral-500">
                   Found {data.total} results
@@ -166,7 +166,7 @@ export function GlobalSearch() {
                 {data.results.map((set) => (
                   <div 
                     key={`${set.source || 'local'}-${set.id || set.setNumber}`}
-                    className="p-2 hover:bg-neutral-50 cursor-pointer flex items-center"
+                    className="p-2 hover:bg-neutral-50 active:bg-neutral-100 cursor-pointer flex items-center"
                     onClick={() => handleResultClick(set)}
                   >
                     <div className="w-12 h-12 bg-neutral-100 rounded flex-shrink-0 mr-3 overflow-hidden">
@@ -192,12 +192,12 @@ export function GlobalSearch() {
                       <p className="font-medium text-sm truncate">{set.name}</p>
                       <div className="flex items-center text-xs text-neutral-500 mt-1">
                         <span className="truncate">{set.setNumber}</span>
-                        <span className="mx-2">•</span>
+                        <span className="mx-1 md:mx-2">•</span>
                         <span className="truncate">{set.theme}</span>
                       </div>
                     </div>
                     
-                    <div className="ml-3 text-right flex-shrink-0">
+                    <div className="ml-2 md:ml-3 text-right flex-shrink-0">
                       <p className="font-semibold text-sm">{formatPrice(set.currentValue)}</p>
                       <div className="flex justify-end mt-1 gap-1">
                         {set.isRetired && (
@@ -207,7 +207,7 @@ export function GlobalSearch() {
                         )}
                         {set.source === 'rebrickable' && (
                           <Badge variant="outline" className="text-[10px] h-4 px-1 py-0 bg-blue-50 border-blue-200 text-blue-700">
-                            External
+                            Ext
                           </Badge>
                         )}
                       </div>

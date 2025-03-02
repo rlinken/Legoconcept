@@ -45,7 +45,12 @@ export function NotificationCenter({ userId }: NotificationCenterProps) {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[380px] p-0" align="end">
+      <PopoverContent 
+        className="w-[95vw] md:w-[380px] p-0" 
+        align="end"
+        side="bottom"
+        sideOffset={20}
+      >
         <div className="flex items-center justify-between p-4 pb-2">
           <h4 className="font-medium">Notifications</h4>
           <Link href="/alerts">
@@ -54,7 +59,7 @@ export function NotificationCenter({ userId }: NotificationCenterProps) {
             </Button>
           </Link>
         </div>
-        <div className="max-h-[400px] overflow-y-auto px-4 pb-4">
+        <div className="max-h-[60vh] md:max-h-[400px] overflow-y-auto px-4 pb-4">
           <NotificationsList userId={userId} limit={5} />
         </div>
       </PopoverContent>
