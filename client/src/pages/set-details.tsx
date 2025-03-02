@@ -885,6 +885,67 @@ export default function SetDetails() {
                         {...field} 
                       />
                     </FormControl>
+                    <FormDescription>
+                      <div className="mt-2">
+                        <p className="text-xs font-medium mb-1">Suggestion templates:</p>
+                        <div className="flex flex-wrap gap-1">
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-auto py-1 text-xs"
+                            onClick={() => field.onChange(field.value + "Brand new, sealed box. Never opened.")}
+                          >
+                            Sealed
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-auto py-1 text-xs"
+                            onClick={() => field.onChange(field.value + "Complete set with original box and instructions. All pieces included.")}
+                          >
+                            Complete
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-auto py-1 text-xs"
+                            onClick={() => field.onChange(field.value + "Box has some shelf wear. All pieces included.")}
+                          >
+                            Box Wear
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-auto py-1 text-xs"
+                            onClick={() => field.onChange(field.value + "Built once and displayed. Disassembled for sale.")}
+                          >
+                            Displayed
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-auto py-1 text-xs"
+                            onClick={() => field.onChange(field.value + "No box. Set is complete with instructions.")}
+                          >
+                            No Box
+                          </Button>
+                          <Button 
+                            type="button" 
+                            variant="outline" 
+                            size="sm" 
+                            className="h-auto py-1 text-xs"
+                            onClick={() => field.onChange(field.value + "Missing some pieces (listed in description). Instructions included.")}
+                          >
+                            Missing Pieces
+                          </Button>
+                        </div>
+                      </div>
+                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

@@ -198,6 +198,14 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             </Button>
           </div>
           
+          {/* Display description if available */}
+          {listing.description && (
+            <div className="mt-2 p-2 bg-neutral-50 rounded-lg border border-neutral-100 text-xs text-neutral-600">
+              <div className="font-medium mb-1 text-neutral-800">Seller Description:</div>
+              <p className="line-clamp-2">{listing.description}</p>
+            </div>
+          )}
+          
           <div className="mt-2 flex justify-center">
             <Button 
               variant="link" 
@@ -245,6 +253,14 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               </h3>
               <p className="text-xs text-neutral-500">Set #{listing.legoSet.setNumber}</p>
               <p className="font-medium mt-1">{formatPrice(listing.price)}</p>
+              
+              {/* Display the seller's description */}
+              {listing.description && (
+                <div className="mt-2 p-2 bg-neutral-50 rounded-lg border border-neutral-100 text-xs text-neutral-600 text-left max-h-24 overflow-y-auto">
+                  <div className="font-medium mb-1 text-neutral-800">Seller Description:</div>
+                  <p>{listing.description}</p>
+                </div>
+              )}
             </div>
           </div>
           
@@ -349,6 +365,14 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
                 <p className="text-xs text-neutral-500">Current ask: {formatPrice(listing.price)}</p>
                 <p className="text-xs text-neutral-500">Highest bid: {formatPrice(listing.price * 0.9)}</p>
               </div>
+              
+              {/* Display the seller's description */}
+              {listing.description && (
+                <div className="mt-2 p-2 bg-neutral-50 rounded-lg border border-neutral-100 text-xs text-neutral-600 text-left max-h-24 overflow-y-auto">
+                  <div className="font-medium mb-1 text-neutral-800">Seller Description:</div>
+                  <p>{listing.description}</p>
+                </div>
+              )}
             </div>
           </div>
           
