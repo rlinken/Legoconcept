@@ -183,7 +183,7 @@ export function PaymentHelpCard() {
             <div className="flex items-center">
               <div className="h-6 w-6 rounded-full bg-green-600 text-white flex items-center justify-center mr-3 text-xs font-bold">A+</div>
               <div>
-                <h4 className="font-medium">Verified Expert Seller</h4>
+                <h4 className="font-medium">Verified Elite Seller</h4>
                 <p className="text-xs text-neutral-500">Top-tier sellers with 50+ completed transactions and 4.8+ star rating</p>
               </div>
             </div>

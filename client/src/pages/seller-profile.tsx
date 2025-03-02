@@ -8,6 +8,7 @@ import {
 } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { SellerBadge, SELLER_LEVELS } from "@/components/marketplace/seller-badge";
 
 import {
   ArrowLeft,
@@ -72,35 +73,34 @@ export default function SellerProfile() {
     return total / sellerReviews.length;
   };
   
+  // Get seller level based on ratings and transaction count
+  const getSellerLevel = () => {
+    if (!seller) return null;
+    if (!seller.isSeller) return null;
+    
+    const transactionCount = sellerReviews.length;
+    const rating = calculateSellerRating();
+    
+    if (transactionCount >= 50 && rating >= 4.8) {
+      return "ELITE";
+    } else if (transactionCount >= 20 && rating >= 4.5) {
+      return "TRUSTED";
+    } else if (transactionCount >= 5) {
+      return "VERIFIED";
+    } else {
+      return "NEW";
+    }
+  };
+  
   // Render the seller badge based on ratings and transaction count
   const renderSellerBadge = () => {
     if (!seller) return null;
+    if (!seller.isSeller) return null;
     
-    // Example badge classification logic
-    if (seller.isSeller && sellerReviews.length >= 50 && calculateSellerRating() >= 4.8) {
-      return (
-        <Badge className="bg-green-100 text-green-700 hover:bg-green-200">
-          <Shield className="h-3 w-3 mr-1" />
-          Expert Seller
-        </Badge>
-      );
-    } else if (seller.isSeller && sellerReviews.length >= 20 && calculateSellerRating() >= 4.5) {
-      return (
-        <Badge className="bg-blue-100 text-blue-700 hover:bg-blue-200">
-          <Shield className="h-3 w-3 mr-1" />
-          Trusted Seller
-        </Badge>
-      );
-    } else if (seller.isSeller) {
-      return (
-        <Badge className="bg-neutral-100 text-neutral-700 hover:bg-neutral-200">
-          <Shield className="h-3 w-3 mr-1" />
-          Verified Seller
-        </Badge>
-      );
-    }
+    const level = getSellerLevel();
+    if (!level) return null;
     
-    return null;
+    return <SellerBadge level={level as keyof typeof SELLER_LEVELS} />;
   };
   
   // Format join date
