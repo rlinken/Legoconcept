@@ -15,6 +15,11 @@ export const users = pgTable("users", {
   firstLego: text("first_lego"),
   avatarUrl: text("avatar_url"),
   isAdmin: boolean("is_admin").default(false).notNull(),
+  // Stripe Connect related fields
+  stripeAccountId: text("stripe_account_id"),
+  stripeAccountStatus: text("stripe_account_status"),
+  isSeller: boolean("is_seller").default(false).notNull(),
+  sellerOnboardedAt: timestamp("seller_onboarded_at"),
 });
 
 // Lego set schema

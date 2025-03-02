@@ -1,7 +1,19 @@
 import { Request, Response } from 'express';
-import stripe from '../services/stripeService';
+import Stripe from 'stripe';
 import { storage } from '../storage';
-import { insertMarketTransactionSchema } from '@shared/schema';
+import { calculatePlatformFee } from '../services/stripeConnectService';
+
+// Initialize Stripe with the secret key
+const stripeSecretKey = process.env.STRIPE_SECRET_KEY;
+
+if (!stripeSecretKey) {
+  console.error('Missing Stripe secret key. Set STRIPE_SECRET_KEY in environment variables.');
+  process.exit(1);
+}
+
+const stripe = new Stripe(stripeSecretKey, {
+  apiVersion: '2023-10-16', // Use the latest API version
+});
 
 /**
  * Create a payment intent for a direct purchase
@@ -9,94 +21,70 @@ import { insertMarketTransactionSchema } from '@shared/schema';
  * @param res Response object
  */
 export async function createPaymentIntent(req: Request, res: Response) {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ error: 'User not authenticated' });
+  }
+  
   try {
-    const { listingId, paymentMethodId } = req.body;
+    const { listingId } = req.body;
+    const buyerId = req.user.id;
     
-    if (!req.isAuthenticated()) {
-      return res.status(401).json({ error: 'User not authenticated' });
-    }
-    
-    // Get the listing details
+    // Get the listing
     const listing = await storage.getMarketListing(listingId);
     if (!listing) {
       return res.status(404).json({ error: 'Listing not found' });
     }
     
-    // Check if user is trying to buy their own listing
-    if (listing.userId === req.user.id) {
-      return res.status(400).json({ error: 'Cannot purchase your own listing' });
-    }
-    
-    // Check if listing is still available
+    // Check if listing is available
     if (listing.status !== 'available') {
       return res.status(400).json({ error: 'Listing is no longer available' });
     }
     
-    // Create a payment intent with Stripe
+    // Make sure buyer is not the seller
+    if (listing.userId === buyerId) {
+      return res.status(400).json({ error: 'Cannot purchase your own listing' });
+    }
+    
+    // Get seller info
+    const seller = await storage.getUser(listing.userId);
+    if (!seller) {
+      return res.status(404).json({ error: 'Seller information not found' });
+    }
+    
+    // Get set details
+    const set = await storage.getLegoSet(listing.setId);
+    if (!set) {
+      return res.status(404).json({ error: 'Set information not found' });
+    }
+    
+    // Convert price to cents for Stripe
+    const amountInCents = Math.round(listing.price * 100);
+    
+    // Create a payment intent
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(listing.price * 100), // Convert to cents for Stripe
+      amount: amountInCents,
       currency: 'usd',
-      payment_method: paymentMethodId,
-      confirm: true,
-      return_url: `${req.protocol}://${req.get('host')}/marketplace/purchase-success`,
       metadata: {
+        buyerId: buyerId.toString(),
+        sellerId: seller.id.toString(),
         listingId: listing.id.toString(),
-        buyerId: req.user.id.toString(),
-        sellerId: listing.userId.toString(),
-        setId: listing.setId.toString()
+        setId: set.id.toString(),
+        setName: set.name,
+        setNumber: set.setNumber
       }
     });
     
-    // If payment is successful, update the listing status and create transaction
-    if (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing') {
-      // Update listing status
-      await storage.updateMarketListing(listing.id, { 
-        status: 'sold' 
-      });
-      
-      // Create transaction record
-      const transaction = {
-        listingId: listing.id,
-        buyerId: req.user.id,
-        sellerId: listing.userId,
-        setId: listing.setId,
-        amount: listing.price,
-        status: paymentIntent.status === 'succeeded' ? 'completed' : 'processing',
-        paymentIntentId: paymentIntent.id,
-        transactionDate: new Date().toISOString()
-      };
-      
-      const validatedTransaction = insertMarketTransactionSchema.parse(transaction);
-      const newTransaction = await storage.createMarketTransaction(validatedTransaction);
-      
-      // Return success with transaction details
-      return res.status(200).json({
-        success: true,
-        transaction: newTransaction,
-        paymentIntent
-      });
-    }
-    
-    // If payment requires additional action
-    if (paymentIntent.status === 'requires_action') {
-      return res.status(200).json({
-        success: false,
-        requiresAction: true,
-        clientSecret: paymentIntent.client_secret
-      });
-    }
-    
-    // Payment failed
-    return res.status(400).json({
-      success: false,
-      error: 'Payment failed'
+    // Response with client secret
+    res.json({
+      clientSecret: paymentIntent.client_secret,
+      paymentIntentId: paymentIntent.id
     });
     
   } catch (error) {
     console.error('Error creating payment intent:', error);
-    return res.status(500).json({ 
-      error: 'Failed to process payment',
-      details: error.message 
+    res.status(500).json({ 
+      error: 'Failed to create payment intent',
+      details: error.message
     });
   }
 }
@@ -107,107 +95,74 @@ export async function createPaymentIntent(req: Request, res: Response) {
  * @param res Response object
  */
 export async function createBidPaymentIntent(req: Request, res: Response) {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ error: 'User not authenticated' });
+  }
+  
   try {
-    const { listingId, bidAmount, paymentMethodId } = req.body;
+    const { listingId, bidAmount } = req.body;
+    const buyerId = req.user.id;
     
-    if (!req.isAuthenticated()) {
-      return res.status(401).json({ error: 'User not authenticated' });
-    }
-    
-    // Get the listing details
+    // Get the listing
     const listing = await storage.getMarketListing(listingId);
     if (!listing) {
       return res.status(404).json({ error: 'Listing not found' });
     }
     
-    // Check if user is trying to bid on their own listing
-    if (listing.userId === req.user.id) {
+    // Check if listing is an auction
+    if (listing.type !== 'auction') {
+      return res.status(400).json({ error: 'Listing is not an auction' });
+    }
+    
+    // Check if the auction is still active
+    if (listing.status !== 'available' || new Date(listing.endDate) < new Date()) {
+      return res.status(400).json({ error: 'Auction has ended' });
+    }
+    
+    // Make sure buyer is not the seller
+    if (listing.userId === buyerId) {
       return res.status(400).json({ error: 'Cannot bid on your own listing' });
     }
     
-    // Check if listing is auction type
-    if (listing.listingType !== 'auction') {
-      return res.status(400).json({ error: 'This listing is not an auction' });
+    // Get set details
+    const set = await storage.getLegoSet(listing.setId);
+    if (!set) {
+      return res.status(404).json({ error: 'Set information not found' });
     }
     
-    // Validate bid amount is greater than minimum bid
-    if (bidAmount < listing.price) {
-      return res.status(400).json({ error: `Bid must be at least ${listing.price}` });
-    }
+    // Convert price to cents for Stripe
+    const amountInCents = Math.round(bidAmount * 100);
     
-    // Create a payment intent with Stripe
-    // For auctions, we'll create an uncaptured payment intent that will be captured only if the user wins
+    // Create a payment intent but set up as manual confirmation
+    // since we'll only capture this payment if the bid wins
     const paymentIntent = await stripe.paymentIntents.create({
-      amount: Math.round(bidAmount * 100), // Convert to cents for Stripe
+      amount: amountInCents,
       currency: 'usd',
-      payment_method: paymentMethodId,
-      confirm: true,
-      capture_method: 'manual', // Don't capture payment immediately
-      return_url: `${req.protocol}://${req.get('host')}/marketplace/bid-success`,
+      setup_future_usage: 'off_session', // Allow capturing later
+      capture_method: 'manual', // Don't capture funds immediately
       metadata: {
-        listingId: listing.id.toString(),
-        bidderId: req.user.id.toString(),
+        buyerId: buyerId.toString(),
         sellerId: listing.userId.toString(),
-        setId: listing.setId.toString(),
-        bidAmount: bidAmount.toString()
+        listingId: listing.id.toString(),
+        setId: set.id.toString(),
+        setName: set.name,
+        setNumber: set.setNumber,
+        bidAmount: bidAmount.toString(),
+        isAuction: 'true'
       }
     });
     
-    // If payment intent creation is successful, record the bid
-    if (
-      paymentIntent.status === 'requires_capture' || 
-      paymentIntent.status === 'requires_confirmation' ||
-      paymentIntent.status === 'requires_action'
-    ) {
-      // Record the bid in the database
-      // For now, we'll simulate this since we don't have a bids table yet
-      const bidRecord = {
-        listingId: listing.id,
-        userId: req.user.id,
-        amount: bidAmount,
-        status: 'active',
-        timestamp: new Date().toISOString(),
-        paymentIntentId: paymentIntent.id
-      };
-      
-      // Update listing with highest bid
-      await storage.updateMarketListing(listing.id, { 
-        currentHighestBid: bidAmount,
-        currentHighestBidderId: req.user.id
-      });
-      
-      // Return success with bid details
-      return res.status(200).json({
-        success: true,
-        bid: bidRecord,
-        paymentIntent: {
-          id: paymentIntent.id,
-          clientSecret: paymentIntent.client_secret,
-          status: paymentIntent.status
-        }
-      });
-    }
-    
-    // If payment requires additional action
-    if (paymentIntent.status === 'requires_action') {
-      return res.status(200).json({
-        success: false,
-        requiresAction: true,
-        clientSecret: paymentIntent.client_secret
-      });
-    }
-    
-    // Payment setup failed
-    return res.status(400).json({
-      success: false,
-      error: 'Payment setup failed'
+    // Response with client secret
+    res.json({
+      clientSecret: paymentIntent.client_secret,
+      paymentIntentId: paymentIntent.id
     });
     
   } catch (error) {
     console.error('Error creating bid payment intent:', error);
-    return res.status(500).json({ 
-      error: 'Failed to process bid',
-      details: error.message 
+    res.status(500).json({ 
+      error: 'Failed to create bid payment intent',
+      details: error.message
     });
   }
 }
@@ -218,55 +173,77 @@ export async function createBidPaymentIntent(req: Request, res: Response) {
  * @param res Response object
  */
 export async function capturePaymentIntent(req: Request, res: Response) {
+  if (!req.isAuthenticated() || !req.user.isAdmin) {
+    return res.status(401).json({ error: 'Not authorized' });
+  }
+  
   try {
     const { paymentIntentId } = req.body;
     
-    if (!req.isAuthenticated()) {
-      return res.status(401).json({ error: 'User not authenticated' });
+    // Get the payment intent
+    const paymentIntent = await stripe.paymentIntents.capture(paymentIntentId);
+    
+    // Extract metadata
+    const { listingId, buyerId, sellerId, setId } = paymentIntent.metadata;
+    
+    if (!listingId || !buyerId || !sellerId || !setId) {
+      return res.status(400).json({ error: 'Missing required metadata in payment intent' });
     }
     
-    // Retrieve the payment intent
-    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    // Update the listing status
+    await storage.updateMarketListing(parseInt(listingId), {
+      status: 'sold'
+    });
     
-    // Check if this user is the seller from the metadata
-    const sellerId = Number(paymentIntent.metadata.sellerId);
-    if (sellerId !== req.user.id) {
-      return res.status(403).json({ error: 'Not authorized to capture this payment' });
-    }
+    // Calculate platform fee
+    const platformFee = calculatePlatformFee(paymentIntent.amount);
     
-    // Capture the payment
-    const capturedIntent = await stripe.paymentIntents.capture(paymentIntentId);
-    
-    // Update transaction status
-    // For now this is placeholder code until we implement the full auction system
-    const listingId = Number(paymentIntent.metadata.listingId);
-    await storage.updateMarketListing(listingId, { status: 'sold' });
-    
-    // Create transaction record
+    // Create a transaction record
     const transaction = {
-      listingId,
-      buyerId: Number(paymentIntent.metadata.bidderId),
-      sellerId: sellerId,
-      setId: Number(paymentIntent.metadata.setId),
-      amount: Number(paymentIntent.amount) / 100, // Convert back from cents
+      listingId: parseInt(listingId),
+      buyerId: parseInt(buyerId),
+      sellerId: parseInt(sellerId),
+      setId: parseInt(setId),
+      amount: paymentIntent.amount / 100, // Convert cents to dollars
+      platformFee: platformFee / 100, // Convert cents to dollars
       status: 'completed',
-      paymentIntentId: capturedIntent.id,
+      paymentIntentId: paymentIntent.id,
       transactionDate: new Date().toISOString()
     };
     
-    const validatedTransaction = insertMarketTransactionSchema.parse(transaction);
-    const newTransaction = await storage.createMarketTransaction(validatedTransaction);
+    const newTransaction = await storage.createMarketTransaction(transaction);
     
-    return res.status(200).json({
+    // Create notifications
+    // For buyer
+    await storage.createNotification({
+      userId: parseInt(buyerId),
+      title: 'Auction Won!',
+      message: `You've won the auction for ${paymentIntent.metadata.setName || 'LEGO set'}!`,
+      type: 'transaction',
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    
+    // For seller
+    await storage.createNotification({
+      userId: parseInt(sellerId),
+      title: 'Auction Completed',
+      message: `Your auction for ${paymentIntent.metadata.setName || 'LEGO set'} has ended and sold.`,
+      type: 'transaction',
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    
+    res.json({
       success: true,
       transaction: newTransaction
     });
     
   } catch (error) {
     console.error('Error capturing payment intent:', error);
-    return res.status(500).json({ 
-      error: 'Failed to capture payment',
-      details: error.message 
+    res.status(500).json({ 
+      error: 'Failed to capture payment intent',
+      details: error.message
     });
   }
 }
@@ -277,12 +254,12 @@ export async function capturePaymentIntent(req: Request, res: Response) {
  * @param res Response object
  */
 export async function createRefund(req: Request, res: Response) {
+  if (!req.isAuthenticated() || !req.user.isAdmin) {
+    return res.status(401).json({ error: 'Not authorized' });
+  }
+  
   try {
     const { paymentIntentId, reason } = req.body;
-    
-    if (!req.isAuthenticated()) {
-      return res.status(401).json({ error: 'User not authenticated' });
-    }
     
     // Create the refund
     const refund = await stripe.refunds.create({
@@ -290,19 +267,60 @@ export async function createRefund(req: Request, res: Response) {
       reason: reason || 'requested_by_customer'
     });
     
-    // Update transaction status
-    // We would update our transaction record here
+    // Get the payment intent to access metadata
+    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
     
-    return res.status(200).json({
+    // Extract metadata
+    const { listingId, buyerId, sellerId } = paymentIntent.metadata;
+    
+    if (!listingId || !buyerId || !sellerId) {
+      return res.status(400).json({ error: 'Missing required metadata in payment intent' });
+    }
+    
+    // Update transaction status
+    const transactions = await storage.getTransactionsByPaymentIntentId(paymentIntentId);
+    if (transactions.length > 0) {
+      await storage.updateTransaction(transactions[0].id, {
+        status: 'refunded'
+      });
+    }
+    
+    // If listing was sold, make it available again
+    await storage.updateMarketListing(parseInt(listingId), {
+      status: 'available'
+    });
+    
+    // Create notifications
+    // For buyer
+    await storage.createNotification({
+      userId: parseInt(buyerId),
+      title: 'Purchase Refunded',
+      message: `Your purchase has been refunded. Reason: ${reason || 'Customer request'}`,
+      type: 'transaction',
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    
+    // For seller
+    await storage.createNotification({
+      userId: parseInt(sellerId),
+      title: 'Sale Refunded',
+      message: `A sale has been refunded. Reason: ${reason || 'Customer request'}`,
+      type: 'transaction',
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    
+    res.json({
       success: true,
-      refund
+      refund: refund
     });
     
   } catch (error) {
     console.error('Error creating refund:', error);
-    return res.status(500).json({ 
-      error: 'Failed to process refund',
-      details: error.message 
+    res.status(500).json({ 
+      error: 'Failed to create refund',
+      details: error.message
     });
   }
 }
@@ -313,7 +331,11 @@ export async function createRefund(req: Request, res: Response) {
  * @param res Response object
  */
 export async function handleStripeWebhook(req: Request, res: Response) {
-  const signature = req.headers['stripe-signature'];
+  const signature = req.headers['stripe-signature'] as string;
+  
+  if (!signature || !process.env.STRIPE_WEBHOOK_SECRET) {
+    return res.status(400).json({ error: 'Missing stripe signature or webhook secret' });
+  }
   
   try {
     // Verify webhook signature
@@ -326,29 +348,186 @@ export async function handleStripeWebhook(req: Request, res: Response) {
     // Handle different event types
     switch (event.type) {
       case 'payment_intent.succeeded':
-        // Handle successful payment
-        const paymentIntent = event.data.object;
-        // Update transaction status to completed
+        await handlePaymentSuccess(event.data.object);
         break;
         
       case 'payment_intent.payment_failed':
-        // Handle failed payment
-        // Update transaction status to failed
+        await handlePaymentFailure(event.data.object);
         break;
         
       case 'charge.refunded':
-        // Handle refund
-        // Update transaction status to refunded
+        await handleRefund(event.data.object);
         break;
         
       default:
-        // Unexpected event type
-        console.log(`Unhandled event type ${event.type}`);
+        console.log(`Unhandled event type: ${event.type}`);
     }
     
-    res.status(200).json({ received: true });
+    res.json({ received: true });
+    
   } catch (error) {
     console.error('Webhook error:', error);
-    res.status(400).send(`Webhook Error: ${error.message}`);
+    res.status(400).json({ error: 'Webhook error', details: error.message });
+  }
+}
+
+/**
+ * Handle successful payment completion
+ * @param paymentIntent The payment intent object from Stripe
+ */
+async function handlePaymentSuccess(paymentIntent: any) {
+  // Only process if this is not an auction (those are handled separately)
+  if (paymentIntent.metadata.isAuction === 'true') {
+    return;
+  }
+  
+  // Extract metadata
+  const { listingId, buyerId, sellerId, setId } = paymentIntent.metadata;
+  
+  if (!listingId || !buyerId || !sellerId || !setId) {
+    console.error('Missing required metadata in payment intent');
+    return;
+  }
+  
+  try {
+    // Update the listing status
+    await storage.updateMarketListing(parseInt(listingId), {
+      status: 'sold'
+    });
+    
+    // Calculate platform fee
+    const platformFee = calculatePlatformFee(paymentIntent.amount);
+    
+    // Create a transaction record
+    const transaction = {
+      listingId: parseInt(listingId),
+      buyerId: parseInt(buyerId),
+      sellerId: parseInt(sellerId),
+      setId: parseInt(setId),
+      amount: paymentIntent.amount / 100, // Convert cents to dollars
+      platformFee: platformFee / 100, // Convert cents to dollars
+      status: 'completed',
+      paymentIntentId: paymentIntent.id,
+      transactionDate: new Date().toISOString()
+    };
+    
+    await storage.createMarketTransaction(transaction);
+    
+    // Create notifications
+    // For buyer
+    await storage.createNotification({
+      userId: parseInt(buyerId),
+      title: 'Purchase Complete',
+      message: `Your purchase of ${paymentIntent.metadata.setName || 'LEGO set'} is complete.`,
+      type: 'transaction',
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    
+    // For seller
+    await storage.createNotification({
+      userId: parseInt(sellerId),
+      title: 'Item Sold',
+      message: `Your listing for ${paymentIntent.metadata.setName || 'LEGO set'} has been sold.`,
+      type: 'transaction',
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    
+  } catch (error) {
+    console.error('Error handling payment success:', error);
+  }
+}
+
+/**
+ * Handle payment failure
+ * @param paymentIntent The payment intent object from Stripe
+ */
+async function handlePaymentFailure(paymentIntent: any) {
+  // Extract metadata
+  const { listingId, buyerId } = paymentIntent.metadata;
+  
+  if (!listingId || !buyerId) {
+    console.error('Missing required metadata in payment intent');
+    return;
+  }
+  
+  try {
+    // Create notification for buyer
+    await storage.createNotification({
+      userId: parseInt(buyerId),
+      title: 'Payment Failed',
+      message: `Your payment for ${paymentIntent.metadata.setName || 'LEGO set'} could not be processed.`,
+      type: 'transaction',
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    
+  } catch (error) {
+    console.error('Error handling payment failure:', error);
+  }
+}
+
+/**
+ * Handle refunded charge
+ * @param charge The charge object from Stripe
+ */
+async function handleRefund(charge: any) {
+  // Get the payment intent ID
+  const paymentIntentId = charge.payment_intent;
+  
+  if (!paymentIntentId) {
+    console.error('Missing payment intent ID in charge object');
+    return;
+  }
+  
+  try {
+    // Get the payment intent to access metadata
+    const paymentIntent = await stripe.paymentIntents.retrieve(paymentIntentId);
+    
+    // Extract metadata
+    const { listingId, buyerId, sellerId } = paymentIntent.metadata;
+    
+    if (!listingId || !buyerId || !sellerId) {
+      console.error('Missing required metadata in payment intent');
+      return;
+    }
+    
+    // Update transaction status
+    const transactions = await storage.getTransactionsByPaymentIntentId(paymentIntentId);
+    if (transactions.length > 0) {
+      await storage.updateTransaction(transactions[0].id, {
+        status: 'refunded'
+      });
+    }
+    
+    // If listing was sold, make it available again
+    await storage.updateMarketListing(parseInt(listingId), {
+      status: 'available'
+    });
+    
+    // Create notifications
+    // For buyer
+    await storage.createNotification({
+      userId: parseInt(buyerId),
+      title: 'Purchase Refunded',
+      message: `Your purchase has been refunded.`,
+      type: 'transaction',
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    
+    // For seller
+    await storage.createNotification({
+      userId: parseInt(sellerId),
+      title: 'Sale Refunded',
+      message: `A sale has been refunded.`,
+      type: 'transaction',
+      read: false,
+      createdAt: new Date().toISOString()
+    });
+    
+  } catch (error) {
+    console.error('Error handling refund:', error);
   }
 }

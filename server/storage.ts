@@ -43,6 +43,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   updateUser(id: number, user: Partial<User>): Promise<User | undefined>;
+  getUsersByStripeAccountId(stripeAccountId: string): Promise<User[]>;
   
   // Lego set methods
   getLegoSet(id: number): Promise<LegoSet | undefined>;
@@ -129,6 +130,12 @@ export class DatabaseStorage implements IStorage {
       .returning();
       
     return updatedUser;
+  }
+  
+  async getUsersByStripeAccountId(stripeAccountId: string): Promise<User[]> {
+    return await db.select()
+      .from(users)
+      .where(eq(users.stripeAccountId, stripeAccountId));
   }
 
   // Lego set methods
