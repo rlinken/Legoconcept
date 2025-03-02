@@ -117,7 +117,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
           </div>
           
           {/* Image with improved handling */}
-          <div className="w-full h-full bg-neutral-100 flex items-center justify-center relative">
+          <div className="w-full h-full bg-white flex items-center justify-center relative">
             <img 
               src={listing.legoSet.imageUrl} 
               alt={listing.legoSet.name} 
@@ -227,14 +227,14 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
           
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 py-4 space-y-3 sm:space-y-0">
             <div className={cn(
-              "rounded overflow-hidden bg-neutral-100",
-              isMobile ? "w-32 h-32 mx-auto" : "w-full sm:w-28 h-40 sm:h-28"
+              "rounded overflow-hidden bg-white",
+              isMobile ? "w-36 h-36 mx-auto" : "w-full sm:w-36 h-40 sm:h-36"
             )}>
               <LegoImage 
                 src={listing.legoSet.imageUrl} 
                 alt={listing.legoSet.name}
                 setNumber={listing.legoSet.setNumber}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             </div>
             <div className={isMobile ? "text-center" : ""}>
@@ -328,14 +328,14 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
           
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 py-4 space-y-3 sm:space-y-0">
             <div className={cn(
-              "rounded overflow-hidden bg-neutral-100",
-              isMobile ? "w-32 h-32 mx-auto" : "w-full sm:w-28 h-40 sm:h-28"
+              "rounded overflow-hidden bg-white",
+              isMobile ? "w-36 h-36 mx-auto" : "w-full sm:w-36 h-40 sm:h-36"
             )}>
               <LegoImage 
                 src={listing.legoSet.imageUrl} 
                 alt={listing.legoSet.name}
                 setNumber={listing.legoSet.setNumber}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-contain"
               />
             </div>
             <div className={isMobile ? "text-center" : ""}>

@@ -56,7 +56,7 @@ export function LegoImage({ src, alt, setNumber, className = "", size = "md" }: 
   );
 
   return (
-    <div className={`overflow-hidden rounded bg-neutral-100 relative ${sizeClasses[size]}`}>
+    <div className={`overflow-hidden rounded bg-white relative ${sizeClasses[size]}`}>
       {/* Show skeleton loader while loading */}
       {!imgLoaded && !showDefaultImage && (
         <div className="absolute inset-0 animate-pulse bg-neutral-200 rounded"></div>
