@@ -484,7 +484,7 @@ export function AppTour({ forceStart = false, onComplete, specificPage }: AppTou
       sessionStorage.removeItem('new_user_login');
       
       // Show completion toast
-      if (status === STATUS.FINISHED || (action === 'next' && index === steps.length - 1)) {
+      if (status === STATUS.FINISHED || (action === ACTIONS.NEXT && index === steps.length - 1)) {
         toast({
           title: "Tour completed!",
           description: "Head to My Collection to start adding your sets.",

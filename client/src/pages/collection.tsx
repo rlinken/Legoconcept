@@ -9,8 +9,9 @@ import { RefreshCollectionButton } from "@/components/collection/refresh-collect
 import { BulkActionButtons } from "@/components/marketplace/bulk-action";
 import { MilestoneCelebration } from "@/components/collection/milestone-celebration";
 import { useCollectionMilestones } from "@/hooks/use-collection-milestones";
+import { PageTourButton } from "@/components/onboarding/app-tour";
 import { Button } from "@/components/ui/button";
-import { Plus, FileUp, CheckCheck, Trash2, Tag, Package, UserRound, Loader2 } from "lucide-react";
+import { Plus, FileUp, CheckCheck, Trash2, Tag, Package, UserRound, Loader2, HelpCircle } from "lucide-react";
 import { CollectionItemStatus, SortOption } from "@/lib/types";
 import { CollectionItemWithDetails } from "@shared/schema";
 import { useMutation, useQuery } from "@tanstack/react-query";
@@ -314,7 +315,15 @@ export default function Collection() {
     <div className="container mx-auto pb-20 md:pb-0">
       <div className="mb-4 md:mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
-          <h2 className="text-xl font-heading font-bold">My Collection</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-xl font-heading font-bold">My Collection</h2>
+            <PageTourButton 
+              pagePath="/collection" 
+              buttonText="Learn about Collections"
+              className="hidden sm:flex collection-tour-button"
+              variant="ghost"
+            />
+          </div>
           <div className="flex items-center gap-1 sm:gap-2">
             {activeTab === "sets" && (
               <>
