@@ -477,12 +477,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.put("/api/collections/:id", async (req, res) => {
     const id = parseInt(req.params.id);
     try {
-      const updatedCollection = await storage.updateUserCollection(id, req.body);
-      if (!updatedCollection) {
+      // Get the original collection item
+      const collectionItem = await storage.getUserCollection(id);
+      if (!collectionItem) {
         return res.status(404).json({ message: "Collection not found" });
       }
+      
+      // Prepare update data
+      let updates = { ...req.body };
+      
+      // If we're marking for sale and there's no asking price, add one
+      if (updates.forSale === true && updates.askingPrice === undefined) {
+        // Get the LEGO set to use its current value
+        const legoSet = await storage.getLegoSet(collectionItem.setId);
+        if (legoSet) {
+          updates.askingPrice = legoSet.currentValue || collectionItem.purchasePrice;
+          console.log(`Setting asking price for collection ${id} to ${updates.askingPrice}`);
+        }
+      }
+      
+      // Update the collection item
+      const updatedCollection = await storage.updateUserCollection(id, updates);
+      if (!updatedCollection) {
+        return res.status(404).json({ message: "Failed to update collection" });
+      }
+      
+      // If marking for sale, create a marketplace listing
+      if (updates.forSale === true) {
+        // Check if a marketplace listing already exists
+        const existingListings = await storage.getMarketListings(100, 0);
+        const existingListing = existingListings.find(listing => listing.collectionId === id);
+        
+        if (existingListing) {
+          console.log(`Marketplace listing already exists for collection ${id}, updating it`);
+          // Update the existing listing
+          await storage.updateMarketListing(existingListing.id, {
+            price: updates.askingPrice || collectionItem.purchasePrice,
+            condition: collectionItem.condition,
+            status: "active"
+          });
+        } else {
+          // Create a new marketplace listing
+          await storage.createMarketListing({
+            collectionId: id,
+            userId: collectionItem.userId,
+            setId: collectionItem.setId,
+            price: updates.askingPrice || collectionItem.purchasePrice,
+            condition: collectionItem.condition,
+            status: "active"
+          });
+          console.log(`Created marketplace listing for collection ${id}`);
+        }
+      }
+      
       res.json(updatedCollection);
     } catch (error) {
+      console.error(`Error updating collection ${id}:`, error);
       res.status(500).json({ message: "Failed to update collection" });
     }
   });
@@ -591,33 +641,61 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const results = await Promise.all(
         validIds.map(async (numericId) => {
           try {
+            // Get the collection item details before updating
+            const collectionItem = await storage.getUserCollection(numericId);
+            if (!collectionItem) {
+              console.error(`Collection item ${numericId} not found`);
+              return { id: numericId, success: false, error: "Collection item not found" };
+            }
+            
+            // Get the LEGO set details to use the current value
+            const legoSet = await storage.getLegoSet(collectionItem.setId);
+            if (!legoSet) {
+              console.error(`LEGO set ${collectionItem.setId} not found`);
+              return { id: numericId, success: false, error: "LEGO set not found" };
+            }
+            
+            // If marking for sale, add the asking price to the updates
+            let updatedData = { ...updates };
+            if (updates.forSale === true) {
+              updatedData.askingPrice = legoSet.currentValue || collectionItem.purchasePrice;
+              console.log(`Setting asking price for ${numericId} to ${updatedData.askingPrice}`);
+            }
+            
             // Update the collection item
-            const updated = await storage.updateUserCollection(numericId, updates);
+            const updated = await storage.updateUserCollection(numericId, updatedData);
             
             // If marking for sale and update was successful, create a marketplace listing
             if (updates.forSale === true && updated) {
-              // Get the collection item details
-              const collectionItem = await storage.getUserCollection(numericId);
-              if (collectionItem) {
-                try {
-                  // Get the LEGO set details to use the current value
-                  const legoSet = await storage.getLegoSet(collectionItem.setId);
-                  
-                  // Create marketplace listing with default values
+              try {
+                // Check if a marketplace listing already exists for this collection item
+                const existingListings = await storage.getMarketListings(100, 0);
+                const existingListing = existingListings.find(listing => listing.collectionId === numericId);
+                
+                if (existingListing) {
+                  console.log(`Marketplace listing already exists for collection item ${numericId}, updating it`);
+                  // Update the existing listing
+                  await storage.updateMarketListing(existingListing.id, {
+                    price: updatedData.askingPrice as number,
+                    condition: collectionItem.condition || 'New',
+                    status: "active"
+                  });
+                } else {
+                  // Create a new marketplace listing
                   await storage.createMarketListing({
                     collectionId: numericId,
                     userId: collectionItem.userId,
                     setId: collectionItem.setId,
-                    price: legoSet?.currentValue || collectionItem.purchasePrice,
+                    price: updatedData.askingPrice as number,
                     condition: collectionItem.condition || 'New',
                     status: "active"
                   });
                   
-                  console.log(`Created marketplace listing for collection item ${numericId}`);
-                } catch (listingError) {
-                  console.error(`Failed to create listing for collection item ${numericId}:`, listingError);
-                  // We'll still consider the update successful even if listing creation fails
+                  console.log(`Created marketplace listing for collection item ${numericId} with price ${updatedData.askingPrice}`);
                 }
+              } catch (listingError) {
+                console.error(`Failed to create/update listing for collection item ${numericId}:`, listingError);
+                // We'll still consider the update successful even if listing creation fails
               }
             }
             
