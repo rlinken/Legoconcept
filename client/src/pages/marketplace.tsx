@@ -198,9 +198,9 @@ export default function Marketplace() {
             </div>
             
             {isLoadingMarketplace ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="flex flex-wrap justify-center md:justify-start gap-4">
                 {Array(6).fill(0).map((_, index) => (
-                  <Card key={index}>
+                  <Card key={index} className="w-[90vw] max-w-[95vw] sm:w-[45%] md:w-[30%]">
                     <Skeleton className="h-48 w-full" />
                     <CardContent className="p-4">
                       <Skeleton className="h-4 w-3/4 mb-2" />
@@ -216,9 +216,11 @@ export default function Marketplace() {
                 <p className="text-neutral-500">Try adjusting your filters to find what you're looking for.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="flex flex-wrap justify-center md:justify-start gap-4">
                 {filteredListings.map((listing) => (
-                  <MarketplaceListing key={listing.id} listing={listing} />
+                  <div key={listing.id} className="flex-none max-w-full sm:max-w-[45%] md:max-w-[30%]">
+                    <MarketplaceListing listing={listing} />
+                  </div>
                 ))}
               </div>
             )}

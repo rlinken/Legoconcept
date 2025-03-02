@@ -91,23 +91,23 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
   return (
     <>
       <Card className={cn(
-        "bg-white rounded-xl overflow-hidden shadow-sm transition-all duration-200 hover:translate-y-[-2px] hover:shadow-md cursor-pointer group",
-        isMobile && "max-w-[180px] mx-auto"
+        "bg-white rounded-xl overflow-hidden shadow-sm transition-all duration-200 hover:translate-y-[-2px] hover:shadow-md cursor-pointer group w-full",
+        isMobile && "w-[90vw] max-w-[95vw] mx-auto"
       )}>
         {/* Clickable image area */}
         <div 
-          className={cn("overflow-hidden relative", isMobile ? "h-40" : "h-48")}
+          className={cn("overflow-hidden relative", isMobile ? "h-44" : "h-48")}
           onClick={handleViewDetails}
         >
           {/* Overlay with view details button on hover */}
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10">
             <Button 
               variant="outline" 
-              size={isMobile ? "xs" : "default"}
+              size={isMobile ? "sm" : "default"}
               className="bg-white/90 hover:bg-white text-black border-none"
             >
               <Info className="h-4 w-4" />
-              {!isMobile && <span className="ml-2">View Details</span>}
+              <span className="ml-2">View Details</span>
             </Button>
           </div>
           
@@ -309,31 +309,38 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
       
       {/* Bid Dialog */}
       <Dialog open={showBidDialog} onOpenChange={setShowBidDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Place a Bid</DialogTitle>
-            <DialogDescription>
+        <DialogContent className={isMobile ? "w-[90vw] max-w-[350px] p-4" : undefined}>
+          <DialogHeader className={isMobile ? "space-y-1 pb-2" : undefined}>
+            <DialogTitle className={isMobile ? "text-lg" : undefined}>Place a Bid</DialogTitle>
+            <DialogDescription className={isMobile ? "text-xs" : undefined}>
               Enter your bid amount for {listing.legoSet.name}
             </DialogDescription>
           </DialogHeader>
           
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 py-4 space-y-3 sm:space-y-0">
-            <div className="w-full sm:w-20 h-32 sm:h-20 rounded overflow-hidden">
-              <img 
+            <div className={cn(
+              "rounded overflow-hidden bg-neutral-100",
+              isMobile ? "w-24 h-24 mx-auto" : "w-full sm:w-20 h-32 sm:h-20"
+            )}>
+              <LegoImage 
                 src={listing.legoSet.imageUrl} 
-                alt={listing.legoSet.name} 
+                alt={listing.legoSet.name}
+                setNumber={listing.legoSet.setNumber}
                 className="w-full h-full object-cover"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  target.onerror = null;
-                  target.src = "/static/default-lego-image.svg";
-                }}
               />
             </div>
-            <div>
-              <h3 className="font-bold">{listing.legoSet.name}</h3>
-              <p className="text-sm text-neutral-500">Current ask: {formatPrice(listing.price)}</p>
-              <p className="text-sm text-neutral-500">Highest bid: {formatPrice(listing.price * 0.9)}</p>
+            <div className={isMobile ? "text-center" : ""}>
+              <h3 className={cn(
+                "font-bold", 
+                isMobile && "text-sm line-clamp-1"
+              )}>
+                {listing.legoSet.name}
+              </h3>
+              <p className="text-xs text-neutral-500">Set #{listing.legoSet.setNumber}</p>
+              <div className={isMobile ? "mt-1 flex justify-center gap-4" : "mt-1"}>
+                <p className="text-xs text-neutral-500">Current ask: {formatPrice(listing.price)}</p>
+                <p className="text-xs text-neutral-500">Highest bid: {formatPrice(listing.price * 0.9)}</p>
+              </div>
             </div>
           </div>
           
@@ -350,32 +357,40 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               />
             </div>
             
-            <div className="border rounded-lg">
+            <div className={cn(
+              "border rounded-lg",
+              isMobile ? "text-sm" : ""
+            )}>
               <div className="flex justify-between p-3 border-b">
-                <span className="text-sm">Ask:</span>
-                <span className="text-sm font-medium">{formatPrice(listing.price)}</span>
+                <span>Ask:</span>
+                <span className="font-medium">{formatPrice(listing.price)}</span>
               </div>
               <div className="flex justify-between p-3 border-b">
-                <span className="text-sm">Your max bid:</span>
-                <span className="text-sm font-medium">{formatPrice(listing.price * 0.9)}</span>
+                <span>Your max bid:</span>
+                <span className="font-medium">{formatPrice(listing.price * 0.9)}</span>
               </div>
               <div className="flex justify-between p-3">
-                <span className="text-sm font-medium">Potential savings:</span>
-                <span className="text-sm font-medium text-green-600">{formatPrice(listing.price * 0.1)}</span>
+                <span className="font-medium">Potential savings:</span>
+                <span className="font-medium text-green-600">{formatPrice(listing.price * 0.1)}</span>
               </div>
             </div>
           </div>
           
-          <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+          <DialogFooter className={cn(
+            "flex gap-2", 
+            isMobile ? "flex-col mt-4" : "sm:flex-row sm:gap-0"
+          )}>
             <Button 
               variant="outline" 
-              onClick={() => setShowBidDialog(false)}
+              onClick={() => setShowBidDialog(false)} 
+              size={isMobile ? "sm" : undefined}
               className="w-full sm:w-auto"
             >
               Cancel
             </Button>
             <Button 
               className="bg-green-600 text-white hover:bg-green-700 w-full sm:w-auto font-medium"
+              size={isMobile ? "sm" : undefined}
               onClick={() => {
                 toast({
                   title: "Bid placed!",
@@ -388,8 +403,8 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
                 }, 1500);
               }}
             >
-              <Tag className="mr-2 h-4 w-4" />
-              Place Bid
+              <Tag className={cn("h-4 w-4", isMobile ? "mr-1" : "mr-2")} />
+              {isMobile ? "Place Bid" : "Place Bid"}
             </Button>
           </DialogFooter>
         </DialogContent>

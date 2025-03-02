@@ -150,11 +150,12 @@ export async function searchSets(query: string, page: number = 1, pageSize: numb
       ordering: '-num_parts', // Order by part count (descending) to prioritize building sets
     });
   
-    // Filter out merchandise items
+    // Filter out merchandise items and non-official LEGO items
     const excludedKeywords = [
       'key chain', 'keychain', 'stationery', 'pencil', 'eraser', 'pen',
       'watch', 'clock', 'bag', 'backpack', 'video game', 'game', 'mug',
-      't-shirt', 'shirt', 'costume', 'blanket', 'towel', 'storage'
+      't-shirt', 'shirt', 'costume', 'blanket', 'towel', 'storage',
+      'adidas', 'promotional', 'nike', 'footshop'
     ];
   
     if (!data || !data.results) {
@@ -165,15 +166,21 @@ export async function searchSets(query: string, page: number = 1, pageSize: numb
     const filteredResults = data.results.filter((set: RebrickableSet) => {
       if (!set || !set.name) return false;
       
-      // Check if it's likely merchandise
+      // Verify it's a genuine LEGO set by checking set number format
+      // Official LEGO set numbers typically follow patterns like: 
+      // - Standard sets: 75192-1 or 10297
+      // - Special sets: 4002019 (employee gift) or 30420 (polybag)
+      const isValidSetNumber = /^\d{4,6}(-\d+)?$/.test(set.set_num);
+      
+      // Check if it's likely merchandise or non-LEGO item
       const nameLower = set.name.toLowerCase();
       const isMerchandise = excludedKeywords.some(keyword => nameLower.includes(keyword.toLowerCase()));
     
       // Real LEGO sets almost always have parts, while merchandise often has 0
       const hasParts = set.num_parts > 20; // Sets with at least some parts
     
-      // Keep sets with parts or those that don't match merchandise keywords
-      return hasParts || !isMerchandise;
+      // Must have a valid set number, have sufficient parts, AND not be merchandise
+      return isValidSetNumber && hasParts && !isMerchandise;
     });
   
     // Log the filtering operation using the existing log helper
