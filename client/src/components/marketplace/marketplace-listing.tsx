@@ -38,8 +38,32 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
   const isMobile = useIsMobile();
   
   const calculateRetailComparison = () => {
-    const difference = ((listing.price - listing.legoSet.retailPrice) / listing.legoSet.retailPrice) * 100;
-    return `${difference > 0 ? '+' : ''}${difference.toFixed(0)}% vs retail`;
+    // For sets that are not retired, compare to retail price
+    if (!listing.legoSet.isRetired) {
+      // If it's below retail, highlight the savings
+      if (listing.price < listing.legoSet.retailPrice) {
+        const savings = ((listing.legoSet.retailPrice - listing.price) / listing.legoSet.retailPrice) * 100;
+        return `Save ${savings.toFixed(0)}% off retail`;
+      } 
+      // If it's less than 5% above retail, don't show comparison
+      else if (listing.price < listing.legoSet.retailPrice * 1.05) {
+        return '';
+      }
+      // If it's more than retail but not a lot, don't highlight it
+      else {
+        return '';
+      }
+    }
+    // For retired sets, compare to market value instead of retail
+    else if (listing.price < listing.legoSet.currentValue) {
+      const savings = ((listing.legoSet.currentValue - listing.price) / listing.legoSet.currentValue) * 100;
+      if (savings >= 5) { // Only show if it's a significant deal
+        return `${savings.toFixed(0)}% below market value`;
+      }
+    }
+    
+    // Default to empty string - don't show unfavorable comparisons
+    return '';
   };
   
   const getStatusBadge = () => {
@@ -169,7 +193,11 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               </span>
               <span className={cn(
                 "text-xs",
-                listing.price > listing.legoSet.retailPrice ? "text-green-600" : "text-red-600"
+                calculateRetailComparison().includes("Save") || calculateRetailComparison().includes("below") 
+                  ? "text-green-600" 
+                  : calculateRetailComparison() === "" 
+                    ? "text-neutral-600"
+                    : "text-red-600"
               )}>
                 {calculateRetailComparison()}
               </span>

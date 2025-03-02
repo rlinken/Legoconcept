@@ -1521,6 +1521,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/marketplace/seller/status - Get seller account status
   app.get("/api/marketplace/seller/status", marketplaceController.getSellerAccountStatus);
   app.get("/api/marketplace/seller/status/:userId", marketplaceController.getSellerAccountStatus);
+  
+  // GET /api/marketplace/seller/:id - Get all listings for a specific seller
+  app.get("/api/marketplace/seller/:id", async (req, res) => {
+    const sellerId = parseInt(req.params.id);
+    
+    try {
+      // Get all marketplace listings
+      const allListings = await storage.getMarketListings(100, 0);
+      
+      // Filter listings by seller ID
+      const sellerListings = allListings.filter(listing => listing.userId === sellerId);
+      
+      res.json(sellerListings);
+    } catch (error) {
+      console.error(`Error fetching listings for seller ${sellerId}:`, error);
+      res.status(500).json({ message: "Failed to fetch seller listings" });
+    }
+  });
 
   // POST /api/marketplace/purchase - Process a marketplace purchase
   app.post("/api/marketplace/purchase", marketplaceController.processPurchase);
@@ -1611,6 +1629,99 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // User profile routes
+  // GET /api/users/:id - Get user profile
+  app.get("/api/users/:id", async (req, res) => {
+    const id = parseInt(req.params.id);
+    
+    // Get the authenticated user ID (if any)
+    const authenticatedUserId = req.user?.id;
+    
+    // Get the requested user
+    const user = await storage.getUser(id);
+    
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    // Check if this is the user's own profile or if the profile is public
+    if (authenticatedUserId === id || user.isPublicProfile) {
+      // Return the user data, filtering out sensitive information
+      const userProfile = {
+        id: user.id,
+        username: user.username,
+        name: user.name,
+        email: authenticatedUserId === id ? user.email : undefined, // Only include email for own profile
+        createdAt: user.createdAt,
+        bio: user.showBio || authenticatedUserId === id ? user.bio : null,
+        dreamLego: user.showBio || authenticatedUserId === id ? user.dreamLego : null,
+        firstLego: user.showBio || authenticatedUserId === id ? user.firstLego : null,
+        avatarUrl: user.avatarUrl,
+        isAdmin: user.isAdmin,
+        isSeller: user.isSeller,
+        sellerOnboardedAt: user.sellerOnboardedAt,
+        stripeAccountId: authenticatedUserId === id ? user.stripeAccountId : undefined,
+        stripeAccountStatus: authenticatedUserId === id ? user.stripeAccountStatus : undefined,
+        rating: user.rating,
+        transactionCount: user.transactionCount,
+        isPublicProfile: user.isPublicProfile,
+        showCollection: user.showCollection,
+        showWatchlist: user.showWatchlist,
+        showBio: user.showBio
+      };
+      
+      return res.json(userProfile);
+    } else {
+      // If the profile is private, return a 403 Forbidden
+      return res.status(403).json({ message: "This profile is private" });
+    }
+  });
+  
+  // GET /api/users/:id/reviews - Get user reviews
+  app.get("/api/users/:id/reviews", async (req, res) => {
+    const id = parseInt(req.params.id);
+    const user = await storage.getUser(id);
+    
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    // For now, return mock reviews
+    // In a real app, you would fetch actual reviews from the database
+    const mockReviews = [
+      {
+        id: 1,
+        reviewerId: 2,
+        reviewerName: "Jane Doe",
+        reviewerAvatar: null,
+        rating: 5,
+        comment: "Great seller! Fast shipping and item was as described.",
+        createdAt: new Date(Date.now() - 86400000 * 5) // 5 days ago
+      },
+      {
+        id: 2,
+        reviewerId: 3,
+        reviewerName: "Bob Smith",
+        reviewerAvatar: null,
+        rating: 4,
+        comment: "Good experience overall. Would buy from again.",
+        createdAt: new Date(Date.now() - 86400000 * 12) // 12 days ago
+      }
+    ];
+    
+    return res.json(mockReviews);
+  });
+  
+  // GET /api/users/:userId/transactions/with/:otherUserId - Get transactions between two users
+  app.get("/api/users/:userId/transactions/with/:otherUserId", async (req, res) => {
+    const userId = parseInt(req.params.userId);
+    const otherUserId = parseInt(req.params.otherUserId);
+    
+    // In a real app, you would fetch actual transaction history between these users
+    // For now, return an empty array
+    return res.json([]);
+  });
+  
+  // PATCH /api/users/:id - Update user profile
   app.patch("/api/users/:id", async (req, res) => {
     try {
       // Check if user is authenticated
