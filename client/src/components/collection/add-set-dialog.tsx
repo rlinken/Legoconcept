@@ -188,7 +188,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[80vh] flex flex-col p-0">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col p-0 w-[95vw]">
         <DialogHeader className="p-6 pb-2">
           <DialogTitle>Add Set to Collection</DialogTitle>
           <DialogDescription>

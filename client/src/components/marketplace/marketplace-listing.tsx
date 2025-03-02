@@ -3,7 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { PaymentForm } from "./payment-form";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { formatPrice } from "@/lib/utils";
+import { formatPrice, cn } from "@/lib/utils";
 import { 
   Dialog, 
   DialogContent, 
@@ -18,8 +18,9 @@ import { useToast } from "@/hooks/use-toast";
 import { MarketListingWithDetails } from "@shared/schema";
 import { useApp } from "@/context/AppContext";
 import { useLocation } from "wouter";
-import { Info, ShoppingCart, Tag } from "lucide-react";
+import { Info, ShoppingCart, Tag, DollarSign, Truck } from "lucide-react";
 import { LegoImage } from "@/components/ui/lego-image";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface MarketplaceListingProps {
   listing: MarketListingWithDetails;
@@ -32,6 +33,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
   const [showBuyDialog, setShowBuyDialog] = useState(false);
   const [showBidDialog, setShowBidDialog] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
+  const isMobile = useIsMobile();
   
   const calculateRetailComparison = () => {
     const difference = ((listing.price - listing.legoSet.retailPrice) / listing.legoSet.retailPrice) * 100;
@@ -88,20 +90,24 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
   
   return (
     <>
-      <Card className="bg-white rounded-xl overflow-hidden shadow-sm transition-all duration-200 hover:translate-y-[-2px] hover:shadow-md cursor-pointer group">
+      <Card className={cn(
+        "bg-white rounded-xl overflow-hidden shadow-sm transition-all duration-200 hover:translate-y-[-2px] hover:shadow-md cursor-pointer group",
+        isMobile && "max-w-[180px] mx-auto"
+      )}>
         {/* Clickable image area */}
         <div 
-          className="h-48 overflow-hidden relative"
+          className={cn("overflow-hidden relative", isMobile ? "h-40" : "h-48")}
           onClick={handleViewDetails}
         >
           {/* Overlay with view details button on hover */}
           <div className="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity z-10">
             <Button 
               variant="outline" 
+              size={isMobile ? "xs" : "default"}
               className="bg-white/90 hover:bg-white text-black border-none"
             >
-              <Info className="mr-2 h-4 w-4" />
-              View Details
+              <Info className="h-4 w-4" />
+              {!isMobile && <span className="ml-2">View Details</span>}
             </Button>
           </div>
           
@@ -116,26 +122,44 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               src={listing.legoSet.imageUrl} 
               alt={listing.legoSet.name}
               setNumber={listing.legoSet.setNumber}
-              size="lg"
+              size={isMobile ? "md" : "lg"}
               className="max-h-full object-contain"
             />
           </div>
         </div>
         
-        <CardContent className="p-4">
+        <CardContent className={isMobile ? "p-2.5" : "p-4"}>
           <div onClick={handleViewDetails} className="cursor-pointer">
-            <h3 className="font-medium line-clamp-1 group-hover:text-primary transition-colors">{listing.legoSet.name}</h3>
-            <div className="text-xs text-neutral-500 mb-2">Set #{listing.legoSet.setNumber}</div>
+            <h3 className={cn(
+                "font-medium line-clamp-1 group-hover:text-primary transition-colors",
+                isMobile && "text-sm"
+            )}>
+              {listing.legoSet.name}
+            </h3>
+            <div className={cn(
+                "text-xs text-neutral-500",
+                isMobile ? "mb-1" : "mb-2"
+            )}>
+              Set #{listing.legoSet.setNumber}
+            </div>
           </div>
           
-          <div className="mt-1">
+          <div className={isMobile ? "mt-0.5" : "mt-1"}>
             <div className="text-xs text-neutral-500 flex items-center">
               <Tag className="h-3 w-3 mr-1" />
-              Last Sale: ${listing.legoSet.currentValue.toFixed(2)}
+              Last: ${listing.legoSet.currentValue.toFixed(2)}
             </div>
             <div className="flex items-baseline space-x-1">
-              <span className="font-bold text-lg">{formatPrice(listing.price)}</span>
-              <span className={`text-xs ${listing.price > listing.legoSet.retailPrice ? 'text-green-600' : 'text-red-600'}`}>
+              <span className={cn(
+                "font-bold",
+                isMobile ? "text-base" : "text-lg"
+              )}>
+                {formatPrice(listing.price)}
+              </span>
+              <span className={cn(
+                "text-xs",
+                listing.price > listing.legoSet.retailPrice ? "text-green-600" : "text-red-600"
+              )}>
                 {calculateRetailComparison()}
               </span>
             </div>
@@ -144,29 +168,32 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button 
               className="bg-primary text-white hover:bg-primary/90 flex items-center justify-center"
+              size={isMobile ? "sm" : "default"}
               onClick={(e) => {
                 e.stopPropagation();
                 setShowBuyDialog(true);
               }}
             >
-              <ShoppingCart className="mr-1 h-4 w-4" />
-              Buy Now
+              <ShoppingCart className={cn("h-4 w-4", isMobile ? "mr-0.5" : "mr-1")} />
+              {isMobile ? "Buy" : "Buy Now"}
             </Button>
             <Button 
               className="bg-green-600 hover:bg-green-700 text-white font-medium"
+              size={isMobile ? "sm" : "default"}
               onClick={(e) => {
                 e.stopPropagation();
                 setShowBidDialog(true);
               }}
             >
-              <Tag className="mr-2 h-4 w-4" />
-              Place Bid
+              <Tag className={cn("h-4 w-4", isMobile ? "mr-0.5" : "mr-2")} />
+              {isMobile ? "Bid" : "Place Bid"}
             </Button>
           </div>
           
           <div className="mt-2 flex justify-center">
             <Button 
               variant="link" 
+              size="xs"
               className="text-xs text-primary hover:text-primary/80 flex items-center p-0 h-auto underline"
               onClick={(e) => {
                 e.stopPropagation();
@@ -181,30 +208,34 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
       
       {/* Buy Dialog */}
       <Dialog open={showBuyDialog} onOpenChange={setShowBuyDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Confirm Purchase</DialogTitle>
-            <DialogDescription>
+        <DialogContent className={isMobile ? "max-w-[350px] p-4" : undefined}>
+          <DialogHeader className={isMobile ? "space-y-1 pb-2" : undefined}>
+            <DialogTitle className={isMobile ? "text-lg" : undefined}>Confirm Purchase</DialogTitle>
+            <DialogDescription className={isMobile ? "text-xs" : undefined}>
               You are about to purchase this item at the listed price.
             </DialogDescription>
           </DialogHeader>
           
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 py-4 space-y-3 sm:space-y-0">
-            <div className="w-full sm:w-20 h-32 sm:h-20 rounded overflow-hidden">
-              <img 
+            <div className={cn(
+              "rounded overflow-hidden bg-neutral-100",
+              isMobile ? "w-24 h-24 mx-auto" : "w-full sm:w-20 h-32 sm:h-20"
+            )}>
+              <LegoImage 
                 src={listing.legoSet.imageUrl} 
-                alt={listing.legoSet.name} 
+                alt={listing.legoSet.name}
+                setNumber={listing.legoSet.setNumber}
                 className="w-full h-full object-cover"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  target.onerror = null;
-                  target.src = "/static/default-lego-image.svg";
-                }}
               />
             </div>
-            <div>
-              <h3 className="font-bold">{listing.legoSet.name}</h3>
-              <p className="text-sm text-neutral-500">Set #{listing.legoSet.setNumber}</p>
+            <div className={isMobile ? "text-center" : ""}>
+              <h3 className={cn(
+                "font-bold", 
+                isMobile && "text-sm line-clamp-1"
+              )}>
+                {listing.legoSet.name}
+              </h3>
+              <p className="text-xs text-neutral-500">Set #{listing.legoSet.setNumber}</p>
               <p className="font-medium mt-1">{formatPrice(listing.price)}</p>
             </div>
           </div>
@@ -212,7 +243,9 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
           {/* Payment form section */}
           {import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ? (
             <div className="mt-4">
-              <h3 className="text-sm font-medium mb-3">Payment Information</h3>
+              <h3 className={cn("font-medium mb-3", isMobile ? "text-xs" : "text-sm")}>
+                Payment Information
+              </h3>
               <Suspense fallback={<div className="p-4 text-center">Loading payment form...</div>}>
                 <PaymentForm
                   listing={listing}
@@ -223,7 +256,10 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             </div>
           ) : (
             <>
-              <div className="bg-neutral-100 p-4 rounded-lg">
+              <div className={cn(
+                "bg-neutral-100 rounded-lg",
+                isMobile ? "p-3 text-sm" : "p-4"
+              )}>
                 <div className="flex justify-between py-1">
                   <span>Item price:</span>
                   <span>{formatPrice(listing.price)}</span>
@@ -242,20 +278,28 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
                 </div>
               </div>
               
-              <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+              <DialogFooter className={cn(
+                "flex gap-2", 
+                isMobile ? "flex-col mt-4" : "sm:flex-row sm:gap-0"
+              )}>
                 <Button 
                   variant="outline" 
                   onClick={() => setShowBuyDialog(false)} 
+                  size={isMobile ? "sm" : undefined}
                   className="w-full sm:w-auto"
                 >
                   Cancel
                 </Button>
                 <Button 
                   className="bg-primary text-white hover:bg-primary/90 w-full sm:w-auto" 
+                  size={isMobile ? "sm" : undefined}
                   onClick={handleBuy}
                   disabled={buyMutation.isPending}
                 >
-                  {buyMutation.isPending ? "Processing..." : "Confirm Purchase"}
+                  {buyMutation.isPending ? 
+                    (isMobile ? "Processing..." : "Processing...") : 
+                    (isMobile ? "Purchase" : "Confirm Purchase")
+                  }
                 </Button>
               </DialogFooter>
             </>
