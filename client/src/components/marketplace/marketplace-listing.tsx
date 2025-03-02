@@ -185,7 +185,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               <div className="text-xs text-neutral-500 flex items-center">
                 <Tag className="h-3 w-3 mr-1" />
                 {listing.price < listing.legoSet.currentValue 
-                  ? `${((listing.legoSet.currentValue - listing.price) / listing.legoSet.currentValue * 100).toFixed(0)}% below market value` 
+                  ? `Market value: $${listing.legoSet.currentValue.toFixed(2)}` 
                   : `Market value: $${listing.legoSet.currentValue.toFixed(2)}`}
               </div>
             )}
