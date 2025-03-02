@@ -289,8 +289,8 @@ export default function SetDetails() {
       </div>
 
       {/* Set header */}
-      <div className="bg-white rounded-lg shadow-sm mb-4 sm:mb-6">
-        <div className="grid md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-6">
+      <div className="bg-white rounded-lg shadow-sm mb-2 sm:mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-6 p-2 sm:p-6">
           {/* Left column - Image */}
           <div className="flex items-center justify-center p-2 sm:p-6">
             <div className="w-full h-56 sm:h-80 md:h-96 rounded-lg overflow-hidden shadow-md flex items-center justify-center bg-white">
@@ -312,41 +312,41 @@ export default function SetDetails() {
           {/* Right column - Details */}
           <div className="flex flex-col">
             <div className="flex items-center mb-2">
-              <h1 className="text-2xl font-bold">{set.name}</h1>
+              <h1 className="text-xl sm:text-2xl font-bold">{set.name}</h1>
             </div>
             
-            <div className="flex items-center space-x-3 mb-4">
-              <Badge variant="outline" className="border-neutral-200">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
+              <Badge variant="outline" className="border-neutral-200 text-xs">
                 {set.setNumber}
               </Badge>
-              <Badge variant="outline" className="border-neutral-200">
+              <Badge variant="outline" className="border-neutral-200 text-xs">
                 {set.theme}
               </Badge>
               {set.isRetired && (
-                <Badge variant="outline" className="bg-amber-100 text-amber-800 border-none">
+                <Badge variant="outline" className="bg-amber-100 text-amber-800 border-none text-xs">
                   Retired
                 </Badge>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-4 mb-6">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-3 sm:mb-6">
               <div className="flex flex-col">
-                <span className="text-sm text-neutral-500">Retail Price</span>
-                <span className="text-xl font-semibold">{formatPrice(set.retailPrice)}</span>
+                <span className="text-xs sm:text-sm text-neutral-500">Retail Price</span>
+                <span className="text-lg sm:text-xl font-semibold">{formatPrice(set.retailPrice)}</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-sm text-neutral-500">Current Value</span>
-                <span className="text-xl font-semibold">{formatPrice(set.currentValue)}</span>
-                <span className={`text-sm ${set.currentValue > set.retailPrice ? 'text-green-600' : 'text-red-600'}`}>
+                <span className="text-xs sm:text-sm text-neutral-500">Current Value</span>
+                <span className="text-lg sm:text-xl font-semibold">{formatPrice(set.currentValue)}</span>
+                <span className={`text-xs sm:text-sm ${set.currentValue > set.retailPrice ? 'text-green-600' : 'text-red-600'}`}>
                   {formatGrowthPercentage(calculateGrowth())}
                 </span>
               </div>
               <div className="flex flex-col">
-                <span className="text-sm text-neutral-500">Release Year</span>
+                <span className="text-xs sm:text-sm text-neutral-500">Release Year</span>
                 <span className="font-semibold">{set.releaseYear}</span>
               </div>
               <div className="flex flex-col">
-                <span className="text-sm text-neutral-500">Piece Count</span>
+                <span className="text-xs sm:text-sm text-neutral-500">Piece Count</span>
                 <span className="font-semibold">{set.pieceCount?.toLocaleString() || '0'}</span>
               </div>
             </div>
@@ -365,13 +365,13 @@ export default function SetDetails() {
                     </div>
                   )}
                   <div className="flex items-center space-x-2">
-                    <Button className="flex-1" variant="default">
-                      <ShoppingCart className="mr-2 h-4 w-4" />
+                    <Button className="flex-1" variant="default" size="sm">
+                      <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
                       Buy Now
                     </Button>
-                    <Button className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium border-0">
-                      <Tag className="mr-2 h-4 w-4" />
-                      Place Bid
+                    <Button className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium border-0" size="sm">
+                      <Tag className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
+                      Bid
                     </Button>
                     
                     {/* Watchlist button as an icon only */}
@@ -411,8 +411,8 @@ export default function SetDetails() {
               ) : (
                 // Show List For Sale button when there are no marketplace listings
                 <div className="flex items-center space-x-2 flex-1">
-                  <Button className="flex-1" variant="default">
-                    <ShoppingCart className="mr-2 h-4 w-4" />
+                  <Button className="flex-1" variant="default" size="sm">
+                    <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
                     List For Sale
                   </Button>
                   
