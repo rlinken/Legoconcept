@@ -7,7 +7,8 @@ import {
   BarChart2, 
   History, 
   Heart, 
-  Bell
+  Bell,
+  HelpCircle
 } from "lucide-react";
 
 interface NavItemProps {
@@ -92,6 +93,18 @@ export function Sidebar() {
             Price Alerts
           </NavItem>
         </ul>
+        
+        <div className="mt-auto pt-4 border-t border-neutral-200 mt-4">
+          <ul className="space-y-1">
+            <NavItem 
+              href="/help" 
+              icon={<HelpCircle className="text-xl" />} 
+              active={location === "/help"}
+            >
+              Help Center
+            </NavItem>
+          </ul>
+        </div>
         
         {/* No items in the sidebar footer anymore - moved to dropdown menu */}
       </nav>

@@ -21,6 +21,7 @@ import ProfilePage from "@/pages/profile";
 import MessagingPage from "@/pages/messaging";
 import TransactionHistory from "@/pages/transaction-history";
 import AuthPage from "@/pages/auth-page";
+import HelpCenter from "@/pages/help";
 
 import { Header } from "./components/layout/header";
 import { Sidebar } from "./components/layout/sidebar";
@@ -56,6 +57,7 @@ function ProtectedLayout() {
         <Route path="/set/:id" component={SetDetails} />
         <Route path="/admin" component={Admin} />
         <Route path="/profile" component={ProfilePage} />
+        <Route path="/help" component={HelpCenter} />
         <Route component={NotFound} />
       </Switch>
     </MainLayout>
