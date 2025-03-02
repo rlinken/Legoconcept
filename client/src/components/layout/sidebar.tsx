@@ -16,11 +16,12 @@ interface NavItemProps {
   icon: React.ReactNode;
   children: React.ReactNode;
   active?: boolean;
+  className?: string;
 }
 
-function NavItem({ href, icon, children, active }: NavItemProps) {
+function NavItem({ href, icon, children, active, className }: NavItemProps) {
   return (
-    <li>
+    <li className={className}>
       <Link href={href}>
         <div className={cn(
           "flex items-center space-x-3 px-3 py-2 rounded-lg font-medium cursor-pointer",
@@ -47,6 +48,7 @@ export function Sidebar() {
             href="/" 
             icon={<LayoutDashboard className="text-xl" />} 
             active={location === "/" || location === ""}
+            className="dashboard-overview"
           >
             Dashboard
           </NavItem>
@@ -54,6 +56,7 @@ export function Sidebar() {
             href="/collection" 
             icon={<Layers className="text-xl" />} 
             active={location === "/collection"}
+            className="collection-nav"
           >
             My Collection
           </NavItem>
@@ -61,6 +64,7 @@ export function Sidebar() {
             href="/marketplace" 
             icon={<Store className="text-xl" />} 
             active={location === "/marketplace"}
+            className="marketplace-nav"
           >
             Marketplace
           </NavItem>
@@ -100,6 +104,7 @@ export function Sidebar() {
               href="/help" 
               icon={<HelpCircle className="text-xl" />} 
               active={location === "/help"}
+              className="help-center-nav"
             >
               Help Center
             </NavItem>

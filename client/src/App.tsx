@@ -83,8 +83,10 @@ function App() {
         <AuthProvider>
           <AppProvider>
             <StripeProvider>
-              <Router />
-              <Toaster />
+              <OnboardingProvider>
+                <Router />
+                <Toaster />
+              </OnboardingProvider>
             </StripeProvider>
           </AppProvider>
         </AuthProvider>
