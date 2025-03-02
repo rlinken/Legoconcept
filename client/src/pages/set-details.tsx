@@ -2,10 +2,13 @@ import { useEffect, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { LegoSet, User, MarketListing, WatchlistItem } from "@shared/schema";
+import { LegoSet, User, MarketListing, WatchlistItem, insertMarketListingSchema } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { formatPrice, formatGrowthPercentage, createLegoImageFallbackChain } from "@/lib/utils";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import * as z from "zod";
 
 import {
   ArrowLeft,
@@ -43,6 +46,25 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogDescription, 
+  DialogFooter, 
+  DialogHeader, 
+  DialogTitle,
+  DialogTrigger 
+} from "@/components/ui/dialog";
+import { 
+  Form, 
+  FormControl, 
+  FormDescription, 
+  FormField, 
+  FormItem, 
+  FormLabel, 
+  FormMessage 
+} from "@/components/ui/form";
+import { Textarea } from "@/components/ui/textarea";
 
 // Simulating marketplace data for price points
 interface PricePoint {
@@ -79,6 +101,58 @@ export default function SetDetails() {
   
   // Track watchlist status locally to prevent re-render loops
   const [isInWatchlist, setIsInWatchlist] = useState(false);
+  
+  // For listing dialog
+  const [showListingDialog, setShowListingDialog] = useState(false);
+  
+  // Create a more strict version of the insertMarketListingSchema
+  const listingFormSchema = insertMarketListingSchema.extend({
+    price: z.coerce.number().min(1, "Price must be greater than $0"),
+    condition: z.string().min(1, "Please select a condition"),
+    description: z.string().min(10, "Description must be at least 10 characters").max(1000, "Description cannot exceed 1000 characters"),
+  });
+  
+  // Form for the listing dialog
+  type ListingFormValues = z.infer<typeof listingFormSchema>;
+  
+  const form = useForm<ListingFormValues>({
+    resolver: zodResolver(listingFormSchema),
+    defaultValues: {
+      setId,
+      userId: userId || 0,
+      price: set?.currentValue || 0,
+      condition: '',
+      description: '',
+      shippingCost: 0,
+      isAuction: false,
+      endDate: null,
+      status: 'active'
+    }
+  });
+  
+  // Create listing mutation
+  const createListingMutation = useMutation({
+    mutationFn: async (data: ListingFormValues) => {
+      const res = await apiRequest("POST", "/api/marketplace", data);
+      return await res.json();
+    },
+    onSuccess: () => {
+      setShowListingDialog(false);
+      form.reset();
+      queryClient.invalidateQueries({ queryKey: [`/api/marketplace/set/${setId}`] });
+      toast({
+        title: "Listing created",
+        description: "Your listing has been published to the marketplace",
+      });
+    },
+    onError: (error) => {
+      toast({
+        title: "Failed to create listing",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  });
 
   // Fetch set data
   const { data: set, isLoading: isLoadingSet } = useQuery<LegoSet>({
@@ -411,7 +485,19 @@ export default function SetDetails() {
               ) : (
                 // Show List For Sale button when there are no marketplace listings
                 <div className="flex items-center space-x-2 flex-1">
-                  <Button className="flex-1" variant="default" size="sm">
+                  <Button 
+                    className="flex-1" 
+                    variant="default" 
+                    size="sm"
+                    onClick={() => {
+                      toast({
+                        title: "Create Listing",
+                        description: "Opening the listing dialog...",
+                      });
+                      // We'll implement a dialog for creating listings next
+                      setShowListingDialog(true);
+                    }}
+                  >
                     <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
                     List For Sale
                   </Button>
