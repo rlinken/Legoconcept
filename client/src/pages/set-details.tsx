@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { LegoSet, User, MarketListing, WatchlistItem, insertMarketListingSchema } from "@shared/schema";
+import { LegoSet, User, MarketListing, WatchlistItem, insertMarketListingSchema, MarketListingWithDetails } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { formatPrice, formatGrowthPercentage, createLegoImageFallbackChain } from "@/lib/utils";
@@ -65,6 +65,7 @@ import {
   FormMessage 
 } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
+import { PurchaseDialog } from "@/components/marketplace/purchase-dialog";
 
 // Simulating marketplace data for price points
 interface PricePoint {
@@ -104,6 +105,10 @@ export default function SetDetails() {
   
   // For listing dialog
   const [showListingDialog, setShowListingDialog] = useState(false);
+  
+  // For purchase dialog
+  const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
+  const [selectedListing, setSelectedListing] = useState<MarketListingWithDetails | null>(null);
   
   // Create a more strict version of the insertMarketListingSchema
   const listingFormSchema = insertMarketListingSchema.extend({
@@ -430,64 +435,10 @@ export default function SetDetails() {
             </div>
 
             <div className="flex space-x-4 mt-auto">
-              {marketListings && marketListings.length > 0 ? (
-                // Show Buy Now / Place Bid buttons when there are marketplace listings
-                <div className="flex-1 space-y-2">
-                  {/* Get the best price from available marketplace listings */}
-                  {marketListings.length > 0 && (
-                    <div className="mb-2">
-                      <p className="text-sm text-neutral-500">Available from:</p>
-                      <p className="text-xl font-semibold text-primary">
-                        {formatPrice(marketListings[0].price)}
-                      </p>
-                    </div>
-                  )}
-                  <div className="flex items-center space-x-2">
-                    <Button className="flex-1" variant="default" size="sm">
-                      <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
-                      Buy Now
-                    </Button>
-                    <Button className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium border-0" size="sm">
-                      <Tag className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
-                      Bid
-                    </Button>
-                    
-                    {/* Watchlist button as an icon only */}
-                    {userId ? (
-                      <Button 
-                        variant="ghost"
-                        size="icon"
-                        className="h-10 w-10 rounded-full"
-                        onClick={() => {
-                          if (isInWatchlist) {
-                            removeFromWatchlistMutation.mutate();
-                          } else {
-                            addToWatchlistMutation.mutate();
-                          }
-                        }}
-                        disabled={addToWatchlistMutation.isPending || removeFromWatchlistMutation.isPending}
-                      >
-                        <Heart 
-                          className={`h-5 w-5 ${isInWatchlist ? 'fill-red-500 text-red-500' : 'text-neutral-500'}`} 
-                        />
-                      </Button>
-                    ) : (
-                      <Button 
-                        variant="ghost"
-                        size="icon"
-                        className="h-10 w-10 rounded-full"
-                        onClick={() => navigate("/auth")}
-                      >
-                        <Heart className="h-5 w-5 text-neutral-500" />
-                      </Button>
-                    )}
-                  </div>
-                  <Button variant="ghost" className="w-full text-primary text-sm" size="sm">
-                    Contact Seller
-                  </Button>
-                </div>
-              ) : (
-                // Show List For Sale button when there are no marketplace listings
+              {/* Check if the set is in the user's collection */}
+              {/* If viewing from "My Collection" context, always show List For Sale button */}
+              {(window.location.href.includes('/collection/') || window.location.pathname === '/') ? (
+                // Show List For Sale button when viewing from My Collection
                 <div className="flex items-center space-x-2 flex-1">
                   <Button 
                     className="flex-1" 
@@ -498,7 +449,6 @@ export default function SetDetails() {
                         title: "Create Listing",
                         description: "Opening the listing dialog...",
                       });
-                      // We'll implement a dialog for creating listings next
                       setShowListingDialog(true);
                     }}
                   >
@@ -536,6 +486,138 @@ export default function SetDetails() {
                     </Button>
                   )}
                 </div>
+              ) : (
+                // Show Buy Now / Place Bid buttons when viewing from Marketplace
+                // This allows people to buy multiple of the same set if they want
+                marketListings && marketListings.length > 0 ? (
+                  <div className="flex-1 space-y-2">
+                    {/* Get the best price from available marketplace listings */}
+                    {marketListings.length > 0 && (
+                      <div className="mb-2">
+                        <p className="text-sm text-neutral-500">Available from:</p>
+                        <p className="text-xl font-semibold text-primary">
+                          {formatPrice(marketListings[0].price)}
+                        </p>
+                      </div>
+                    )}
+                    <div className="flex items-center space-x-2">
+                      <Button 
+                        className="flex-1" 
+                        variant="default" 
+                        size="sm"
+                        onClick={() => {
+                          if (!user) {
+                            // Redirect to auth page if user is not logged in
+                            toast({
+                              title: "Authentication required",
+                              description: "Please log in to purchase this item",
+                            });
+                            navigate("/auth");
+                            return;
+                          }
+                          // Get the best priced listing
+                          const bestListing = marketListings.length > 0 ? marketListings[0] : null;
+                          if (bestListing) {
+                            setSelectedListing(bestListing as any);
+                            setShowPurchaseDialog(true);
+                            toast({
+                              title: "Processing Purchase",
+                              description: "Opening purchase form...",
+                            });
+                          } else {
+                            toast({
+                              title: "No listings available",
+                              description: "This item is currently out of stock",
+                              variant: "destructive"
+                            });
+                          }
+                        }}
+                      >
+                        <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
+                        Buy Now
+                      </Button>
+                      <Button className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium border-0" size="sm">
+                        <Tag className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
+                        Bid
+                      </Button>
+                      
+                      {/* Watchlist button as an icon only */}
+                      {userId ? (
+                        <Button 
+                          variant="ghost"
+                          size="icon"
+                          className="h-10 w-10 rounded-full"
+                          onClick={() => {
+                            if (isInWatchlist) {
+                              removeFromWatchlistMutation.mutate();
+                            } else {
+                              addToWatchlistMutation.mutate();
+                            }
+                          }}
+                          disabled={addToWatchlistMutation.isPending || removeFromWatchlistMutation.isPending}
+                        >
+                          <Heart 
+                            className={`h-5 w-5 ${isInWatchlist ? 'fill-red-500 text-red-500' : 'text-neutral-500'}`} 
+                          />
+                        </Button>
+                      ) : (
+                        <Button 
+                          variant="ghost"
+                          size="icon"
+                          className="h-10 w-10 rounded-full"
+                          onClick={() => navigate("/auth")}
+                        >
+                          <Heart className="h-5 w-5 text-neutral-500" />
+                        </Button>
+                      )}
+                    </div>
+                    <Button variant="ghost" className="w-full text-primary text-sm" size="sm">
+                      Contact Seller
+                    </Button>
+                  </div>
+                ) : (
+                  // Show no listings available message
+                  <div className="flex items-center space-x-2 flex-1">
+                    <Button 
+                      className="flex-1" 
+                      variant="outline" 
+                      size="sm"
+                      disabled
+                    >
+                      No Listings Available
+                    </Button>
+                    
+                    {/* Watchlist button as an icon only */}
+                    {userId ? (
+                      <Button 
+                        variant="ghost"
+                        size="icon"
+                        className="h-10 w-10 rounded-full"
+                        onClick={() => {
+                          if (isInWatchlist) {
+                            removeFromWatchlistMutation.mutate();
+                          } else {
+                            addToWatchlistMutation.mutate();
+                          }
+                        }}
+                        disabled={addToWatchlistMutation.isPending || removeFromWatchlistMutation.isPending}
+                      >
+                        <Heart 
+                          className={`h-5 w-5 ${isInWatchlist ? 'fill-red-500 text-red-500' : 'text-neutral-500'}`} 
+                        />
+                      </Button>
+                    ) : (
+                      <Button 
+                        variant="ghost"
+                        size="icon"
+                        className="h-10 w-10 rounded-full"
+                        onClick={() => navigate("/auth")}
+                      >
+                        <Heart className="h-5 w-5 text-neutral-500" />
+                      </Button>
+                    )}
+                  </div>
+                )
               )}
             </div>
           </div>
@@ -646,6 +728,27 @@ export default function SetDetails() {
           </Form>
         </DialogContent>
       </Dialog>
+
+      {/* Purchase Dialog */}
+      {selectedListing && (
+        <PurchaseDialog
+          open={showPurchaseDialog}
+          onOpenChange={setShowPurchaseDialog}
+          listing={selectedListing}
+          onSuccess={() => {
+            // Refresh marketplace listings and collections data
+            queryClient.invalidateQueries({ queryKey: ["/api/marketplace"] });
+            queryClient.invalidateQueries({ queryKey: [`/api/marketplace/set/${setId}`] });
+            queryClient.invalidateQueries({ queryKey: ["/api/collections"] });
+            
+            // Show success toast
+            toast({
+              title: "Purchase completed",
+              description: "The set has been added to your collection",
+            });
+          }}
+        />
+      )}
     </div>
   );
 }
