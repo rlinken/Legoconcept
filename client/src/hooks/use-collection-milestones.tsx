@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { CollectionItemWithDetails, LegoSet } from '@shared/schema';
+import { CollectionItemWithDetails } from '@shared/schema';
 
 export type MilestoneType = {
   id: string;
@@ -11,292 +11,253 @@ export type MilestoneType = {
   description: string;
 };
 
-// Define all collection-related milestones
-const COLLECTION_MILESTONES: MilestoneType[] = [
-  // Collection size milestones
-  {
-    id: 'collection_size_10',
-    type: 'collection_size',
-    value: 10,
-    threshold: 10,
-    icon: 'trophy',
-    title: 'Collector Apprentice',
-    description: 'You\'ve added 10 sets to your collection! Your LEGO journey is just beginning!'
-  },
-  {
-    id: 'collection_size_25',
-    type: 'collection_size',
-    value: 25,
-    threshold: 25,
-    icon: 'trophy',
-    title: 'Determined Collector',
-    description: 'With 25 sets, your collection is growing impressively!'
-  },
-  {
-    id: 'collection_size_50',
-    type: 'collection_size',
-    value: 50,
-    threshold: 50,
-    icon: 'trophy',
-    title: 'Master Collector',
-    description: 'Reaching 50 sets proves your dedication to LEGO collecting!'
-  },
-  {
-    id: 'collection_size_100',
-    type: 'collection_size',
-    value: 100,
-    threshold: 100,
-    icon: 'trophy',
-    title: 'Legendary Collector',
-    description: '100 sets! Your collection is truly impressive!'
-  },
-  
-  // Collection value milestones
-  {
-    id: 'collection_value_1000',
-    type: 'value',
-    value: '$1,000',
-    threshold: 1000,
-    icon: 'trending',
-    title: 'Growing Investment',
-    description: 'Your collection has reached $1,000 in value!'
-  },
-  {
-    id: 'collection_value_5000',
-    type: 'value',
-    value: '$5,000',
-    threshold: 5000,
-    icon: 'trending',
-    title: 'Valuable Collection',
-    description: 'Your collection is now worth $5,000!'
-  },
-  {
-    id: 'collection_value_10000',
-    type: 'value',
-    value: '$10,000',
-    threshold: 10000,
-    icon: 'trending',
-    title: 'Premium Collection',
-    description: 'Reaching $10,000 in value makes your collection truly premium!'
-  },
-  
-  // ROI milestones
-  {
-    id: 'roi_25',
-    type: 'roi',
-    value: '25%',
-    threshold: 25,
-    icon: 'zap',
-    title: 'Smart Investor',
-    description: 'Your collection has grown 25% in value since purchase!'
-  },
-  {
-    id: 'roi_50',
-    type: 'roi',
-    value: '50%',
-    threshold: 50,
-    icon: 'zap',
-    title: 'Savvy Investor',
-    description: 'You\'ve achieved 50% return on your LEGO investments!'
-  },
-  {
-    id: 'roi_100',
-    type: 'roi',
-    value: '100%',
-    threshold: 100,
-    icon: 'zap',
-    title: 'Investment Master',
-    description: 'Doubling your investment with 100% ROI is a remarkable achievement!'
-  },
-  
-  // Theme completion milestones
-  {
-    id: 'theme_complete',
-    type: 'theme_complete',
-    value: 'Complete Theme',
-    threshold: 'Any',
-    icon: 'star',
-    title: 'Theme Collector',
-    description: 'You\'ve completed a full LEGO theme collection!'
-  },
-  
-  // Rarity milestones
-  {
-    id: 'rare_set_5',
-    type: 'rarity',
-    value: '5 Rare Sets',
-    threshold: 5,
-    icon: 'award',
-    title: 'Rare Collector',
-    description: 'You own 5 retired or rare LEGO sets!'
-  }
-];
-
-// Track milestones achievement in localStorage
-const MILESTONES_STORAGE_KEY = 'bricktrax_achieved_milestones';
-
+/**
+ * Hook that tracks collection milestones and notifies when they are reached
+ */
 export function useCollectionMilestones(collection: CollectionItemWithDetails[]) {
-  const [achievedMilestones, setAchievedMilestones] = useState<string[]>([]);
   const [latestMilestone, setLatestMilestone] = useState<MilestoneType | null>(null);
+  const [achievedMilestones, setAchievedMilestones] = useState<Set<string>>(new Set());
   
-  // Load previously achieved milestones from localStorage
-  useEffect(() => {
-    try {
-      const savedMilestones = localStorage.getItem(MILESTONES_STORAGE_KEY);
-      if (savedMilestones) {
-        setAchievedMilestones(JSON.parse(savedMilestones));
-      }
-    } catch (error) {
-      console.error('Error loading achieved milestones:', error);
-    }
-  }, []);
+  const clearLatestMilestone = () => setLatestMilestone(null);
 
-  // Save achieved milestones to localStorage
-  const saveMilestones = (milestones: string[]) => {
-    try {
-      localStorage.setItem(MILESTONES_STORAGE_KEY, JSON.stringify(milestones));
-    } catch (error) {
-      console.error('Error saving achieved milestones:', error);
-    }
-  };
-
-  // Check for newly achieved milestones whenever the collection changes
   useEffect(() => {
-    if (!collection || collection.length === 0) return;
+    if (!collection.length) return;
     
-    const newMilestones: MilestoneType[] = [];
-    const newAchievedIds: string[] = [...achievedMilestones];
-    
-    // Collection size milestones
-    const collectionSizeMilestones = COLLECTION_MILESTONES.filter(m => 
-      m.type === 'collection_size' && 
-      collection.length >= (m.threshold as number) &&
-      !achievedMilestones.includes(m.id)
-    );
-    
-    // Collection value milestones
+    // Calculate collection metrics
+    const collectionSize = collection.length;
     const totalValue = collection.reduce((sum, item) => sum + item.legoSet.currentValue, 0);
-    const valueMilestones = COLLECTION_MILESTONES.filter(m => 
-      m.type === 'value' && 
-      totalValue >= (m.threshold as number) &&
-      !achievedMilestones.includes(m.id)
-    );
-    
-    // ROI milestones
-    const totalInvestment = collection.reduce((sum, item) => sum + item.purchasePrice, 0);
-    const totalROI = totalValue > 0 && totalInvestment > 0 
-      ? ((totalValue - totalInvestment) / totalInvestment) * 100 
+    const totalPurchasePrice = collection.reduce((sum, item) => sum + item.purchasePrice, 0);
+    const averageROI = totalPurchasePrice > 0 
+      ? ((totalValue - totalPurchasePrice) / totalPurchasePrice) * 100 
       : 0;
     
-    const roiMilestones = COLLECTION_MILESTONES.filter(m => 
-      m.type === 'roi' && 
-      totalROI >= (m.threshold as number) &&
-      !achievedMilestones.includes(m.id)
-    );
+    // Check for retired sets
+    const retiredSets = collection.filter(item => item.legoSet.isRetired).length;
     
-    // Retired/rare sets milestones
-    const retiredSets = collection.filter(item => item.legoSet.isRetired);
-    const rarityMilestones = COLLECTION_MILESTONES.filter(m => 
-      m.type === 'rarity' && 
-      retiredSets.length >= (m.threshold as number) &&
-      !achievedMilestones.includes(m.id)
-    );
+    // Get unique themes
+    const themes = new Set(collection.map(item => item.legoSet.theme));
     
-    // Theme completion milestones
-    const themeGroups = collection.reduce((groups, item) => {
-      const theme = item.legoSet.theme;
-      if (!groups[theme]) {
-        groups[theme] = [];
-      }
-      groups[theme].push(item);
-      return groups;
-    }, {} as Record<string, CollectionItemWithDetails[]>);
-    
-    // Check if any theme has 5+ sets (simplified theme completion logic)
-    const completedThemes = Object.keys(themeGroups).filter(theme => 
-      themeGroups[theme].length >= 5
-    );
-    
-    const themeCompletionMilestone = COLLECTION_MILESTONES.find(m => 
-      m.type === 'theme_complete' && 
-      !achievedMilestones.includes(m.id) &&
-      completedThemes.length > 0
-    );
-    
-    if (themeCompletionMilestone && completedThemes.length > 0) {
-      // Create a custom theme milestone for each completed theme (but only trigger once)
-      completedThemes.forEach(theme => {
-        const themeId = `theme_complete_${theme.toLowerCase().replace(/\s+/g, '_')}`;
-        if (!achievedMilestones.includes(themeId)) {
-          const customMilestone = {
-            ...themeCompletionMilestone,
-            id: themeId,
-            title: `${theme} Theme Collector`,
-            description: `You've collected 5+ sets from the ${theme} theme!`,
-            value: theme
-          };
-          newMilestones.push(customMilestone);
-          newAchievedIds.push(themeId);
-        }
-      });
-    }
-    
-    // Combine all new milestones
-    newMilestones.push(
-      ...collectionSizeMilestones,
-      ...valueMilestones,
-      ...roiMilestones,
-      ...rarityMilestones
-    );
-    
-    // Update achieved milestones
-    collectionSizeMilestones.forEach(m => newAchievedIds.push(m.id));
-    valueMilestones.forEach(m => newAchievedIds.push(m.id));
-    roiMilestones.forEach(m => newAchievedIds.push(m.id));
-    rarityMilestones.forEach(m => newAchievedIds.push(m.id));
-    
-    // If there are new milestones, update state and storage
-    if (newMilestones.length > 0) {
-      // Sort by significance (highest threshold first)
-      newMilestones.sort((a, b) => {
-        if (typeof a.threshold === 'number' && typeof b.threshold === 'number') {
-          return b.threshold - a.threshold;
-        }
-        return 0;
-      });
+    // Define milestone thresholds
+    const milestones: MilestoneType[] = [
+      // Collection size milestones
+      {
+        id: 'collection_size_5',
+        type: 'collection_size',
+        value: 5,
+        threshold: 5,
+        icon: 'trophy',
+        title: 'Starting Collector',
+        description: 'You\'ve added 5 sets to your collection!'
+      },
+      {
+        id: 'collection_size_10',
+        type: 'collection_size',
+        value: 10,
+        threshold: 10,
+        icon: 'trophy',
+        title: 'Collector Apprentice',
+        description: 'Your collection is growing! 10 sets and counting.'
+      },
+      {
+        id: 'collection_size_25',
+        type: 'collection_size',
+        value: 25,
+        threshold: 25,
+        icon: 'trophy',
+        title: 'Dedicated Collector',
+        description: 'With 25 sets, you\'re becoming a serious collector!'
+      },
+      {
+        id: 'collection_size_50',
+        type: 'collection_size',
+        value: 50,
+        threshold: 50,
+        icon: 'trophy',
+        title: 'Master Collector',
+        description: 'Impressive! Your collection has reached 50 sets!'
+      },
+      {
+        id: 'collection_size_100',
+        type: 'collection_size',
+        value: 100,
+        threshold: 100,
+        icon: 'trophy',
+        title: 'LEGO Legend',
+        description: 'Amazing achievement! You\'ve collected 100 sets!'
+      },
       
-      // Set the most significant achievement as the latest milestone
-      setLatestMilestone(newMilestones[0]);
-      setAchievedMilestones(newAchievedIds);
-      saveMilestones(newAchievedIds);
+      // Value milestones
+      {
+        id: 'collection_value_500',
+        type: 'value',
+        value: '$500',
+        threshold: 500,
+        icon: 'trending',
+        title: 'Starter Portfolio',
+        description: 'Your collection value has reached $500!'
+      },
+      {
+        id: 'collection_value_1000',
+        type: 'value',
+        value: '$1,000',
+        threshold: 1000,
+        icon: 'trending',
+        title: 'Growing Investment',
+        description: 'Your collection is now worth $1,000!'
+      },
+      {
+        id: 'collection_value_5000',
+        type: 'value',
+        value: '$5,000',
+        threshold: 5000,
+        icon: 'trending',
+        title: 'Valuable Collection',
+        description: 'Your collection has grown to an impressive $5,000!'
+      },
+      {
+        id: 'collection_value_10000',
+        type: 'value',
+        value: '$10,000',
+        threshold: 10000,
+        icon: 'trending',
+        title: 'Premium Portfolio',
+        description: 'Congratulations! Your collection is now valued at $10,000!'
+      },
+      
+      // ROI milestones
+      {
+        id: 'roi_10',
+        type: 'roi',
+        value: '10%',
+        threshold: 10,
+        icon: 'zap',
+        title: 'Growing Returns',
+        description: 'Your collection has appreciated 10% since purchase!'
+      },
+      {
+        id: 'roi_25',
+        type: 'roi',
+        value: '25%',
+        threshold: 25,
+        icon: 'zap',
+        title: 'Smart Investor',
+        description: 'Your collection has grown 25% in value!'
+      },
+      {
+        id: 'roi_50',
+        type: 'roi',
+        value: '50%',
+        threshold: 50,
+        icon: 'zap',
+        title: 'Investment Guru',
+        description: 'Your collection has increased by 50% in value!'
+      },
+      {
+        id: 'roi_100',
+        type: 'roi',
+        value: '100%',
+        threshold: 100,
+        icon: 'zap',
+        title: 'LEGO Investment Master',
+        description: 'Your collection has doubled in value since purchase!'
+      },
+      
+      // Rarity milestones
+      {
+        id: 'rarity_1',
+        type: 'rarity',
+        value: '1 Rare Set',
+        threshold: 1,
+        icon: 'award',
+        title: 'Rare Find',
+        description: 'You\'ve added your first retired set to your collection!'
+      },
+      {
+        id: 'rarity_5',
+        type: 'rarity',
+        value: '5 Rare Sets',
+        threshold: 5,
+        icon: 'award',
+        title: 'Rare Collector',
+        description: 'You now own 5 retired LEGO sets!'
+      },
+      {
+        id: 'rarity_10',
+        type: 'rarity',
+        value: '10 Rare Sets',
+        threshold: 10,
+        icon: 'award',
+        title: 'Vintage Enthusiast',
+        description: 'You\'ve collected 10 retired LEGO sets!'
+      },
+      
+      // Theme milestones - hardcoded for demo purposes
+      {
+        id: 'theme_complete_star_wars',
+        type: 'theme_complete',
+        value: 'Star Wars',
+        threshold: 'Any',
+        icon: 'star',
+        title: 'Star Wars Theme Collector',
+        description: 'You\'ve completed a Star Wars theme collection!'
+      },
+      {
+        id: 'theme_complete_harry_potter',
+        type: 'theme_complete',
+        value: 'Harry Potter',
+        threshold: 'Any',
+        icon: 'star',
+        title: 'Harry Potter Theme Collector',
+        description: 'You\'ve completed a Harry Potter theme collection!'
+      },
+    ];
+    
+    // Check which milestones have been achieved but not yet celebrated
+    const newlyAchievedMilestone = milestones.find(milestone => {
+      // Skip already achieved milestones
+      if (achievedMilestones.has(milestone.id)) {
+        return false;
+      }
+      
+      // Check if milestone is achieved based on its type
+      switch (milestone.type) {
+        case 'collection_size':
+          return collectionSize >= Number(milestone.threshold);
+          
+        case 'value':
+          return totalValue >= Number(milestone.threshold);
+          
+        case 'roi':
+          return averageROI >= Number(milestone.threshold);
+          
+        case 'rarity':
+          return retiredSets >= Number(milestone.threshold);
+          
+        case 'theme_complete':
+          // This is simplified - in a real app, we would check if the user has a complete theme
+          // For demo purposes, we'll consider it achieved if they have at least one set from the theme
+          const theme = String(milestone.value);
+          return Array.from(themes).includes(theme);
+          
+        default:
+          return false;
+      }
+    });
+    
+    // If a new milestone is achieved, update state
+    if (newlyAchievedMilestone) {
+      setLatestMilestone(newlyAchievedMilestone);
+      setAchievedMilestones(prev => {
+        const newSet = new Set(prev);
+        newSet.add(newlyAchievedMilestone.id);
+        return newSet;
+      });
     }
   }, [collection, achievedMilestones]);
-
-  // Reset the latest milestone (call after displaying)
-  const clearLatestMilestone = () => {
-    setLatestMilestone(null);
-  };
-
-  // Manually check for a specific milestone type
-  const checkMilestonesByType = (type: MilestoneType['type']) => {
-    return COLLECTION_MILESTONES.filter(m => 
-      m.type === type && 
-      achievedMilestones.includes(m.id)
-    );
-  };
   
-  // Get all achieved milestones
-  const getAllAchievedMilestones = () => {
-    return COLLECTION_MILESTONES.filter(m => 
-      achievedMilestones.includes(m.id)
-    );
-  };
-
   return {
     latestMilestone,
     clearLatestMilestone,
-    achievedMilestones,
-    checkMilestonesByType,
-    getAllAchievedMilestones
+    achievedMilestones: Array.from(achievedMilestones)
   };
 }

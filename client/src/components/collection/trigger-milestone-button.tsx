@@ -6,6 +6,7 @@ import { MilestoneType } from "@/hooks/use-collection-milestones";
 
 interface TriggerMilestoneButtonProps {
   demoOnly?: boolean;
+  className?: string;
 }
 
 // Sample milestones for demonstration
@@ -57,7 +58,7 @@ const DEMO_MILESTONES: MilestoneType[] = [
   }
 ];
 
-export function TriggerMilestoneButton({ demoOnly = true }: TriggerMilestoneButtonProps) {
+export function TriggerMilestoneButton({ demoOnly = true, className = "" }: TriggerMilestoneButtonProps) {
   const [showMilestone, setShowMilestone] = useState(false);
   const [currentMilestone, setCurrentMilestone] = useState<MilestoneType | null>(null);
 
@@ -74,7 +75,7 @@ export function TriggerMilestoneButton({ demoOnly = true }: TriggerMilestoneButt
         onClick={triggerRandomMilestone}
         variant="outline"
         size="sm"
-        className="flex items-center gap-1 text-amber-600 border-amber-200 hover:bg-amber-50"
+        className={`flex items-center gap-1 text-amber-600 border-amber-200 hover:bg-amber-50 ${className}`}
       >
         <Trophy className="h-4 w-4" />
         <span className="text-xs">{demoOnly ? "Demo Milestone" : "Trigger Milestone"}</span>
