@@ -9,6 +9,8 @@ export type MilestoneType = {
   icon: "trophy" | "star" | "award" | "trending" | "zap";
   title: string;
   description: string;
+  progress?: number; // Progress percentage (0-100)
+  nearCompletion?: boolean; // Whether the user is close to achieving this milestone
 };
 
 // All possible milestones that can be achieved
@@ -194,6 +196,7 @@ const STORAGE_KEY = 'bricktrax_achieved_milestones';
  */
 export function useCollectionMilestones(collection: CollectionItemWithDetails[]) {
   const [latestMilestone, setLatestMilestone] = useState<MilestoneType | null>(null);
+  const [milestonesWithProgress, setMilestonesWithProgress] = useState<MilestoneType[]>([]);
   
   // Load previously achieved milestones from localStorage
   const [achievedMilestones, setAchievedMilestones] = useState<Set<string>>(() => {
@@ -212,6 +215,7 @@ export function useCollectionMilestones(collection: CollectionItemWithDetails[])
   const resetMilestones = () => {
     setAchievedMilestones(new Set());
     setLatestMilestone(null);
+    setMilestonesWithProgress([]);
     localStorage.removeItem(STORAGE_KEY);
   };
 
@@ -407,6 +411,62 @@ export function useCollectionMilestones(collection: CollectionItemWithDetails[])
       },
     ];
     
+    // Calculate progress for each milestone
+    const milestonesWithProgressData = milestones.map(milestone => {
+      // Skip already achieved milestones
+      if (achievedMilestones.has(milestone.id)) {
+        return { ...milestone, progress: 100 };
+      }
+      
+      let progress = 0;
+      let nearCompletion = false;
+      
+      // Calculate progress based on milestone type
+      switch (milestone.type) {
+        case 'collection_size': {
+          const threshold = Number(milestone.threshold);
+          progress = Math.min(Math.round((collectionSize / threshold) * 100), 99);
+          nearCompletion = progress >= 80 && progress < 100;
+          break;
+        }
+        
+        case 'value': {
+          const threshold = Number(milestone.threshold);
+          progress = Math.min(Math.round((totalValue / threshold) * 100), 99);
+          nearCompletion = progress >= 80 && progress < 100;
+          break;
+        }
+        
+        case 'roi': {
+          const threshold = Number(milestone.threshold);
+          progress = Math.min(Math.round((averageROI / threshold) * 100), 99);
+          nearCompletion = progress >= 80 && progress < 100;
+          break;
+        }
+        
+        case 'rarity': {
+          const threshold = Number(milestone.threshold);
+          progress = Math.min(Math.round((retiredSets / threshold) * 100), 99);
+          nearCompletion = progress >= 80 && progress < 100;
+          break;
+        }
+        
+        case 'theme_complete': {
+          const theme = String(milestone.value);
+          const hasThemeSets = Array.from(themes).includes(theme);
+          // For theme milestones, we'll use a simplified approach
+          progress = hasThemeSets ? 50 : 0;
+          nearCompletion = hasThemeSets;
+          break;
+        }
+      }
+      
+      return { ...milestone, progress, nearCompletion };
+    });
+    
+    // Update milestones with progress data
+    setMilestonesWithProgress(milestonesWithProgressData);
+    
     // Check which milestones have been achieved but not yet celebrated
     const newlyAchievedMilestone = milestones.find(milestone => {
       // Skip already achieved milestones
@@ -462,6 +522,7 @@ export function useCollectionMilestones(collection: CollectionItemWithDetails[])
     latestMilestone,
     clearLatestMilestone,
     resetMilestones,
-    achievedMilestones: Array.from(achievedMilestones)
+    achievedMilestones: Array.from(achievedMilestones),
+    milestonesWithProgress
   };
 }

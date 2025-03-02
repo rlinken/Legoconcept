@@ -22,6 +22,8 @@ export interface AchievementBadgeProps {
   description: string;
   value: string | number;
   unlocked: boolean;
+  progress?: number; // Progress as a percentage (0-100)
+  nearCompletion?: boolean; // Whether the user is close to achieving this milestone
   className?: string;
 }
 
@@ -32,6 +34,8 @@ export function AchievementBadge({
   description, 
   value, 
   unlocked, 
+  progress = 0, 
+  nearCompletion = false,
   className 
 }: AchievementBadgeProps) {
   const [isHovered, setIsHovered] = useState(false);
@@ -106,18 +110,25 @@ export function AchievementBadge({
   
   const colors = getBadgeColors();
   
+  // Determine if we should show the progress indicator
+  const showProgress = !unlocked && progress > 0;
+  
+  // Determine if we should show the "almost there" indicator
+  const showNearCompletion = !unlocked && nearCompletion;
+  
   return (
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger asChild>
           <div 
             className={cn(
-              "flex flex-col items-center justify-center w-16 h-16 rounded-lg border-2 transition-all duration-200",
+              "flex flex-col items-center justify-center w-16 h-16 rounded-lg border-2 transition-all duration-200 relative",
               colors.bg,
               colors.border,
               colors.text,
-              !unlocked && "opacity-50 saturate-0",
-              isHovered && unlocked && "scale-110 shadow-md",
+              !unlocked && !nearCompletion && "opacity-50 saturate-0",
+              !unlocked && nearCompletion && "opacity-80 saturate-50",
+              isHovered && (unlocked || nearCompletion) && "scale-110 shadow-md",
               className
             )}
             onMouseEnter={() => setIsHovered(true)}
@@ -127,12 +138,45 @@ export function AchievementBadge({
             <div className="text-xs font-semibold mt-1 text-center">
               {value}
             </div>
+            
+            {/* Show a pulsing dot for near-completion badges */}
+            {showNearCompletion && (
+              <div className="absolute top-0 right-0 -mt-1 -mr-1">
+                <span className="flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-amber-500"></span>
+                </span>
+              </div>
+            )}
+            
+            {/* Progress indicator */}
+            {showProgress && (
+              <div className="absolute bottom-0 left-0 right-0 h-1 bg-gray-200 dark:bg-gray-700 rounded-b-lg overflow-hidden">
+                <div 
+                  className="h-full bg-amber-400 dark:bg-amber-500" 
+                  style={{ width: `${progress}%` }}
+                ></div>
+              </div>
+            )}
           </div>
         </TooltipTrigger>
         <TooltipContent side="top" className="max-w-xs">
           <div className="text-sm font-semibold">{title}</div>
           <div className="text-xs">{description}</div>
-          {!unlocked && (
+          
+          {showProgress && (
+            <div className="text-xs mt-1 text-amber-500 font-medium">
+              Progress: {progress}% complete
+            </div>
+          )}
+          
+          {showNearCompletion && (
+            <div className="text-xs mt-1 text-amber-500 font-medium animate-pulse">
+              Almost there!
+            </div>
+          )}
+          
+          {!unlocked && !showProgress && !showNearCompletion && (
             <div className="text-xs mt-1 italic">Not yet unlocked</div>
           )}
         </TooltipContent>
