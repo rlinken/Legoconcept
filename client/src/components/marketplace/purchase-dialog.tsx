@@ -13,7 +13,9 @@ import {
   ShoppingCart,
   CreditCard,
   Check,
-  Loader2
+  Loader2,
+  Tag,
+  ChevronLeft
 } from "lucide-react";
 
 import {
@@ -337,6 +339,23 @@ export function PurchaseDialog({ open, onOpenChange, listing, onSuccess }: Purch
                 <p className="text-sm text-primary font-semibold">{formatPrice(listing.price)}</p>
               </div>
             </div>
+            
+            {/* Display condition and seller's description */}
+            {listing.description && (
+              <div className="mt-2 p-3 bg-neutral-50 rounded-lg border border-neutral-100 text-xs text-neutral-600 text-left max-h-32 overflow-y-auto">
+                <div className="flex items-center justify-between mb-2">
+                  <div className="font-medium text-neutral-800 flex items-center">
+                    <Tag className="h-3 w-3 mr-1.5 text-primary" />
+                    <span>Condition:</span>
+                  </div>
+                  <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 font-normal capitalize bg-white">
+                    {listing.condition.replace(/_/g, ' ')}
+                  </Badge>
+                </div>
+                <div className="font-medium mb-1 text-neutral-800 text-[11px]">Description:</div>
+                <p className="text-neutral-700">{listing.description}</p>
+              </div>
+            )}
             
             <Separator />
             
