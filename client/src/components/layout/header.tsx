@@ -23,17 +23,21 @@ export function Header() {
       // Check for new user flag in session storage
       const isNewUser = sessionStorage.getItem('newUser');
       
-      // Also consider profile incomplete if any of these fields are missing
-      const isProfileIncomplete = !user.bio || !user.dreamLego || !user.firstLego;
+      // Store whether profile has been set up previously
+      const hasSetupProfile = localStorage.getItem(`profile_setup_complete_${user.id}`);
       
-      if (isNewUser || isProfileIncomplete) {
+      // Consider profile incomplete only for new users or if explicitly marked as a new user
+      const isProfileIncomplete = isNewUser && (!user.bio || !user.dreamLego || !user.firstLego);
+      
+      if (isNewUser && !hasSetupProfile) {
         setHasProfileInfo(false);
         setProfileDialogOpen(true);
         
         // Clear the new user flag so it doesn't show again
-        if (isNewUser) {
-          sessionStorage.removeItem('newUser');
-        }
+        sessionStorage.removeItem('newUser');
+        
+        // Mark that profile setup has been shown once for this user
+        localStorage.setItem(`profile_setup_complete_${user.id}`, 'true');
       } else {
         setHasProfileInfo(true);
       }

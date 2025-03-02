@@ -1402,24 +1402,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(403).json({ message: "Permission denied" });
       }
       
-      // Check for username change
+      // NEVER allow username changes after initial setup, regardless of role
+      // Username is permanent and cannot be changed even by admins
       if (req.body.username && req.body.username !== req.user.username) {
-        // Only admins can change usernames
-        if (!req.user.isAdmin) {
-          return res.status(403).json({ message: "Only administrators can change usernames" });
-        }
-        
-        // Check if the new username is already taken
-        const existingUser = await storage.getUserByUsername(req.body.username);
-        if (existingUser && existingUser.id !== userId) {
-          return res.status(400).json({ message: "Username already exists" });
-        }
+        return res.status(403).json({ 
+          message: "Username cannot be changed after initial account setup"
+        });
       }
       
-      // Update the user profile
+      // Update the user profile - use existing username instead of the one from request body
       const updatedUser = await storage.updateUser(userId, {
         name: req.body.name,
-        username: req.body.username,
+        // Ignore username from request body, use existing username
+        username: req.user.username,
         email: req.body.email,
         bio: req.body.bio,
         dreamLego: req.body.dreamLego,

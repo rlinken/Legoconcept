@@ -210,7 +210,7 @@ export function ProfileSetupDialog({
               )}
             />
 
-            {/* Username */}
+            {/* Username - Disabled after initial setup */}
             <FormField
               control={form.control}
               name="username"
@@ -218,10 +218,16 @@ export function ProfileSetupDialog({
                 <FormItem>
                   <FormLabel>Username</FormLabel>
                   <FormControl>
-                    <Input placeholder="johndoe" {...field} />
+                    <Input 
+                      placeholder="johndoe" 
+                      disabled={user?.username ? true : false}
+                      {...field} 
+                    />
                   </FormControl>
                   <FormDescription>
-                    This is your unique username on BrickTrack.
+                    {user?.username 
+                      ? "Username cannot be changed after initial setup." 
+                      : "This is your unique username on BrickTrack."}
                   </FormDescription>
                   <FormMessage />
                 </FormItem>

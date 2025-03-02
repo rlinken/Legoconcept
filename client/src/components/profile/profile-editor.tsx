@@ -80,8 +80,8 @@ export function ProfileEditor() {
   // Check if user has admin privileges
   const isAdmin = userData?.isAdmin || false;
   
-  // Determine if username is editable (only by admins)
-  const isUsernameEditable = isAdmin;
+  // Username is no longer editable by anyone after initial setup
+  const isUsernameEditable = false;
 
   // Update profile mutation
   const updateProfileMutation = useMutation({
@@ -114,18 +114,22 @@ export function ProfileEditor() {
 
   // Handle form submission
   const onSubmit = (data: ProfileFormValues) => {
-    // If not admin and trying to change username, reject
-    if (!isAdmin && data.username !== userData?.username) {
-      setError("Only administrators can change usernames.");
+    // Prevent username changes from any user (including admins)
+    if (data.username !== userData?.username) {
+      setError("Username cannot be changed after initial setup.");
       toast({
-        title: "Permission denied",
-        description: "Only administrators can change usernames.",
+        title: "Username change not allowed",
+        description: "For security and consistency, usernames cannot be changed after account creation.",
         variant: "destructive",
       });
       return;
     }
     
-    updateProfileMutation.mutate(data);
+    // Always use the existing username value
+    updateProfileMutation.mutate({
+      ...data,
+      username: userData?.username || "" // Ensure we use the existing username
+    });
   };
 
   if (isLoadingUser) {
@@ -233,9 +237,7 @@ export function ProfileEditor() {
                     />
                   </FormControl>
                   <FormDescription>
-                    {isUsernameEditable 
-                      ? "Choose a unique username for your account."
-                      : "Username can only be changed by administrators."}
+                    Username cannot be changed after initial account setup for security and consistency.
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
