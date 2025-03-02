@@ -37,33 +37,34 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
   const [showDetails, setShowDetails] = useState(false);
   const isMobile = useIsMobile();
   
+  // Returns a JSX element or null for visual comparison
   const calculateRetailComparison = () => {
     // For sets that are not retired, compare to retail price
     if (!listing.legoSet.isRetired) {
       // If it's below retail, highlight the savings
       if (listing.price < listing.legoSet.retailPrice) {
         const savings = ((listing.legoSet.retailPrice - listing.price) / listing.legoSet.retailPrice) * 100;
-        return `Save ${savings.toFixed(0)}% off retail`;
+        return (
+          <Badge className="bg-green-100 text-green-700 border-none font-medium">
+            Save {savings.toFixed(0)}%
+          </Badge>
+        );
       } 
-      // If it's less than 5% above retail, don't show comparison
-      else if (listing.price < listing.legoSet.retailPrice * 1.05) {
-        return '';
-      }
-      // If it's more than retail but not a lot, don't highlight it
-      else {
-        return '';
-      }
     }
     // For retired sets, compare to market value instead of retail
     else if (listing.price < listing.legoSet.currentValue) {
       const savings = ((listing.legoSet.currentValue - listing.price) / listing.legoSet.currentValue) * 100;
       if (savings >= 5) { // Only show if it's a significant deal
-        return `${savings.toFixed(0)}% below market value`;
+        return (
+          <Badge className="bg-green-100 text-green-700 border-none font-medium">
+            {savings.toFixed(0)}% below market
+          </Badge>
+        );
       }
     }
     
-    // Default to empty string - don't show unfavorable comparisons
-    return '';
+    // Default to null - don't show unfavorable comparisons
+    return null;
   };
   
   const getStatusBadge = () => {
@@ -180,15 +181,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
           </div>
           
           <div className={isMobile ? "mt-0.5" : "mt-1"}>
-            {/* Only show "Last" price if it's different from the current listing price */}
-            {Math.abs(listing.price - listing.legoSet.currentValue) > 0.01 && (
-              <div className="text-xs text-neutral-500 flex items-center">
-                <Tag className="h-3 w-3 mr-1" />
-                {listing.price < listing.legoSet.currentValue 
-                  ? `Market value: $${listing.legoSet.currentValue.toFixed(2)}` 
-                  : `Market value: $${listing.legoSet.currentValue.toFixed(2)}`}
-              </div>
-            )}
+            {/* Market value information is now shown as a savings badge next to the price */}
             <div className="flex items-baseline space-x-1">
               <span className={cn(
                 "font-bold",
@@ -196,14 +189,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               )}>
                 {formatPrice(listing.price)}
               </span>
-              <span className={cn(
-                "text-xs",
-                calculateRetailComparison().includes("Save") || calculateRetailComparison().includes("below") 
-                  ? "text-green-600" 
-                  : calculateRetailComparison() === "" 
-                    ? "text-neutral-600"
-                    : "text-red-600"
-              )}>
+              <span className="ml-1">
                 {calculateRetailComparison()}
               </span>
             </div>
