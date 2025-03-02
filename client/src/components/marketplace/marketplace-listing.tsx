@@ -177,77 +177,32 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
           
           <div className="mt-3 grid grid-cols-2 gap-2">
             <Button 
-              className="bg-primary text-white hover:bg-primary/90 flex items-center justify-center"
-              size={isMobile ? "sm" : "default"}
+              className="bg-primary text-white hover:bg-primary/90 flex items-center justify-center py-2 px-4 h-10"
               onClick={(e) => {
                 e.stopPropagation();
                 setShowBuyDialog(true);
               }}
             >
-              <ShoppingCart className={cn("h-4 w-4", isMobile ? "mr-0.5" : "mr-1")} />
-              {isMobile ? "Buy" : "Buy Now"}
+              <ShoppingCart className="h-4 w-4 mr-2" />
+              Buy Now
             </Button>
             <Button 
-              className="bg-green-600 hover:bg-green-700 text-white font-medium"
-              size={isMobile ? "sm" : "default"}
+              className="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 h-10"
               onClick={(e) => {
                 e.stopPropagation();
                 setShowBidDialog(true);
               }}
             >
-              <Tag className={cn("h-4 w-4", isMobile ? "mr-0.5" : "mr-2")} />
-              {isMobile ? "Bid" : "Place Bid"}
+              <Tag className="h-4 w-4 mr-2" />
+              Place Bid
             </Button>
           </div>
           
-          {/* Seller information */}
-          <div className="mt-2 flex items-center justify-between">
-            <div 
-              className="flex items-center gap-1.5 cursor-pointer" 
-              onClick={(e) => {
-                e.stopPropagation();
-                navigate(`/seller/${listing.seller.id}`);
-              }}
-            >
-              <Avatar className="h-6 w-6">
-                <AvatarImage src={listing.seller.avatarUrl || undefined} />
-                <AvatarFallback>{listing.seller.name?.charAt(0) || listing.seller.username?.charAt(0) || 'S'}</AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col">
-                <span className="text-xs font-medium hover:underline line-clamp-1">
-                  {listing.seller.name || listing.seller.username || 'Unknown seller'}
-                </span>
-                
-                {/* Star rating */}
-                <div className="flex items-center">
-                  <div className="flex text-amber-400">
-                    {[1, 2, 3, 4, 5].map((star) => {
-                      // Use seller rating from the data, or default to 4.2
-                      const sellerRating = listing.seller.sellerRating || 4.2;
-                      return (
-                        <span key={star} className="mr-0.5">
-                          {star <= Math.floor(sellerRating) ? (
-                            <Star className="h-2.5 w-2.5 fill-current" />
-                          ) : star - 0.5 <= sellerRating ? (
-                            <StarHalf className="h-2.5 w-2.5 fill-current" />
-                          ) : (
-                            <Star className="h-2.5 w-2.5 text-muted stroke-amber-200" />
-                          )}
-                        </span>
-                      );
-                    })}
-                  </div>
-                  <span className="text-[10px] ml-0.5 text-neutral-500">
-                    {listing.seller.sellerRating?.toFixed(1) || '4.2'} ({listing.seller.reviewCount || '7'})
-                  </span>
-                </div>
-              </div>
-            </div>
-            
+          <div className="mt-2 flex justify-center">
             <Button 
               variant="link" 
-              size="xs"
-              className="text-xs text-primary hover:text-primary/80 flex items-center p-0 h-auto underline"
+              size="sm"
+              className="text-sm text-primary hover:text-primary/80 flex items-center p-2 h-auto underline"
               onClick={(e) => {
                 e.stopPropagation();
                 window.location.href = `/messaging?new=1&setId=${listing.legoSet.id}&sellerId=${listing.userId}`;
