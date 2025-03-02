@@ -3,6 +3,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { TrendItem } from "@/components/trends/trend-item";
 import { ThemePerformance } from "@/components/trends/theme-performance";
+import { PageTourButton } from "@/components/onboarding/app-tour";
 import { themePerformanceData, trendingSetsData } from "@/lib/legoData";
 import {
   LineChart,
@@ -54,7 +55,15 @@ export default function Trends() {
   return (
     <div className="container mx-auto pb-16 md:pb-0">
       <div className="mb-4 md:mb-6">
-        <h1 className="text-2xl font-heading font-bold mb-3 md:mb-6">Market Trends</h1>
+        <div className="flex items-center justify-between">
+          <h1 className="text-2xl font-heading font-bold mb-3 md:mb-6">Market Trends</h1>
+          <PageTourButton 
+            pagePath="/trends" 
+            buttonText="Tour Trends"
+            className="hidden sm:flex trends-tour-button"
+            variant="ghost"
+          />
+        </div>
         
         <Tabs defaultValue="overview" className="mb-4 md:mb-6">
           <TabsList className="flex flex-wrap h-auto sm:h-10">
