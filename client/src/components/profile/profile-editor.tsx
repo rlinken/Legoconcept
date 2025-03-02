@@ -11,10 +11,12 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { User } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
-import { AlertCircle, Loader2, Upload } from "lucide-react";
+import { AlertCircle, Loader2, Upload, Eye, EyeOff, Shield } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useAuth } from "@/hooks/use-auth";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Switch } from "@/components/ui/switch";
+import { Separator } from "@/components/ui/separator";
 
 // Form schema
 const profileSchema = z.object({
@@ -25,6 +27,11 @@ const profileSchema = z.object({
   dreamLego: z.string().max(100, "Dream LEGO must be less than 100 characters").optional(),
   firstLego: z.string().max(100, "First LEGO must be less than 100 characters").optional(),
   avatarUrl: z.string().url("Must be a valid URL").optional(),
+  // Privacy settings
+  isPublicProfile: z.boolean().default(true),
+  showCollection: z.boolean().default(true),
+  showWatchlist: z.boolean().default(false),
+  showBio: z.boolean().default(true),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;

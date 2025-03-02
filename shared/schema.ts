@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, doublePrecision, json } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, doublePrecision, json, real } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -20,6 +20,14 @@ export const users = pgTable("users", {
   stripeAccountStatus: text("stripe_account_status"),
   isSeller: boolean("is_seller").default(false).notNull(),
   sellerOnboardedAt: timestamp("seller_onboarded_at"),
+  // User ratings and transaction data
+  rating: real("rating").default(0),
+  transactionCount: integer("transaction_count").default(0),
+  // Privacy settings
+  isPublicProfile: boolean("is_public_profile").default(true).notNull(),
+  showCollection: boolean("show_collection").default(true).notNull(),
+  showWatchlist: boolean("show_watchlist").default(false).notNull(),
+  showBio: boolean("show_bio").default(true).notNull(),
 });
 
 // Lego set schema
@@ -147,6 +155,10 @@ export const insertUserSchema = createInsertSchema(users).pick({
   dreamLego: true,
   firstLego: true,
   avatarUrl: true,
+  isPublicProfile: true,
+  showCollection: true,
+  showWatchlist: true,
+  showBio: true,
 });
 
 export const insertLegoSetSchema = createInsertSchema(legoSets).pick({

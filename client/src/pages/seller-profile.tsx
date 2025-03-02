@@ -4,7 +4,8 @@ import { useQuery } from "@tanstack/react-query";
 import { 
   User, 
   MarketListingWithDetails, 
-  MarketTransaction 
+  MarketTransaction,
+  CollectionItemWithDetails
 } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
@@ -40,6 +41,7 @@ export default function SellerProfile() {
   const sellerId = parseInt(params?.id || "0");
   const { user } = useAuth();
   const userId = user?.id;
+  const isOwnProfile = userId === sellerId;
   
   // Fetch seller data
   const { data: seller, isLoading: isLoadingSeller } = useQuery<User>({
@@ -51,6 +53,12 @@ export default function SellerProfile() {
   const { data: sellerListings = [], isLoading: isLoadingListings } = useQuery<MarketListingWithDetails[]>({
     queryKey: [`/api/marketplace/seller/${sellerId}`],
     enabled: !!sellerId,
+  });
+  
+  // Fetch seller's collection
+  const { data: sellerCollection = [], isLoading: isLoadingCollection } = useQuery<CollectionItemWithDetails[]>({
+    queryKey: [`/api/collections/${sellerId}`],
+    enabled: !!sellerId && (isOwnProfile || (seller?.isPublicProfile && seller?.showCollection)),
   });
   
   // Fetch seller ratings and reviews
