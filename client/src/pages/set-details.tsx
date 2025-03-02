@@ -211,6 +211,11 @@ export default function SetDetails() {
   const userHasListing = marketListings.some(listing => 
     listing.userId === userId && listing.setId === setId
   );
+  
+  // Also check user's collection items for forSale status
+  const userCollectionForSale = userCollection.some(item => 
+    item.setId === setId && item.forSale === true
+  );
 
   // Fetch price history for this set
   const { data: priceHistory = [] } = useQuery<PricePoint[]>({
@@ -476,18 +481,20 @@ export default function SetDetails() {
               {user && userId && userOwnsSet ? (
                 // Show either Manage Listing or List For Sale button based on whether the set is already listed
                 <div className="flex items-center space-x-2 flex-1">
-                  {userHasListing ? (
+                  {userHasListing || userCollectionForSale ? (
                     // User already has a listing for this set
                     <Button 
                       className="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-medium border-0" 
                       size="sm"
                       onClick={() => {
-                        // Get the user's listing
+                        // Find user listing in marketplace
                         const userListing = marketListings.find(listing => 
                           listing.userId === userId && listing.setId === setId
                         );
+                        
+                        // If we found a listing in the marketplace by this user
                         if (userListing) {
-                          // First show a toast with the listing details
+                          // Show listing details in toast
                           toast({
                             title: "Manage Your Listing",
                             description: `Your set is listed for ${formatPrice(userListing.price)}`,
@@ -495,11 +502,31 @@ export default function SetDetails() {
                           // Pre-fill the form with existing data
                           form.setValue('price', userListing.price);
                           form.setValue('condition', userListing.condition);
-                          // description might not exist on the type, so use optional chaining
-                          form.setValue('description', userListing.description ?? '');
-                          // Show the listing dialog
-                          setShowListingDialog(true);
+                          
+                          // Use an empty string for description if it doesn't exist
+                          // The MarketListing type might not have description in some interfaces
+                          form.setValue('description', '');
+                        } else {
+                          // Find the collection item that's marked for sale
+                          const collectionItem = userCollection.find(item => 
+                            item.setId === setId && item.forSale === true
+                          );
+                          
+                          // If we found a collection item marked for sale
+                          if (collectionItem) {
+                            toast({
+                              title: "Create Your Listing",
+                              description: "This item is marked for sale but not yet listed",
+                            });
+                            // Pre-fill with collection data
+                            form.setValue('price', collectionItem.askingPrice || set.currentValue);
+                            form.setValue('condition', collectionItem.condition);
+                            form.setValue('description', '');
+                          }
                         }
+                        
+                        // Show the listing dialog
+                        setShowListingDialog(true);
                       }}
                     >
                       <Layers className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
@@ -717,9 +744,9 @@ export default function SetDetails() {
       <Dialog open={showListingDialog} onOpenChange={setShowListingDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>{userHasListing ? `Manage Listing: ${set.name}` : `List ${set.name} for Sale`}</DialogTitle>
+            <DialogTitle>{(userHasListing || userCollectionForSale) ? `Manage Listing: ${set.name}` : `List ${set.name} for Sale`}</DialogTitle>
             <DialogDescription>
-              {userHasListing 
+              {(userHasListing || userCollectionForSale) 
                 ? "Update or remove your listing from the marketplace."
                 : "Create a listing for this LEGO set on the marketplace."}
             </DialogDescription>
@@ -792,8 +819,8 @@ export default function SetDetails() {
                 )}
               />
               
-              <DialogFooter className={userHasListing ? "flex flex-col space-y-2 sm:flex-row sm:justify-between sm:space-y-0" : "sm:justify-between"}>
-                {userHasListing && (
+              <DialogFooter className={(userHasListing || userCollectionForSale) ? "flex flex-col space-y-2 sm:flex-row sm:justify-between sm:space-y-0" : "sm:justify-between"}>
+                {(userHasListing || userCollectionForSale) && (
                   <Button 
                     type="button" 
                     variant="destructive"
@@ -828,27 +855,27 @@ export default function SetDetails() {
                     Remove Listing
                   </Button>
                 )}
-                <div className={`flex space-x-2 ${userHasListing ? "w-full sm:w-auto justify-between" : ""}`}>
+                <div className={`flex space-x-2 ${(userHasListing || userCollectionForSale) ? "w-full sm:w-auto justify-between" : ""}`}>
                   <Button 
                     type="button" 
                     variant="outline" 
                     onClick={() => setShowListingDialog(false)}
                     disabled={createListingMutation.isPending}
-                    className={userHasListing ? "flex-1 sm:flex-none" : ""}
+                    className={(userHasListing || userCollectionForSale) ? "flex-1 sm:flex-none" : ""}
                   >
                     Cancel
                   </Button>
                   <Button 
                     type="submit"
                     disabled={createListingMutation.isPending}
-                    className={userHasListing ? "flex-1 sm:flex-none" : ""}
+                    className={(userHasListing || userCollectionForSale) ? "flex-1 sm:flex-none" : ""}
                   >
                     {createListingMutation.isPending ? (
                       <>
                         <span className="animate-spin mr-2">⏳</span>
-                        {userHasListing ? "Updating..." : "Creating..."}
+                        {(userHasListing || userCollectionForSale) ? "Updating..." : "Creating..."}
                       </>
-                    ) : (userHasListing ? "Update Listing" : "Create Listing")}
+                    ) : ((userHasListing || userCollectionForSale) ? "Update Listing" : "Create Listing")}
                   </Button>
                 </div>
               </DialogFooter>
