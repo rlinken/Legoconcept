@@ -145,24 +145,47 @@ export default function SetDetails() {
     }
   }, [set, form]);
   
-  // Create listing mutation
+  // Create or update listing mutation
   const createListingMutation = useMutation({
     mutationFn: async (data: ListingFormValues) => {
-      const res = await apiRequest("POST", "/api/marketplace", data);
-      return await res.json();
+      // Check if this is an update or a new listing
+      const existingListing = marketListings.find(
+        listing => listing.userId === userId && listing.setId === setId
+      );
+      
+      if (existingListing && existingListing.id) {
+        // This is an update to an existing listing
+        const res = await apiRequest("PATCH", `/api/marketplace/${existingListing.id}`, data);
+        return { updated: true, data: await res.json() };
+      } else {
+        // This is a new listing
+        const res = await apiRequest("POST", "/api/marketplace", data);
+        return { updated: false, data: await res.json() };
+      }
     },
-    onSuccess: () => {
+    onSuccess: (result) => {
       setShowListingDialog(false);
       form.reset();
+      // Invalidate both the specific set's listings and all marketplace listings
       queryClient.invalidateQueries({ queryKey: [`/api/marketplace/set/${setId}`] });
-      toast({
-        title: "Listing created",
-        description: "Your listing has been published to the marketplace",
-      });
+      queryClient.invalidateQueries({ queryKey: ["/api/marketplace"] });
+      
+      // Show different toast messages for create vs update
+      if (result.updated) {
+        toast({
+          title: "Listing updated",
+          description: "Your listing has been updated on the marketplace",
+        });
+      } else {
+        toast({
+          title: "Listing created",
+          description: "Your listing has been published to the marketplace",
+        });
+      }
     },
     onError: (error) => {
       toast({
-        title: "Failed to create listing",
+        title: "Failed to save listing",
         description: error.message,
         variant: "destructive",
       });
@@ -183,6 +206,11 @@ export default function SetDetails() {
   
   // Check if the user owns this set
   const userOwnsSet = userCollection.some(item => item.setId === setId);
+  
+  // Check if the user has already listed this set for sale
+  const userHasListing = marketListings.some(listing => 
+    listing.userId === userId && listing.setId === setId
+  );
 
   // Fetch price history for this set
   const { data: priceHistory = [] } = useQuery<PricePoint[]>({
@@ -445,25 +473,56 @@ export default function SetDetails() {
 
             <div className="flex space-x-4 mt-auto">
               {/* Check if the set is in the user's collection */}
-              {/* Always show List For Sale button if the user owns this set */}
               {user && userId && userOwnsSet ? (
-                // Show List For Sale button when viewing from My Collection
+                // Show either Manage Listing or List For Sale button based on whether the set is already listed
                 <div className="flex items-center space-x-2 flex-1">
-                  <Button 
-                    className="flex-1" 
-                    variant="default" 
-                    size="sm"
-                    onClick={() => {
-                      toast({
-                        title: "Create Listing",
-                        description: "Opening the listing dialog...",
-                      });
-                      setShowListingDialog(true);
-                    }}
-                  >
-                    <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
-                    List For Sale
-                  </Button>
+                  {userHasListing ? (
+                    // User already has a listing for this set
+                    <Button 
+                      className="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-medium border-0" 
+                      size="sm"
+                      onClick={() => {
+                        // Get the user's listing
+                        const userListing = marketListings.find(listing => 
+                          listing.userId === userId && listing.setId === setId
+                        );
+                        if (userListing) {
+                          // First show a toast with the listing details
+                          toast({
+                            title: "Manage Your Listing",
+                            description: `Your set is listed for ${formatPrice(userListing.price)}`,
+                          });
+                          // Pre-fill the form with existing data
+                          form.setValue('price', userListing.price);
+                          form.setValue('condition', userListing.condition);
+                          // description might not exist on the type, so use optional chaining
+                          form.setValue('description', userListing.description ?? '');
+                          // Show the listing dialog
+                          setShowListingDialog(true);
+                        }
+                      }}
+                    >
+                      <Layers className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
+                      Manage Listing
+                    </Button>
+                  ) : (
+                    // User owns the set but hasn't listed it yet
+                    <Button 
+                      className="flex-1" 
+                      variant="default" 
+                      size="sm"
+                      onClick={() => {
+                        toast({
+                          title: "Create Listing",
+                          description: "Opening the listing dialog...",
+                        });
+                        setShowListingDialog(true);
+                      }}
+                    >
+                      <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
+                      List For Sale
+                    </Button>
+                  )}
                   
                   {/* Watchlist button as an icon only */}
                   {userId ? (
@@ -658,9 +717,11 @@ export default function SetDetails() {
       <Dialog open={showListingDialog} onOpenChange={setShowListingDialog}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>List {set.name} for Sale</DialogTitle>
+            <DialogTitle>{userHasListing ? `Manage Listing: ${set.name}` : `List ${set.name} for Sale`}</DialogTitle>
             <DialogDescription>
-              Create a listing for this LEGO set on the marketplace.
+              {userHasListing 
+                ? "Update or remove your listing from the marketplace."
+                : "Create a listing for this LEGO set on the marketplace."}
             </DialogDescription>
           </DialogHeader>
           
@@ -731,26 +792,65 @@ export default function SetDetails() {
                 )}
               />
               
-              <DialogFooter className="sm:justify-between">
-                <Button 
-                  type="button" 
-                  variant="outline" 
-                  onClick={() => setShowListingDialog(false)}
-                  disabled={createListingMutation.isPending}
-                >
-                  Cancel
-                </Button>
-                <Button 
-                  type="submit"
-                  disabled={createListingMutation.isPending}
-                >
-                  {createListingMutation.isPending ? (
-                    <>
-                      <span className="animate-spin mr-2">⏳</span>
-                      Creating...
-                    </>
-                  ) : "Create Listing"}
-                </Button>
+              <DialogFooter className={userHasListing ? "flex flex-col space-y-2 sm:flex-row sm:justify-between sm:space-y-0" : "sm:justify-between"}>
+                {userHasListing && (
+                  <Button 
+                    type="button" 
+                    variant="destructive"
+                    className="w-full sm:w-auto order-1 sm:order-none"
+                    onClick={() => {
+                      // Find user's listing to get its ID
+                      const userListing = marketListings.find(listing => 
+                        listing.userId === userId && listing.setId === setId
+                      );
+                      if (userListing && userListing.id) {
+                        // Call API to delete the listing
+                        apiRequest("DELETE", `/api/marketplace/${userListing.id}`)
+                          .then(() => {
+                            queryClient.invalidateQueries({ queryKey: [`/api/marketplace/set/${setId}`] });
+                            queryClient.invalidateQueries({ queryKey: ["/api/marketplace"] });
+                            setShowListingDialog(false);
+                            toast({
+                              title: "Listing removed",
+                              description: "Your listing has been removed from the marketplace",
+                            });
+                          })
+                          .catch((error) => {
+                            toast({
+                              title: "Failed to remove listing",
+                              description: error.message,
+                              variant: "destructive",
+                            });
+                          });
+                      }
+                    }}
+                  >
+                    Remove Listing
+                  </Button>
+                )}
+                <div className={`flex space-x-2 ${userHasListing ? "w-full sm:w-auto justify-between" : ""}`}>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    onClick={() => setShowListingDialog(false)}
+                    disabled={createListingMutation.isPending}
+                    className={userHasListing ? "flex-1 sm:flex-none" : ""}
+                  >
+                    Cancel
+                  </Button>
+                  <Button 
+                    type="submit"
+                    disabled={createListingMutation.isPending}
+                    className={userHasListing ? "flex-1 sm:flex-none" : ""}
+                  >
+                    {createListingMutation.isPending ? (
+                      <>
+                        <span className="animate-spin mr-2">⏳</span>
+                        {userHasListing ? "Updating..." : "Creating..."}
+                      </>
+                    ) : (userHasListing ? "Update Listing" : "Create Listing")}
+                  </Button>
+                </div>
               </DialogFooter>
             </form>
           </Form>
