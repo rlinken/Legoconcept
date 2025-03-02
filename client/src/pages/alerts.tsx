@@ -46,7 +46,7 @@ export default function Alerts() {
               </DialogDescription>
             </DialogHeader>
             <PriceAlertForm 
-              userId={userId || 0}
+              userId={userId}
               onSuccess={() => setOpenDialog(false)}
             />
           </DialogContent>

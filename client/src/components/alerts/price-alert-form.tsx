@@ -51,7 +51,7 @@ const formSchema = insertPriceAlertSchema.extend({
 type FormValues = z.infer<typeof formSchema>;
 
 interface PriceAlertFormProps {
-  userId: number;
+  userId: number | null;
   setId?: number;
   setNumber?: string;
   setName?: string;
@@ -68,7 +68,7 @@ export function PriceAlertForm({ userId, setId, setNumber, setName, currentValue
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      userId,
+      userId: userId || 0, // Default to 0 if userId is null
       setId: setId || 0,
       targetPrice: currentValue || 0,
       alertType: "below",

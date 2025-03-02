@@ -6,13 +6,14 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Bell, AlertTriangle } from "lucide-react";
 
 interface PriceAlertsListProps {
-  userId: number;
+  userId: number | null;
 }
 
 export function PriceAlertsList({ userId }: PriceAlertsListProps) {
   // Fetch user's price alerts
   const { data: alerts, isLoading, error } = useQuery<PriceAlertWithDetails[]>({
     queryKey: ["/api/price-alerts", userId],
+    enabled: !!userId, // Only run query if userId exists
     queryFn: async ({ signal }) => {
       const response = await fetch(`/api/price-alerts/user/${userId}`, { signal });
       if (!response.ok) {
