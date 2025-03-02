@@ -1,19 +1,22 @@
 import { ProfileEditor } from "@/components/profile/profile-editor";
+import { AchievementShowcase } from "@/components/profile/achievement-showcase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/use-auth";
+import { useApp } from "@/context/AppContext";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { User } from "@shared/schema";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CircleUserRound, Cog, Key, LogOut, ShieldAlert, UserRound } from "lucide-react";
+import { CircleUserRound, Cog, Key, LogOut, ShieldAlert, UserRound, Trophy } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 
 export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState("account");
   const { user, logoutMutation } = useAuth();
+  const { collections } = useApp();
   const [, setLocation] = useLocation();
 
   const { data: userData } = useQuery<User>({
@@ -63,6 +66,14 @@ export default function ProfilePage() {
                   Account
                 </Button>
                 <Button 
+                  variant={activeTab === "achievements" ? "secondary" : "ghost"} 
+                  className="justify-start" 
+                  onClick={() => setActiveTab("achievements")}
+                >
+                  <Trophy className="mr-2 h-4 w-4" />
+                  Achievements
+                </Button>
+                <Button 
                   variant={activeTab === "security" ? "secondary" : "ghost"} 
                   className="justify-start" 
                   onClick={() => setActiveTab("security")}
@@ -103,6 +114,10 @@ export default function ProfilePage() {
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsContent value="account" className="mt-0">
               <ProfileEditor />
+            </TabsContent>
+            
+            <TabsContent value="achievements" className="mt-0">
+              <AchievementShowcase collection={collections} />
             </TabsContent>
             
             <TabsContent value="security" className="mt-0">
