@@ -15,32 +15,15 @@ export function BulkActionButtons({ selectedItems, onComplete }: BulkActionButto
   const { toast } = useToast();
   const [processingItems, setProcessingItems] = useState<boolean>(false);
 
-  // Mutation to update multiple items to for sale status and create marketplace listings
+  // Mutation to update multiple items to for sale status
+  // The server will automatically create marketplace listings when items are marked for sale
   const bulkUpdateForSaleMutation = useMutation({
     mutationFn: async ({ ids, forSale }: { ids: number[], forSale: boolean }) => {
-      // First update the collection items
+      // Update the collection items - marketplace listings will be created on the server
       const updateResult = await apiRequest("PATCH", `/api/collections/bulk-update`, { 
         ids, 
         updates: { forSale } 
       });
-      
-      // If we're marking items for sale, create marketplace listings for each item
-      if (forSale) {
-        // Get the collection items that were just updated
-        const items = selectedItems.filter(item => ids.includes(item.id));
-        
-        // Create marketplace listings for each item
-        const listingPromises = items.map(item => {
-          return apiRequest("POST", `/api/marketplace/${item.id}`, {
-            price: item.legoSet.currentValue, // Default to current market value
-            condition: item.condition,
-            description: ""
-          });
-        });
-        
-        // Wait for all listings to be created
-        await Promise.all(listingPromises);
-      }
       
       return updateResult;
     },

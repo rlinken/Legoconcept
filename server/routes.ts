@@ -591,7 +591,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const results = await Promise.all(
         validIds.map(async (numericId) => {
           try {
+            // Update the collection item
             const updated = await storage.updateUserCollection(numericId, updates);
+            
+            // If marking for sale and update was successful, create a marketplace listing
+            if (updates.forSale === true && updated) {
+              // Get the collection item details
+              const collectionItem = await storage.getUserCollection(numericId);
+              if (collectionItem) {
+                try {
+                  // Get the LEGO set details to use the current value
+                  const legoSet = await storage.getLegoSet(collectionItem.setId);
+                  
+                  // Create marketplace listing with default values
+                  await storage.createMarketListing({
+                    collectionId: numericId,
+                    userId: collectionItem.userId,
+                    setId: collectionItem.setId,
+                    price: legoSet?.currentValue || collectionItem.purchasePrice,
+                    condition: collectionItem.condition || 'New',
+                    status: "active"
+                  });
+                  
+                  console.log(`Created marketplace listing for collection item ${numericId}`);
+                } catch (listingError) {
+                  console.error(`Failed to create listing for collection item ${numericId}:`, listingError);
+                  // We'll still consider the update successful even if listing creation fails
+                }
+              }
+            }
+            
             return { id: numericId, success: !!updated };
           } catch (error) {
             return { id: numericId, success: false, error: (error as Error).message };
