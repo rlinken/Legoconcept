@@ -188,295 +188,301 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[85vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="sm:max-w-[500px] max-h-[80vh] flex flex-col p-0">
+        <DialogHeader className="p-6 pb-2">
           <DialogTitle>Add Set to Collection</DialogTitle>
           <DialogDescription>
             Add a Lego set to your collection to track its value over time.
           </DialogDescription>
         </DialogHeader>
-
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="space-y-4">
-              <div>
-                <FormLabel>Set Number or Name</FormLabel>
-                <div className="relative">
-                  <Input
-                    type="text"
-                    placeholder="e.g. 21327 or LEGO Ideas Typewriter"
-                    className="pl-10"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    disabled={!!selectedSet}
-                  />
-                  <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 h-4 w-4" />
-                  {selectedSet && (
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6"
-                      onClick={() => {
-                        setSelectedSet(null);
-                        form.setValue("setId", 0);
-                      }}
-                    >
-                      <X className="h-4 w-4" />
-                    </Button>
-                  )}
-                </div>
-
-                {/* Display search results with improved mobile accessibility */}
-                {searchTerm.length > 2 && !selectedSet && (
-                  <div className="mt-2 max-h-60 md:max-h-40 overflow-y-auto border rounded-md absolute z-50 left-0 right-0 bg-white shadow-lg">
-                    {isSearching ? (
-                      <div className="p-4 text-sm text-neutral-500 text-center">Searching...</div>
-                    ) : searchResults.length === 0 ? (
-                      <div className="p-4 text-sm text-neutral-500 text-center">No results found</div>
-                    ) : (
-                      <ul className="divide-y">
-                        {searchResults.map((set) => (
-                          <li
-                            key={set.id}
-                            className="p-3 hover:bg-neutral-100 active:bg-neutral-200 cursor-pointer"
-                            onClick={() => handleSetSelection(set)}
-                          >
-                            <div className="flex items-center">
-                              <div className="w-12 h-12 mr-3 flex-shrink-0">
-                                <img
-                                  src={set.imageUrl}
-                                  alt={set.name}
-                                  className="w-full h-full object-cover rounded"
-                                />
-                              </div>
-                              <div className="min-w-0 flex-1">
-                                <div className="font-medium text-sm truncate">{set.name}</div>
-                                <div className="text-xs text-neutral-500">
-                                  {set.setNumber} · {set.theme}
-                                </div>
-                              </div>
-                            </div>
-                          </li>
-                        ))}
-                      </ul>
+        
+        <div className="p-6 pt-2 overflow-y-auto flex-1">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <div className="space-y-3">
+                <div>
+                  <FormLabel>Set Number or Name</FormLabel>
+                  <div className="relative">
+                    <Input
+                      type="text"
+                      placeholder="e.g. 21327 or LEGO Ideas Typewriter"
+                      className="pl-10"
+                      value={searchTerm}
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      disabled={!!selectedSet}
+                    />
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 h-4 w-4" />
+                    {selectedSet && (
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="absolute right-2 top-1/2 transform -translate-y-1/2 h-6 w-6"
+                        onClick={() => {
+                          setSelectedSet(null);
+                          form.setValue("setId", 0);
+                        }}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
                     )}
                   </div>
-                )}
 
-                {/* Display selected set */}
-                {selectedSet && (
-                  <div className="mt-2 border rounded-md p-2">
-                    <div className="flex items-center">
-                      <div className="w-12 h-12 mr-3">
-                        <img
-                          src={selectedSet.imageUrl}
-                          alt={selectedSet.name}
-                          className="w-full h-full object-cover rounded"
-                        />
-                      </div>
-                      <div>
-                        <div className="font-medium">{selectedSet.name}</div>
-                        <div className="text-sm text-neutral-500">
-                          {selectedSet.setNumber} · {selectedSet.theme} · 
-                          {selectedSet.isRetired ? " Retired" : " Available"}
+                  {/* Display search results with improved mobile accessibility */}
+                  {searchTerm.length > 2 && !selectedSet && (
+                    <div className="mt-2 max-h-60 md:max-h-40 overflow-y-auto border rounded-md absolute z-50 left-0 right-0 bg-white shadow-lg">
+                      {isSearching ? (
+                        <div className="p-4 text-sm text-neutral-500 text-center">Searching...</div>
+                      ) : searchResults.length === 0 ? (
+                        <div className="p-4 text-sm text-neutral-500 text-center">No results found</div>
+                      ) : (
+                        <ul className="divide-y">
+                          {searchResults.map((set) => (
+                            <li
+                              key={set.id}
+                              className="p-3 hover:bg-neutral-100 active:bg-neutral-200 cursor-pointer"
+                              onClick={() => handleSetSelection(set)}
+                            >
+                              <div className="flex items-center">
+                                <div className="w-12 h-12 mr-3 flex-shrink-0">
+                                  <img
+                                    src={set.imageUrl}
+                                    alt={set.name}
+                                    className="w-full h-full object-cover rounded"
+                                  />
+                                </div>
+                                <div className="min-w-0 flex-1">
+                                  <div className="font-medium text-sm truncate">{set.name}</div>
+                                  <div className="text-xs text-neutral-500">
+                                    {set.setNumber} · {set.theme}
+                                  </div>
+                                </div>
+                              </div>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Display selected set */}
+                  {selectedSet && (
+                    <div className="mt-2 border rounded-md p-2">
+                      <div className="flex items-center">
+                        <div className="w-12 h-12 mr-3">
+                          <img
+                            src={selectedSet.imageUrl}
+                            alt={selectedSet.name}
+                            className="w-full h-full object-cover rounded"
+                          />
+                        </div>
+                        <div>
+                          <div className="font-medium">{selectedSet.name}</div>
+                          <div className="text-sm text-neutral-500">
+                            {selectedSet.setNumber} · {selectedSet.theme} · 
+                            {selectedSet.isRetired ? " Retired" : " Available"}
+                          </div>
                         </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </div>
+                  )}
+                </div>
 
-              <FormField
-                control={form.control}
-                name="purchasePrice"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Purchase Price</FormLabel>
-                    <div className="relative">
-                      <FormControl>
-                        <Input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          placeholder="Enter the price you paid"
-                          className="pl-10"
-                          {...field}
-                          onChange={(e) => field.onChange(parseFloat(e.target.value))}
-                        />
-                      </FormControl>
-                      <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400">$</span>
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="purchaseDate"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <FormLabel>Purchase Date</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant={"outline"}
-                            className={cn(
-                              "pl-3 text-left font-normal",
-                              !field.value && "text-muted-foreground"
-                            )}
-                          >
-                            {field.value ? (
-                              format(field.value, "PPP")
-                            ) : (
-                              <span>Pick a date</span>
-                            )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          disabled={(date) =>
-                            date > new Date() || date < new Date("1900-01-01")
-                          }
-                          initialFocus
-                          className="rounded-md border shadow p-3"
-                        />
-                      </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="condition"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Condition</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select condition" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="New">New</SelectItem>
-                        <SelectItem value="Used">Used</SelectItem>
-                        <SelectItem value="Sealed">Sealed</SelectItem>
-                        <SelectItem value="Open Box">Open Box</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="notes"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Notes (Optional)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Add any notes about this set" 
-                        value={field.value || ""} 
-                        onChange={field.onChange}
-                        onBlur={field.onBlur}
-                        name={field.name}
-                        ref={field.ref}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="forSale"
-                render={({ field }) => (
-                  <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
-                    <FormControl>
-                      <Checkbox
-                        checked={field.value}
-                        onCheckedChange={(checked) => {
-                          field.onChange(checked);
-                          if (checked && selectedSet) {
-                            form.setValue("askingPrice", selectedSet.currentValue);
-                          } else {
-                            form.setValue("askingPrice", null);
-                          }
-                        }}
-                      />
-                    </FormControl>
-                    <div className="space-y-1 leading-none">
-                      <FormLabel>List this set for sale</FormLabel>
-                      <FormDescription>
-                        Your set will be listed in the marketplace.
-                      </FormDescription>
-                    </div>
-                  </FormItem>
-                )}
-              />
-
-              {form.watch("forSale") && (
                 <FormField
                   control={form.control}
-                  name="askingPrice"
+                  name="purchasePrice"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Asking Price</FormLabel>
+                      <FormLabel>Purchase Price</FormLabel>
                       <div className="relative">
                         <FormControl>
                           <Input
                             type="number"
                             step="0.01"
                             min="0"
-                            placeholder="Enter your asking price"
+                            placeholder="Enter the price you paid"
                             className="pl-10"
-                            value={field.value || ""}
+                            {...field}
                             onChange={(e) => field.onChange(parseFloat(e.target.value))}
                           />
                         </FormControl>
                         <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400">$</span>
                       </div>
-                      {selectedSet && (
-                        <FormDescription>
-                          Recommended price: ${selectedSet.currentValue.toFixed(2)}
-                        </FormDescription>
-                      )}
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-              )}
-            </div>
 
-            <DialogFooter>
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={() => onOpenChange(false)}
-              >
-                Cancel
-              </Button>
-              <Button 
-                type="submit"
-                variant="default"
-                disabled={addCollectionMutation.isPending || !selectedSet || saveSetMutation.isPending}
-              >
-                {addCollectionMutation.isPending || saveSetMutation.isPending ? "Adding..." : "Add to Collection"}
-              </Button>
-            </DialogFooter>
-          </form>
-        </Form>
+                <FormField
+                  control={form.control}
+                  name="purchaseDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <FormLabel>Purchase Date</FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "pl-3 text-left font-normal",
+                                !field.value && "text-muted-foreground"
+                              )}
+                            >
+                              {field.value ? (
+                                format(field.value, "PPP")
+                              ) : (
+                                <span>Pick a date</span>
+                              )}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) =>
+                              date > new Date() || date < new Date("1900-01-01")
+                            }
+                            initialFocus
+                            className="rounded-md border shadow p-3"
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="condition"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Condition</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger>
+                            <SelectValue placeholder="Select condition" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="New">New</SelectItem>
+                          <SelectItem value="Used">Used</SelectItem>
+                          <SelectItem value="Sealed">Sealed</SelectItem>
+                          <SelectItem value="Open Box">Open Box</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="notes"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Notes (Optional)</FormLabel>
+                      <FormControl>
+                        <Input placeholder="Add any notes about this set" 
+                          value={field.value || ""} 
+                          onChange={field.onChange}
+                          onBlur={field.onBlur}
+                          name={field.name}
+                          ref={field.ref}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="forSale"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-row items-start space-x-3 space-y-0 rounded-md border p-4">
+                      <FormControl>
+                        <Checkbox
+                          checked={field.value}
+                          onCheckedChange={(checked) => {
+                            field.onChange(checked);
+                            if (checked && selectedSet) {
+                              form.setValue("askingPrice", selectedSet.currentValue);
+                            } else {
+                              form.setValue("askingPrice", null);
+                            }
+                          }}
+                        />
+                      </FormControl>
+                      <div className="space-y-1 leading-none">
+                        <FormLabel>List this set for sale</FormLabel>
+                        <FormDescription>
+                          Your set will be listed in the marketplace.
+                        </FormDescription>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+
+                {form.watch("forSale") && (
+                  <FormField
+                    control={form.control}
+                    name="askingPrice"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Asking Price</FormLabel>
+                        <div className="relative">
+                          <FormControl>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              min="0"
+                              placeholder="Enter your asking price"
+                              className="pl-10"
+                              value={field.value || ""}
+                              onChange={(e) => field.onChange(parseFloat(e.target.value))}
+                            />
+                          </FormControl>
+                          <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400">$</span>
+                        </div>
+                        {selectedSet && (
+                          <FormDescription>
+                            Recommended price: ${selectedSet.currentValue.toFixed(2)}
+                          </FormDescription>
+                        )}
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+              </div>
+            </form>
+          </Form>
+        </div>
+        
+        {/* Sticky footer */}
+        <div className="p-4 border-t bg-white sticky bottom-0 mt-auto">
+          <div className="flex justify-end gap-2">
+            <Button 
+              type="button" 
+              variant="outline" 
+              onClick={() => onOpenChange(false)}
+            >
+              Cancel
+            </Button>
+            <Button 
+              type="submit"
+              variant="default"
+              onClick={() => document.querySelector('form')?.requestSubmit()}
+              disabled={addCollectionMutation.isPending || !selectedSet || saveSetMutation.isPending}
+            >
+              {addCollectionMutation.isPending || saveSetMutation.isPending ? "Adding..." : "Add to Collection"}
+            </Button>
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );
