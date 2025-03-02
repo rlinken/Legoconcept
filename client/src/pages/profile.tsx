@@ -14,6 +14,9 @@ import { CircleUserRound, Cog, Key, LogOut, ShieldAlert, UserRound, Trophy, Info
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useCollectionMilestones } from "@/hooks/use-collection-milestones";
+import { StartTourButton } from "@/components/onboarding/app-tour";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 
 export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState("account");
@@ -192,11 +195,31 @@ export default function ProfilePage() {
               <Card>
                 <CardHeader>
                   <CardTitle>Preferences</CardTitle>
+                  <CardDescription>Customize your BrickTrax experience</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <p className="text-muted-foreground">
-                    User preferences settings will be implemented in a future update.
-                  </p>
+                <CardContent className="space-y-6">
+                  <div className="space-y-4">
+                    <h3 className="text-lg font-medium">Platform Tour</h3>
+                    <div className="space-y-2">
+                      <p className="text-sm text-neutral-500">
+                        Restart the guided tour to learn about platform features
+                      </p>
+                      <StartTourButton />
+                    </div>
+                    
+                    <Separator className="my-4" />
+                    
+                    <h3 className="text-lg font-medium">Display Settings</h3>
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <Label className="text-base">Dark Mode</Label>
+                          <p className="text-sm text-neutral-500">Toggle dark mode on or off</p>
+                        </div>
+                        <Switch id="dark-mode" />
+                      </div>
+                    </div>
+                  </div>
                 </CardContent>
               </Card>
             </TabsContent>

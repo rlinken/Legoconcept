@@ -12,7 +12,7 @@ const tourSteps: Step[] = [
     content: (
       <div className="text-center">
         <h2 className="text-xl font-bold mb-2">Welcome to BrickTrax!</h2>
-        <p>Let's take a quick tour to help you get started with the platform.</p>
+        <p>Let's take a quick tour to help you get started.</p>
       </div>
     ),
     placement: "center",
@@ -23,7 +23,7 @@ const tourSteps: Step[] = [
     content: (
       <div>
         <h3 className="font-bold mb-1">Dashboard</h3>
-        <p>This is your dashboard where you can see an overview of your LEGO collection and its value.</p>
+        <p>This is your dashboard where you can see an overview of your collection and its value.</p>
       </div>
     ),
     disableBeacon: true,
@@ -33,7 +33,8 @@ const tourSteps: Step[] = [
     content: (
       <div>
         <h3 className="font-bold mb-1">Your Collection</h3>
-        <p>Add and manage your LEGO sets in your personal collection.</p>
+        <p>This is where you'll add and manage all your LEGO sets.</p>
+        <p className="mt-2 font-semibold text-primary">This is where we recommend starting!</p>
       </div>
     ),
   },
@@ -47,24 +48,6 @@ const tourSteps: Step[] = [
     ),
   },
   {
-    target: ".trends-nav",
-    content: (
-      <div>
-        <h3 className="font-bold mb-1">Market Trends</h3>
-        <p>View trending LEGO sets and market performance data to make informed investment decisions.</p>
-      </div>
-    ),
-  },
-  {
-    target: ".transactions-nav",
-    content: (
-      <div>
-        <h3 className="font-bold mb-1">Transaction History</h3>
-        <p>Track your buying and selling activity in one convenient location.</p>
-      </div>
-    ),
-  },
-  {
     target: ".watchlist-nav",
     content: (
       <div>
@@ -74,38 +57,11 @@ const tourSteps: Step[] = [
     ),
   },
   {
-    target: ".alerts-nav",
-    content: (
-      <div>
-        <h3 className="font-bold mb-1">Price Alerts</h3>
-        <p>Set up notifications for when LEGO sets reach your target price points.</p>
-      </div>
-    ),
-  },
-  {
-    target: ".help-center-nav",
-    content: (
-      <div>
-        <h3 className="font-bold mb-1">Help Center</h3>
-        <p>Access help resources, FAQs, and restart this tour anytime from here.</p>
-      </div>
-    ),
-  },
-  {
     target: ".global-search",
     content: (
       <div>
         <h3 className="font-bold mb-1">Search</h3>
-        <p>Find specific LEGO sets by name, number, or theme using the search bar.</p>
-      </div>
-    ),
-  },
-  {
-    target: ".profile-dropdown",
-    content: (
-      <div>
-        <h3 className="font-bold mb-1">Your Profile</h3>
-        <p>Access your profile, settings, and more from this menu.</p>
+        <p>Quickly find specific LEGO sets by name, number, or theme.</p>
       </div>
     ),
   },
@@ -113,9 +69,9 @@ const tourSteps: Step[] = [
     target: "body",
     content: (
       <div className="text-center">
-        <h2 className="text-xl font-bold mb-2">You're all set!</h2>
-        <p>You can restart this tour anytime from the Help Center.</p>
-        <p className="mt-4 text-xs">Let's start building your collection!</p>
+        <h2 className="text-xl font-bold mb-2">Ready to start?</h2>
+        <p>Head to <strong>My Collection</strong> to add your first LEGO set.</p>
+        <p className="mt-3 text-sm">You can restart this tour anytime from your profile settings.</p>
       </div>
     ),
     placement: "center",
@@ -153,7 +109,7 @@ export function AppTour({ forceStart = false, onComplete }: AppTourProps) {
   }, [user, forceStart]);
 
   const handleJoyrideCallback = (data: CallBackProps) => {
-    const { status, index, type } = data;
+    const { status, index, type, action } = data;
     
     // Update the step index
     if (type === 'step:after' && index < steps.length - 1) {
@@ -161,7 +117,12 @@ export function AppTour({ forceStart = false, onComplete }: AppTourProps) {
     }
     
     // Tour has been completed or skipped
-    if (status === STATUS.FINISHED || status === STATUS.SKIPPED) {
+    if (
+      status === STATUS.FINISHED || 
+      status === STATUS.SKIPPED || 
+      (type === 'step:after' && action === 'close') ||
+      action === 'close'
+    ) {
       setRun(false);
       setStepIndex(0);
       
@@ -175,7 +136,8 @@ export function AppTour({ forceStart = false, onComplete }: AppTourProps) {
       if (status === STATUS.FINISHED) {
         toast({
           title: "Tour completed!",
-          description: "You can restart the tour anytime from the Help Center.",
+          description: "Head to My Collection to start adding your sets.",
+          duration: 5000,
         });
       }
       
@@ -202,7 +164,7 @@ export function AppTour({ forceStart = false, onComplete }: AppTourProps) {
       styles={{
         options: {
           zIndex: 10000,
-          primaryColor: '#fbbf24',
+          primaryColor: '#e53e3e', // Red color that matches BrickTrax branding
           arrowColor: '#fff',
           backgroundColor: '#fff',
           textColor: '#334155',
@@ -218,10 +180,11 @@ export function AppTour({ forceStart = false, onComplete }: AppTourProps) {
           padding: '10px 15px',
         },
         buttonNext: {
-          backgroundColor: '#fbbf24',
+          backgroundColor: '#e53e3e', // Matching red
           borderRadius: '4px',
           color: 'white',
           fontSize: '14px',
+          fontWeight: '500',
         },
         buttonBack: {
           color: '#64748b',
