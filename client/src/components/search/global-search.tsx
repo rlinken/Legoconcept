@@ -109,13 +109,13 @@ export function GlobalSearch() {
   return (
     <div ref={containerRef} className="relative w-full max-w-xl">
       <div className="flex items-center border rounded-md bg-white px-3 py-2 shadow-sm">
-        <Search className="h-4 w-4 text-neutral-400 mr-2 flex-shrink-0" />
+        <Search className="h-4 w-4 text-neutral-400 mr-3 flex-shrink-0" />
         <input
           ref={inputRef}
           value={searchTerm}
           onChange={handleChange}
           placeholder="Search LEGO sets..."
-          className="flex-1 border-none outline-none bg-transparent text-sm w-full"
+          className="flex-1 border-none outline-none bg-transparent text-sm w-full pl-1"
           onClick={() => {
             if (searchTerm.length >= 2) {
               setOpen(true);
@@ -157,7 +157,7 @@ export function GlobalSearch() {
           
           {!isLoading && !error && data?.results && data.results.length > 0 && (
             <div className="max-h-[60vh] md:max-h-[400px] overflow-y-auto">
-              <div className="p-2 border-b">
+              <div className="px-3 py-2 border-b">
                 <p className="text-xs text-neutral-500">
                   Found {data.total} results
                 </p>
@@ -166,7 +166,7 @@ export function GlobalSearch() {
                 {data.results.map((set) => (
                   <div 
                     key={`${set.source || 'local'}-${set.id || set.setNumber}`}
-                    className="p-2 hover:bg-neutral-50 active:bg-neutral-100 cursor-pointer flex items-center"
+                    className="px-3 py-2 hover:bg-neutral-50 active:bg-neutral-100 cursor-pointer flex items-center"
                     onClick={() => handleResultClick(set)}
                   >
                     <div className="w-12 h-12 bg-neutral-100 rounded flex-shrink-0 mr-3 overflow-hidden">
