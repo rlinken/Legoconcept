@@ -175,28 +175,44 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             </div>
           </div>
           
-          <div className="mt-3 grid grid-cols-2 gap-2">
-            <Button 
-              className="bg-primary text-white hover:bg-primary/90 flex items-center justify-center py-2 px-4 h-10"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowBuyDialog(true);
-              }}
-            >
-              <ShoppingCart className="h-4 w-4 mr-2" />
-              Buy Now
-            </Button>
-            <Button 
-              className="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 h-10"
-              onClick={(e) => {
-                e.stopPropagation();
-                setShowBidDialog(true);
-              }}
-            >
-              <Tag className="h-4 w-4 mr-2" />
-              Place Bid
-            </Button>
-          </div>
+          {/* Show different buttons based on whether user is the seller */}
+          {userId === listing.userId ? (
+            <div className="mt-3">
+              <Button 
+                className="bg-amber-500 hover:bg-amber-600 text-white font-medium py-2 px-4 h-10 w-full"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  navigate(`/set/${listing.setId}`);
+                }}
+              >
+                <Star className="h-4 w-4 mr-2" />
+                Review Listing
+              </Button>
+            </div>
+          ) : (
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Button 
+                className="bg-primary text-white hover:bg-primary/90 flex items-center justify-center py-2 px-4 h-10"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowBuyDialog(true);
+                }}
+              >
+                <ShoppingCart className="h-4 w-4 mr-2" />
+                Buy Now
+              </Button>
+              <Button 
+                className="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 h-10"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowBidDialog(true);
+                }}
+              >
+                <Tag className="h-4 w-4 mr-2" />
+                Place Bid
+              </Button>
+            </div>
+          )}
           
           {/* Display condition and description if available */}
           {listing.description && (
@@ -226,19 +242,22 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             </div>
           )}
           
-          <div className="mt-2 flex justify-center">
-            <Button 
-              variant="link" 
-              size="sm"
-              className="text-sm text-primary hover:text-primary/80 flex items-center p-2 h-auto underline"
-              onClick={(e) => {
-                e.stopPropagation();
-                window.location.href = `/messaging?new=1&setId=${listing.legoSet.id}&sellerId=${listing.userId}`;
-              }}
-            >
-              Contact Seller
-            </Button>
-          </div>
+          {/* Only show Contact Seller button if the user is not the seller */}
+          {userId !== listing.userId && (
+            <div className="mt-2 flex justify-center">
+              <Button 
+                variant="link" 
+                size="sm"
+                className="text-sm text-primary hover:text-primary/80 flex items-center p-2 h-auto underline"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  window.location.href = `/messaging?new=1&setId=${listing.legoSet.id}&sellerId=${listing.userId}`;
+                }}
+              >
+                Contact Seller
+              </Button>
+            </div>
+          )}
         </CardContent>
       </Card>
       
@@ -528,31 +547,47 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             >
               Close
             </Button>
-            <div className="flex gap-2 w-full sm:w-auto">
+            {userId === listing.userId ? (
               <Button 
                 variant="secondary" 
-                size="sm"
-                className="w-full sm:w-auto" 
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setShowDetails(false);
-                  window.location.href = `/messaging?new=1&setId=${listing.legoSet.id}&sellerId=${listing.userId}`;
-                }}
-              >
-                Contact Seller
-              </Button>
-              <Button 
                 size="sm"
                 className="w-full sm:w-auto"
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowDetails(false);
-                  setShowBuyDialog(true);
+                  navigate(`/set/${listing.setId}`);
                 }}
               >
-                Buy Now
+                <Star className="h-4 w-4 mr-2" />
+                Review Listing
               </Button>
-            </div>
+            ) : (
+              <div className="flex gap-2 w-full sm:w-auto">
+                <Button 
+                  variant="secondary" 
+                  size="sm"
+                  className="w-full sm:w-auto" 
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowDetails(false);
+                    window.location.href = `/messaging?new=1&setId=${listing.legoSet.id}&sellerId=${listing.userId}`;
+                  }}
+                >
+                  Contact Seller
+                </Button>
+                <Button 
+                  size="sm"
+                  className="w-full sm:w-auto"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowDetails(false);
+                    setShowBuyDialog(true);
+                  }}
+                >
+                  Buy Now
+                </Button>
+              </div>
+            )}
           </DialogFooter>
         </DialogContent>
       </Dialog>
