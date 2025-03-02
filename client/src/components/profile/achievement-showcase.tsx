@@ -12,7 +12,7 @@ interface AchievementShowcaseProps {
 
 
 export function AchievementShowcase({ collection, className }: AchievementShowcaseProps) {
-  const { achievedMilestones } = useCollectionMilestones(collection);
+  const { achievedMilestones, milestonesWithProgress } = useCollectionMilestones(collection);
   
   // Filter badges by category
   const collectionBadges = ALL_MILESTONES.filter(m => m.type === 'collection_size');
@@ -20,6 +20,16 @@ export function AchievementShowcase({ collection, className }: AchievementShowca
   const roiBadges = ALL_MILESTONES.filter(m => m.type === 'roi');
   const rarityBadges = ALL_MILESTONES.filter(m => m.type === 'rarity');
   const themeBadges = ALL_MILESTONES.filter(m => m.type === 'theme_complete');
+  
+  // Function to find progress data for a milestone
+  const getMilestoneProgress = (id: string) => {
+    const milestone = milestonesWithProgress?.find(m => m.id === id);
+    if (!milestone) return { progress: 0, nearCompletion: false };
+    return { 
+      progress: milestone.progress || 0, 
+      nearCompletion: milestone.nearCompletion || false
+    };
+  };
   
   return (
     <Card className={className}>
@@ -47,97 +57,127 @@ export function AchievementShowcase({ collection, className }: AchievementShowca
           
           <TabsContent value="all">
             <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-6 lg:grid-cols-8 gap-2">
-              {ALL_MILESTONES.map(milestone => (
-                <AchievementBadge
-                  key={milestone.id}
-                  id={milestone.id}
-                  type={milestone.type}
-                  title={milestone.title}
-                  description={milestone.description}
-                  value={milestone.value}
-                  unlocked={achievedMilestones.includes(milestone.id)}
-                />
-              ))}
+              {ALL_MILESTONES.map(milestone => {
+                const { progress, nearCompletion } = getMilestoneProgress(milestone.id);
+                return (
+                  <AchievementBadge
+                    key={milestone.id}
+                    id={milestone.id}
+                    type={milestone.type}
+                    title={milestone.title}
+                    description={milestone.description}
+                    value={milestone.value}
+                    unlocked={achievedMilestones.includes(milestone.id)}
+                    progress={progress}
+                    nearCompletion={nearCompletion}
+                  />
+                );
+              })}
             </div>
           </TabsContent>
           
           <TabsContent value="collection">
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-              {collectionBadges.map(milestone => (
-                <AchievementBadge
-                  key={milestone.id}
-                  id={milestone.id}
-                  type={milestone.type}
-                  title={milestone.title}
-                  description={milestone.description}
-                  value={milestone.value}
-                  unlocked={achievedMilestones.includes(milestone.id)}
-                />
-              ))}
+              {collectionBadges.map(milestone => {
+                const { progress, nearCompletion } = getMilestoneProgress(milestone.id);
+                return (
+                  <AchievementBadge
+                    key={milestone.id}
+                    id={milestone.id}
+                    type={milestone.type}
+                    title={milestone.title}
+                    description={milestone.description}
+                    value={milestone.value}
+                    unlocked={achievedMilestones.includes(milestone.id)}
+                    progress={progress}
+                    nearCompletion={nearCompletion}
+                  />
+                );
+              })}
             </div>
           </TabsContent>
           
           <TabsContent value="value">
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-              {valueBadges.map(milestone => (
-                <AchievementBadge
-                  key={milestone.id}
-                  id={milestone.id}
-                  type={milestone.type}
-                  title={milestone.title}
-                  description={milestone.description}
-                  value={milestone.value}
-                  unlocked={achievedMilestones.includes(milestone.id)}
-                />
-              ))}
+              {valueBadges.map(milestone => {
+                const { progress, nearCompletion } = getMilestoneProgress(milestone.id);
+                return (
+                  <AchievementBadge
+                    key={milestone.id}
+                    id={milestone.id}
+                    type={milestone.type}
+                    title={milestone.title}
+                    description={milestone.description}
+                    value={milestone.value}
+                    unlocked={achievedMilestones.includes(milestone.id)}
+                    progress={progress}
+                    nearCompletion={nearCompletion}
+                  />
+                );
+              })}
             </div>
           </TabsContent>
           
           <TabsContent value="roi">
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-              {roiBadges.map(milestone => (
-                <AchievementBadge
-                  key={milestone.id}
-                  id={milestone.id}
-                  type={milestone.type}
-                  title={milestone.title}
-                  description={milestone.description}
-                  value={milestone.value}
-                  unlocked={achievedMilestones.includes(milestone.id)}
-                />
-              ))}
+              {roiBadges.map(milestone => {
+                const { progress, nearCompletion } = getMilestoneProgress(milestone.id);
+                return (
+                  <AchievementBadge
+                    key={milestone.id}
+                    id={milestone.id}
+                    type={milestone.type}
+                    title={milestone.title}
+                    description={milestone.description}
+                    value={milestone.value}
+                    unlocked={achievedMilestones.includes(milestone.id)}
+                    progress={progress}
+                    nearCompletion={nearCompletion}
+                  />
+                );
+              })}
             </div>
           </TabsContent>
           
           <TabsContent value="rarity">
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-              {rarityBadges.map(milestone => (
-                <AchievementBadge
-                  key={milestone.id}
-                  id={milestone.id}
-                  type={milestone.type}
-                  title={milestone.title}
-                  description={milestone.description}
-                  value={milestone.value}
-                  unlocked={achievedMilestones.includes(milestone.id)}
-                />
-              ))}
+              {rarityBadges.map(milestone => {
+                const { progress, nearCompletion } = getMilestoneProgress(milestone.id);
+                return (
+                  <AchievementBadge
+                    key={milestone.id}
+                    id={milestone.id}
+                    type={milestone.type}
+                    title={milestone.title}
+                    description={milestone.description}
+                    value={milestone.value}
+                    unlocked={achievedMilestones.includes(milestone.id)}
+                    progress={progress}
+                    nearCompletion={nearCompletion}
+                  />
+                );
+              })}
             </div>
           </TabsContent>
           
           <TabsContent value="themes">
             <div className="grid grid-cols-4 sm:grid-cols-5 gap-2">
-              {themeBadges.map(milestone => (
-                <AchievementBadge
-                  key={milestone.id}
-                  id={milestone.id}
-                  type={milestone.type}
-                  title={milestone.title}
-                  description={milestone.description}
-                  value={milestone.value}
-                  unlocked={achievedMilestones.includes(milestone.id)}
-                />
-              ))}
+              {themeBadges.map(milestone => {
+                const { progress, nearCompletion } = getMilestoneProgress(milestone.id);
+                return (
+                  <AchievementBadge
+                    key={milestone.id}
+                    id={milestone.id}
+                    type={milestone.type}
+                    title={milestone.title}
+                    description={milestone.description}
+                    value={milestone.value}
+                    unlocked={achievedMilestones.includes(milestone.id)}
+                    progress={progress}
+                    nearCompletion={nearCompletion}
+                  />
+                );
+              })}
             </div>
           </TabsContent>
         </Tabs>

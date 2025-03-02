@@ -1,7 +1,8 @@
 import { ProfileEditor } from "@/components/profile/profile-editor";
 import { AchievementShowcase } from "@/components/profile/achievement-showcase";
+import { AchievementBadge } from "@/components/profile/achievement-badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useAuth } from "@/hooks/use-auth";
@@ -9,9 +10,10 @@ import { useApp } from "@/context/AppContext";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { User } from "@shared/schema";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { CircleUserRound, Cog, Key, LogOut, ShieldAlert, UserRound, Trophy } from "lucide-react";
+import { CircleUserRound, Cog, Key, LogOut, ShieldAlert, UserRound, Trophy, Info, Bell } from "lucide-react";
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
+import { useCollectionMilestones } from "@/hooks/use-collection-milestones";
 
 export default function ProfilePage() {
   const [activeTab, setActiveTab] = useState("account");
@@ -25,6 +27,14 @@ export default function ProfilePage() {
   });
 
   const isAdmin = userData?.isAdmin || false;
+  
+  // Get milestone progress data
+  const { milestonesWithProgress, achievedMilestones } = useCollectionMilestones(collections);
+  
+  // Find milestones that are near completion
+  const nearCompletionMilestones = milestonesWithProgress?.filter(m => 
+    !achievedMilestones.includes(m.id) && m.nearCompletion
+  ) || [];
 
   const handleLogout = () => {
     logoutMutation.mutate(undefined, {
@@ -67,11 +77,19 @@ export default function ProfilePage() {
                 </Button>
                 <Button 
                   variant={activeTab === "achievements" ? "secondary" : "ghost"} 
-                  className="justify-start" 
+                  className="justify-start relative" 
                   onClick={() => setActiveTab("achievements")}
                 >
                   <Trophy className="mr-2 h-4 w-4" />
                   Achievements
+                  {nearCompletionMilestones.length > 0 && (
+                    <span className="absolute -right-1 -top-1 flex h-4 w-4">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-4 w-4 bg-amber-500 text-white text-[10px] flex items-center justify-center font-bold">
+                        {nearCompletionMilestones.length}
+                      </span>
+                    </span>
+                  )}
                 </Button>
                 <Button 
                   variant={activeTab === "security" ? "secondary" : "ghost"} 
@@ -116,7 +134,44 @@ export default function ProfilePage() {
               <ProfileEditor />
             </TabsContent>
             
-            <TabsContent value="achievements" className="mt-0">
+            <TabsContent value="achievements" className="mt-0 space-y-6">
+              {/* Near completion milestones card */}
+              {nearCompletionMilestones.length > 0 && (
+                <Card className="bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800">
+                  <CardHeader className="pb-2">
+                    <CardTitle className="flex items-center text-amber-700 dark:text-amber-400">
+                      <Bell className="h-5 w-5 mr-2 animate-pulse" />
+                      Almost There!
+                    </CardTitle>
+                    <CardDescription className="text-amber-600 dark:text-amber-500">
+                      You're close to unlocking these achievements
+                    </CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                      {nearCompletionMilestones.map(milestone => (
+                        <div key={milestone.id} className="flex flex-col items-center">
+                          <AchievementBadge
+                            id={milestone.id}
+                            type={milestone.type}
+                            title={milestone.title}
+                            description={milestone.description}
+                            value={milestone.value}
+                            unlocked={false}
+                            progress={milestone.progress}
+                            nearCompletion={milestone.nearCompletion}
+                          />
+                          <div className="mt-2 text-xs text-center font-medium text-amber-600 dark:text-amber-400">
+                            {milestone.progress}% Complete
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+              
+              {/* Main achievement showcase */}
               <AchievementShowcase collection={collections} />
             </TabsContent>
             
