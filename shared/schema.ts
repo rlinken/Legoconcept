@@ -57,6 +57,7 @@ export const marketListings = pgTable("market_listings", {
   setId: integer("set_id").notNull().references(() => legoSets.id),
   price: doublePrecision("price").notNull(),
   condition: text("condition").notNull(),
+  description: text("description"),
   listedDate: timestamp("listed_date").defaultNow().notNull(),
   status: text("status").notNull(), // "active", "sold", "cancelled"
 });
@@ -177,6 +178,7 @@ export const insertMarketListingSchema = createInsertSchema(marketListings).pick
   setId: true,
   price: true,
   condition: true,
+  description: true,
   status: true,
 });
 

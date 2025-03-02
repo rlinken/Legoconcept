@@ -773,6 +773,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const updatedListing = await storage.updateMarketListing(existingListing.id, {
           price,
           condition,
+          description,
           status: status || "active"
         });
         
@@ -792,6 +793,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         setId,
         price,
         condition,
+        description,
         status: status || "active"
       });
       
