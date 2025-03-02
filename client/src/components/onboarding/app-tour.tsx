@@ -536,7 +536,12 @@ export function AppTour({ forceStart = false, onComplete, specificPage }: AppTou
   };
 
   // If no user or tour should not run, don't render the component
-  if (!user || !run) return null;
+  if (!user || !run) {
+    console.log("AppTour not rendering because:", !user ? "no user is logged in" : "run flag is false");
+    return null;
+  }
+  
+  console.log("AppTour is rendering with steps:", steps.length, "steps");
 
   return (
     <Joyride
@@ -646,11 +651,14 @@ export function PageTourButton({
   const [tourRunning, setTourRunning] = useState(false);
   const { user } = useAuth();
   
+  console.log("PageTourButton rendered for:", pagePath, "User:", user?.username || "Not logged in");
+  
   const handleStartTour = () => {
     // Ensure we have a valid path with proper formatting
     const normalizedPath = pagePath.startsWith('/') ? pagePath : `/${pagePath}`;
     
-    console.log("Starting page-specific tour for path:", normalizedPath);
+    console.log("Button clicked! Starting page-specific tour for path:", normalizedPath);
+    console.log("User logged in:", !!user);
     
     // First, make sure any existing tours are closed
     localStorage.removeItem(`tour_running`);
@@ -664,8 +672,9 @@ export function PageTourButton({
     if (tourRunning) {
       console.log("Tour button activated for path:", pagePath);
       console.log("Available steps:", getTourStepsByPath(pagePath));
+      console.log("User available in component:", !!user);
     }
-  }, [tourRunning, pagePath]);
+  }, [tourRunning, pagePath, user]);
   
   return (
     <>
