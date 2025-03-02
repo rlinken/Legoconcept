@@ -12,16 +12,17 @@ import {
   DialogDescription,
   DialogFooter
 } from "@/components/ui/dialog";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { MarketListingWithDetails } from "@shared/schema";
 import { useApp } from "@/context/AppContext";
 import { useLocation } from "wouter";
-import { Info, ShoppingCart, Tag, DollarSign, Truck, Star, StarHalf } from "lucide-react";
+import { Info, ShoppingCart, Tag, DollarSign, Truck, Star, StarHalf, User } from "lucide-react";
 import { LegoImage } from "@/components/ui/lego-image";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { SellerBadgeIcon, getSellerLevel } from "./seller-badge";
 
 interface MarketplaceListingProps {
   listing: MarketListingWithDetails;
@@ -242,13 +243,42 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             </div>
           )}
           
-          {/* Only show Contact Seller button if the user is not the seller */}
-          {userId !== listing.userId && (
-            <div className="mt-2 flex justify-center">
+          {/* Seller info with verification badge */}
+          <div className="mt-2 pt-2 border-t border-neutral-100 flex items-center justify-between">
+            <div 
+              className="flex items-center cursor-pointer" 
+              onClick={(e) => {
+                e.stopPropagation();
+                navigate(`/seller/${listing.userId}`);
+              }}
+            >
+              <Avatar className="h-5 w-5 mr-1.5">
+                <AvatarFallback className="text-[10px] bg-neutral-100 text-neutral-800">
+                  {listing.seller.name ? listing.seller.name.charAt(0) : 'S'}
+                </AvatarFallback>
+              </Avatar>
+              <span className="text-xs text-neutral-600 hover:text-primary transition-colors">
+                {listing.seller.name || 'Seller'}
+              </span>
+              <div className="ml-1">
+                <SellerBadgeIcon 
+                  level={getSellerLevel(
+                    // Use transaction count from seller or fallback to a default for demo
+                    (listing.seller as any).transactionCount || Math.floor(Math.random() * 30) + 1, 
+                    // Use rating from seller or fallback to a random good rating between 4.0-5.0
+                    (listing.seller as any).rating || (4 + Math.random()).toFixed(1)
+                  )} 
+                  size="sm" 
+                />
+              </div>
+            </div>
+            
+            {/* Only show Contact Seller button if the user is not the seller */}
+            {userId !== listing.userId && (
               <Button 
                 variant="link" 
                 size="sm"
-                className="text-sm text-primary hover:text-primary/80 flex items-center p-2 h-auto underline"
+                className="text-xs text-primary hover:text-primary/80 flex items-center p-1 h-auto underline"
                 onClick={(e) => {
                   e.stopPropagation();
                   window.location.href = `/messaging?new=1&setId=${listing.legoSet.id}&sellerId=${listing.userId}`;
@@ -256,8 +286,8 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               >
                 Contact Seller
               </Button>
-            </div>
-          )}
+            )}
+          </div>
         </CardContent>
       </Card>
       
@@ -526,12 +556,25 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
                   <AvatarFallback>{listing.seller.name ? listing.seller.name.split(' ')[0].charAt(0) : 'S'}</AvatarFallback>
                 </Avatar>
                 <div>
-                  <div className="text-sm font-medium">{listing.seller.name || listing.seller.username}</div>
+                  <div className="text-sm font-medium flex items-center">
+                    {listing.seller.name || listing.seller.username}
+                    <div className="ml-1.5">
+                      <SellerBadgeIcon 
+                        level={getSellerLevel(
+                          // Use transaction count from seller or fallback to a default for demo
+                          (listing.seller as any).transactionCount || Math.floor(Math.random() * 30) + 1, 
+                          // Use rating from seller or fallback to a random good rating between 4.0-5.0
+                          (listing.seller as any).rating || (4 + Math.random()).toFixed(1)
+                        )} 
+                        size="sm" 
+                      />
+                    </div>
+                  </div>
                   <div className="flex items-center text-xs text-neutral-500">
                     <Star className="h-3 w-3 mr-1 fill-amber-400 text-amber-400" />
-                    <span>4.9</span>
+                    <span>{(listing.seller as any).rating?.toFixed(1) || "4.9"}</span>
                     <span className="mx-1">•</span>
-                    <span>23 sales</span>
+                    <span>{(listing.seller as any).transactionCount || 23} sales</span>
                   </div>
                 </div>
               </div>
