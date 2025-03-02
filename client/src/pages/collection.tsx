@@ -305,7 +305,7 @@ export default function Collection() {
   };
 
   return (
-    <div className="container mx-auto">
+    <div className="container mx-auto pb-20 md:pb-0">
       <div className="mb-4 md:mb-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
           <h2 className="text-xl font-heading font-bold">My Collection</h2>
