@@ -104,8 +104,8 @@ export default function SellerProfile() {
   };
   
   // Format join date
-  const formatJoinDate = (dateString: string) => {
-    const date = new Date(dateString);
+  const formatJoinDate = (dateInput: string | Date) => {
+    const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
     return date.toLocaleDateString('en-US', { year: 'numeric', month: 'long' });
   };
   
@@ -308,7 +308,7 @@ export default function SellerProfile() {
     <div className="w-full sm:container max-w-full sm:max-w-7xl mx-auto p-1 sm:p-6">
       {/* Back button */}
       <div className="flex items-center mb-4 sm:mb-6">
-        <Button variant="ghost" onClick={() => navigate(-1)} size="sm" className="sm:text-base">
+        <Button variant="ghost" onClick={() => navigate("/")} size="sm" className="sm:text-base">
           <ArrowLeft className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
           Back
         </Button>
@@ -319,7 +319,7 @@ export default function SellerProfile() {
         <div className="flex flex-col sm:flex-row sm:items-center">
           <div className="flex items-center">
             <Avatar className="h-16 w-16 sm:h-20 sm:w-20">
-              <AvatarImage src={seller.avatarUrl} />
+              <AvatarImage src={seller.avatarUrl || undefined} />
               <AvatarFallback className="text-xl">
                 {seller.name?.[0]?.toUpperCase() || 'S'}
               </AvatarFallback>
