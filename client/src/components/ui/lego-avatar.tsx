@@ -31,9 +31,9 @@ function hashString(str: string): number {
 }
 
 interface LegoAvatarProps {
-  name?: string;
-  username?: string;
-  src?: string;
+  name?: string | null;
+  username?: string | null;
+  src?: string | null;
   size?: "sm" | "md" | "lg" | "xl";
   className?: string;
   fallback?: React.ReactNode;
@@ -67,21 +67,28 @@ export function LegoAvatar({
     (name || username)?.split(' ')[0].charAt(0).toUpperCase() : 'U');
 
   return (
-    <Avatar className={`${sizeClasses[size]} ${className}`}>
+    <div className={`${sizeClasses[size]} ${className} rounded-full overflow-hidden relative flex items-center justify-center bg-yellow-300`}>
       {src ? (
-        <AvatarImage src={src} alt={name || username || "User"} />
+        <img src={src} alt={name || username || "User"} className="w-full h-full object-cover" />
       ) : (
-        <AvatarImage 
+        <img 
           src={minifigureHead} 
           alt={name || username || "User"} 
-          className="p-1 bg-yellow-300 object-contain"
+          className="p-1 object-contain h-full w-full"
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            target.style.display = 'none';
+            // Show fallback
+            const parent = target.parentElement;
+            if (parent) {
+              const fallbackEl = document.createElement('div');
+              fallbackEl.className = 'bg-yellow-300 text-yellow-800 font-bold w-full h-full flex items-center justify-center';
+              fallbackEl.textContent = typeof initials === 'string' ? initials : 'U';
+              parent.appendChild(fallbackEl);
+            }
+          }}
         />
       )}
-      <AvatarFallback 
-        className="bg-yellow-300 text-yellow-800 font-bold"
-      >
-        {initials}
-      </AvatarFallback>
-    </Avatar>
+    </div>
   );
 }
