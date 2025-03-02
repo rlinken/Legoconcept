@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { MessageSquare, ChevronDown, User, Settings, LogOut, Loader2, HelpCircle, Shield } from "lucide-react";
-import { LegoAvatar } from "@/components/ui/lego-avatar";
 import { GlobalSearch } from "@/components/search/global-search";
 import { NotificationCenter } from "@/components/notifications/notification-center";
 import { useAuth } from "@/hooks/use-auth";
@@ -80,12 +80,10 @@ export function Header() {
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" className="flex items-center" size="sm">
-                <LegoAvatar
-                  src={user?.avatarUrl || undefined}
-                  name={user?.name}
-                  username={user?.username}
-                  size="sm"
-                />
+                <Avatar className="w-8 h-8">
+                  <AvatarImage src={user?.avatarUrl || undefined} alt={user?.name || "User"} />
+                  <AvatarFallback>{user?.name ? user.name.split(' ')[0].charAt(0) : 'U'}</AvatarFallback>
+                </Avatar>
                 <ChevronDown className="h-4 w-4 text-neutral-500 ml-1 hidden md:inline-block" />
               </Button>
             </DropdownMenuTrigger>

@@ -20,7 +20,7 @@ import { useApp } from "@/context/AppContext";
 import { useLocation } from "wouter";
 import { Info, ShoppingCart, Tag, DollarSign, Truck, Star, StarHalf } from "lucide-react";
 import { LegoImage } from "@/components/ui/lego-image";
-import { LegoAvatar } from "@/components/ui/lego-avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 interface MarketplaceListingProps {
@@ -521,11 +521,10 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             <div className="flex flex-col gap-2">
               <div className="font-medium text-sm">Seller</div>
               <div className="flex items-center gap-2">
-                <LegoAvatar
-                  username={listing.seller.username}
-                  name={listing.seller.name}
-                  size="sm"
-                />
+                <Avatar className="w-8 h-8">
+                  <AvatarImage src={listing.seller.avatarUrl || undefined} alt={listing.seller.name || "Seller"} />
+                  <AvatarFallback>{listing.seller.name ? listing.seller.name.split(' ')[0].charAt(0) : 'S'}</AvatarFallback>
+                </Avatar>
                 <div>
                   <div className="text-sm font-medium">{listing.seller.name || listing.seller.username}</div>
                   <div className="flex items-center text-xs text-neutral-500">
