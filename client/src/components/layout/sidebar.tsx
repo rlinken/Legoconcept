@@ -72,6 +72,7 @@ export function Sidebar() {
             href="/trends" 
             icon={<BarChart2 className="text-xl" />} 
             active={location === "/trends"}
+            className="trends-nav"
           >
             Market Trends
           </NavItem>
@@ -79,6 +80,7 @@ export function Sidebar() {
             href="/transactions" 
             icon={<History className="text-xl" />} 
             active={location === "/transactions"}
+            className="transactions-nav"
           >
             Transaction History
           </NavItem>
@@ -94,6 +96,7 @@ export function Sidebar() {
             href="/alerts" 
             icon={<Bell className="text-xl" />} 
             active={location === "/alerts"}
+            className="alerts-nav"
           >
             Price Alerts
           </NavItem>

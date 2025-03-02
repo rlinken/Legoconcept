@@ -47,11 +47,20 @@ const tourSteps: Step[] = [
     ),
   },
   {
-    target: ".help-center-nav",
+    target: ".trends-nav",
     content: (
       <div>
-        <h3 className="font-bold mb-1">Help Center</h3>
-        <p>Access help resources, FAQs, and restart this tour anytime from here.</p>
+        <h3 className="font-bold mb-1">Market Trends</h3>
+        <p>View trending LEGO sets and market performance data to make informed investment decisions.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".transactions-nav",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Transaction History</h3>
+        <p>Track your buying and selling activity in one convenient location.</p>
       </div>
     ),
   },
@@ -61,6 +70,24 @@ const tourSteps: Step[] = [
       <div>
         <h3 className="font-bold mb-1">Watchlist</h3>
         <p>Keep track of LEGO sets you're interested in and monitor their prices.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".alerts-nav",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Price Alerts</h3>
+        <p>Set up notifications for when LEGO sets reach your target price points.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".help-center-nav",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Help Center</h3>
+        <p>Access help resources, FAQs, and restart this tour anytime from here.</p>
       </div>
     ),
   },
