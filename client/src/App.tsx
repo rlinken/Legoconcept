@@ -77,8 +77,10 @@ function App() {
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <AppProvider>
-            <Router />
-            <Toaster />
+            <StripeProvider>
+              <Router />
+              <Toaster />
+            </StripeProvider>
           </AppProvider>
         </AuthProvider>
       </QueryClientProvider>

@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState, lazy, Suspense } from "react";
 import { Card, CardContent } from "@/components/ui/card";
+import { PaymentForm } from "./payment-form";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { formatPrice } from "@/lib/utils";
@@ -208,41 +209,57 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             </div>
           </div>
           
-          <div className="bg-neutral-100 p-4 rounded-lg">
-            <div className="flex justify-between py-1">
-              <span>Item price:</span>
-              <span>{formatPrice(listing.price)}</span>
+          {/* Payment form section */}
+          {import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ? (
+            <div className="mt-4">
+              <h3 className="text-sm font-medium mb-3">Payment Information</h3>
+              <Suspense fallback={<div className="p-4 text-center">Loading payment form...</div>}>
+                <PaymentForm
+                  listing={listing}
+                  onSuccess={() => setShowBuyDialog(false)}
+                  onCancel={() => setShowBuyDialog(false)}
+                />
+              </Suspense>
             </div>
-            <div className="flex justify-between py-1">
-              <span>Platform fee:</span>
-              <span>{formatPrice(listing.price * 0.05)}</span>
-            </div>
-            <div className="flex justify-between py-1">
-              <span>Tax:</span>
-              <span>{formatPrice(listing.price * 0.08)}</span>
-            </div>
-            <div className="flex justify-between pt-2 border-t mt-1 font-bold">
-              <span>Total:</span>
-              <span>{formatPrice(listing.price * 1.13)}</span>
-            </div>
-          </div>
-          
-          <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:gap-0">
-            <Button 
-              variant="outline" 
-              onClick={() => setShowBuyDialog(false)} 
-              className="w-full sm:w-auto"
-            >
-              Cancel
-            </Button>
-            <Button 
-              className="bg-primary text-white hover:bg-primary/90 w-full sm:w-auto" 
-              onClick={handleBuy}
-              disabled={buyMutation.isPending}
-            >
-              {buyMutation.isPending ? "Processing..." : "Confirm Purchase"}
-            </Button>
-          </DialogFooter>
+          ) : (
+            <>
+              <div className="bg-neutral-100 p-4 rounded-lg">
+                <div className="flex justify-between py-1">
+                  <span>Item price:</span>
+                  <span>{formatPrice(listing.price)}</span>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span>Platform fee:</span>
+                  <span>{formatPrice(listing.price * 0.05)}</span>
+                </div>
+                <div className="flex justify-between py-1">
+                  <span>Tax:</span>
+                  <span>{formatPrice(listing.price * 0.08)}</span>
+                </div>
+                <div className="flex justify-between pt-2 border-t mt-1 font-bold">
+                  <span>Total:</span>
+                  <span>{formatPrice(listing.price * 1.13)}</span>
+                </div>
+              </div>
+              
+              <DialogFooter className="flex flex-col sm:flex-row gap-2 sm:gap-0">
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowBuyDialog(false)} 
+                  className="w-full sm:w-auto"
+                >
+                  Cancel
+                </Button>
+                <Button 
+                  className="bg-primary text-white hover:bg-primary/90 w-full sm:w-auto" 
+                  onClick={handleBuy}
+                  disabled={buyMutation.isPending}
+                >
+                  {buyMutation.isPending ? "Processing..." : "Confirm Purchase"}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
         </DialogContent>
       </Dialog>
       
