@@ -50,14 +50,14 @@ export function Header() {
   
   return (
     <header className="bg-white border-b border-neutral-300 sticky top-0 z-50">
-      <div className="container mx-auto px-2 md:px-4 py-2 flex items-center justify-between">
-        <div className="flex items-center">
+      <div className="container mx-auto px-2 md:px-4 py-3 flex items-center justify-between">
+        <div className="flex items-center min-w-[60px]">
           <Link href="/">
-            <div className="cursor-pointer">
-              <div className="hidden md:flex items-center">
+            <div className="cursor-pointer flex items-center">
+              <div className="hidden md:flex">
                 <span className="text-primary font-heading font-bold text-2xl">Brick<span className="text-black">Trax</span></span>
               </div>
-              <div className="md:hidden flex items-center">
+              <div className="md:hidden flex">
                 <span className="text-primary font-heading font-bold text-xl">BT</span>
               </div>
             </div>
@@ -65,11 +65,6 @@ export function Header() {
         </div>
         
         <div className="flex-1 max-w-xl mx-2 md:mx-4 hidden md:block">
-          <GlobalSearch />
-        </div>
-        
-        {/* Mobile search - shown only on mobile, full width under header */}
-        <div className="w-full absolute left-0 top-[56px] px-2 py-2 border-b border-neutral-200 md:hidden bg-white">
           <GlobalSearch />
         </div>
         
@@ -139,6 +134,11 @@ export function Header() {
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
+      </div>
+      
+      {/* Mobile search - shown only on mobile, full width under header */}
+      <div className="w-full px-3 py-2 border-t border-b border-neutral-200 md:hidden bg-white z-40">
+        <GlobalSearch />
       </div>
       
       {/* Profile Dialog */}
