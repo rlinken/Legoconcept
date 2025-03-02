@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/theme-provider";
 import { AppProvider } from "./context/AppContext";
 import { AuthProvider } from "@/hooks/use-auth";
+import { OnboardingProvider } from "./context/OnboardingContext";
 import { ProtectedRoute } from "@/lib/protected-route";
 import { StripeProvider } from "@/components/marketplace/stripe-provider";
 
