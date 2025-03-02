@@ -96,7 +96,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
       )}>
         {/* Clickable image area */}
         <div 
-          className={cn("overflow-hidden relative", isMobile ? "h-56" : "h-64")}
+          className={cn("overflow-hidden relative", isMobile ? "h-44" : "h-48")}
           onClick={handleViewDetails}
         >
           {/* Overlay with view details button on hover */}

@@ -293,13 +293,18 @@ export default function SetDetails() {
         <div className="grid md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-6">
           {/* Left column - Image */}
           <div className="flex items-center justify-center p-2 sm:p-4">
-            <div className="w-full max-w-md aspect-square rounded-lg overflow-hidden shadow-md">
-              <LegoImage 
-                src={set.imageUrl || ''} 
+            <div className="w-full max-w-xl aspect-square rounded-lg overflow-hidden shadow-md">
+              <img 
+                src={set.imageUrl || `https://img.bricklink.com/ItemImage/SN/0/${set.setNumber.split('-')[0]}.png`} 
                 alt={set.name} 
-                setNumber={set.setNumber}
-                size="lg"
-                className="bg-white"
+                className="w-full h-full object-contain bg-white"
+                onError={(e) => {
+                  const target = e.target as HTMLImageElement;
+                  // If the image fails to load, use the LEGO brick SVG
+                  target.onerror = null; // Prevent infinite loop
+                  // Use default image placeholder
+                  target.src = `https://placehold.co/600x600/f8fafc/94a3b8?text=${set.setNumber}`;
+                }}
               />
             </div>
           </div>
