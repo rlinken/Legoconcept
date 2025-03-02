@@ -20,11 +20,11 @@ export function LegoImage({ src, alt, setNumber, className = "", size = "md" }: 
   // Get base set number without any suffix (e.g., "71043-1" -> "71043")
   const baseSetNumber = setNumber.split('-')[0];
   
-  // Size classes mapping
+  // Size classes mapping - significantly increased sizes
   const sizeClasses = {
-    sm: "w-16 h-16",
-    md: "w-24 h-24",
-    lg: "w-full h-full max-w-md"
+    sm: "w-20 h-20",
+    md: "w-36 h-36",
+    lg: "w-full h-full max-w-full"
   };
   
   // Default LEGO brick SVG component - stacked blocks like the empty state image

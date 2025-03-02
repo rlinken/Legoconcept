@@ -96,7 +96,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
       )}>
         {/* Clickable image area */}
         <div 
-          className={cn("overflow-hidden relative", isMobile ? "h-44" : "h-48")}
+          className={cn("overflow-hidden relative", isMobile ? "h-56" : "h-64")}
           onClick={handleViewDetails}
         >
           {/* Overlay with view details button on hover */}
@@ -117,13 +117,22 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
           </div>
           
           {/* Image with improved handling */}
-          <div className="w-full h-full bg-neutral-100 flex items-center justify-center p-2">
-            <LegoImage 
+          <div className="w-full h-full bg-neutral-100 flex items-center justify-center relative">
+            <img 
               src={listing.legoSet.imageUrl} 
-              alt={listing.legoSet.name}
-              setNumber={listing.legoSet.setNumber}
-              size={isMobile ? "md" : "lg"}
-              className="max-h-full object-contain transition-transform duration-300 group-hover:scale-105"
+              alt={listing.legoSet.name} 
+              className="max-h-[90%] max-w-[90%] object-contain transition-transform duration-300 group-hover:scale-105"
+              onError={(e) => {
+                const target = e.target as HTMLImageElement;
+                // Try BrickLink as fallback
+                target.onerror = () => {
+                  // If BrickLink fails too, show placeholder
+                  target.onerror = null;
+                  target.src = `https://placehold.co/400x400/f8fafc/94a3b8?text=${listing.legoSet.setNumber}`;
+                };
+                const baseSetNumber = listing.legoSet.setNumber.split('-')[0];
+                target.src = `https://img.bricklink.com/ItemImage/SN/0/${baseSetNumber}.png`;
+              }}
             />
           </div>
         </div>
