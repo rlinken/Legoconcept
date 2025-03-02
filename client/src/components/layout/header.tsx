@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
-import { MessageSquare, ChevronDown, User, Settings, LogOut, Loader2 } from "lucide-react";
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { MessageSquare, ChevronDown, User, Settings, LogOut, Loader2, HelpCircle, Shield } from "lucide-react";
 import { GlobalSearch } from "@/components/search/global-search";
 import { NotificationCenter } from "@/components/notifications/notification-center";
 import { useAuth } from "@/hooks/use-auth";
@@ -102,6 +102,22 @@ export function Header() {
                   <span>Settings</span>
                 </DropdownMenuItem>
               </Link>
+              <Link href="/help">
+                <DropdownMenuItem>
+                  <HelpCircle className="mr-2 h-4 w-4" />
+                  <span>Help Center</span>
+                </DropdownMenuItem>
+              </Link>
+              {/* Show admin link based on username for now - can add role field to schema later */}
+              {user?.username === 'admin' && (
+                <Link href="/admin">
+                  <DropdownMenuItem>
+                    <Shield className="mr-2 h-4 w-4" />
+                    <span>Admin</span>
+                  </DropdownMenuItem>
+                </Link>
+              )}
+              <DropdownMenuSeparator />
               <DropdownMenuItem onClick={handleLogout} disabled={logoutMutation.isPending}>
                 {logoutMutation.isPending ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />

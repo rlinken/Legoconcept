@@ -7,10 +7,7 @@ import {
   BarChart2, 
   History, 
   Heart, 
-  Settings, 
-  HelpCircle,
-  Bell,
-  Shield
+  Bell
 } from "lucide-react";
 
 interface NavItemProps {
@@ -96,33 +93,7 @@ export function Sidebar() {
           </NavItem>
         </ul>
         
-        <div className="mt-auto">
-          <div className="border-t border-neutral-300 pt-4 mt-4">
-            <ul className="space-y-1">
-              <NavItem 
-                href="/settings" 
-                icon={<Settings className="text-xl" />} 
-                active={location === "/settings"}
-              >
-                Settings
-              </NavItem>
-              <NavItem 
-                href="/help" 
-                icon={<HelpCircle className="text-xl" />} 
-                active={location === "/help"}
-              >
-                Help Center
-              </NavItem>
-              <NavItem 
-                href="/admin" 
-                icon={<Shield className="text-xl" />} 
-                active={location === "/admin"}
-              >
-                Admin
-              </NavItem>
-            </ul>
-          </div>
-        </div>
+        {/* No items in the sidebar footer anymore - moved to dropdown menu */}
       </nav>
     </div>
   );

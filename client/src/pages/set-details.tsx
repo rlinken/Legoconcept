@@ -77,7 +77,7 @@ export default function SetDetails() {
     amazon: false
   });
   
-  // Track watchlist status to prevent infinite loops and properly toggle state
+  // Track watchlist status locally to prevent re-render loops
   const [isInWatchlist, setIsInWatchlist] = useState(false);
 
   // Fetch set data
@@ -98,15 +98,17 @@ export default function SetDetails() {
     enabled: !!set?.setNumber,
   });
   
-  // Check if set is in watchlist
-  const { data: watchlistStatus = { inWatchlist: false }, isLoading: isLoadingWatchlist } = useQuery<{ inWatchlist: boolean }>({
+  // Check if set is in watchlist - only run once when component mounts or when userId/setId changes
+  const { data: watchlistStatus, isLoading: isLoadingWatchlist } = useQuery<{ inWatchlist: boolean }>({
     queryKey: [`/api/watchlist/${userId}/${setId}`],
     enabled: !!setId && !!userId,
     // Using catch error retry false to handle expected 404s
     retry: false,
     gcTime: 0,
     // Using silence to avoid throwing errors on 404 which is expected here
-    throwOnError: false
+    throwOnError: false,
+    // Set initial data to prevent undefined state
+    initialData: { inWatchlist: false }
   });
   
   // Add to watchlist mutation
