@@ -279,7 +279,7 @@ export default function SetDetails() {
   }
 
   return (
-    <div className="container max-w-7xl mx-auto p-3 sm:p-6">
+    <div className="w-full sm:container max-w-full sm:max-w-7xl mx-auto p-1 sm:p-6">
       {/* Back button */}
       <div className="flex items-center mb-4 sm:mb-6">
         <Button variant="ghost" onClick={() => navigate("/")} size="sm" className="sm:text-base">
@@ -293,11 +293,11 @@ export default function SetDetails() {
         <div className="grid md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-6">
           {/* Left column - Image */}
           <div className="flex items-center justify-center p-2 sm:p-6">
-            <div className="w-full h-80 sm:h-96 md:h-[30rem] rounded-lg overflow-hidden shadow-md flex items-center justify-center bg-white">
+            <div className="w-full h-56 sm:h-80 md:h-96 rounded-lg overflow-hidden shadow-md flex items-center justify-center bg-white">
               <img 
                 src={set.imageUrl || `https://img.bricklink.com/ItemImage/SN/0/${set.setNumber.split('-')[0]}.png`} 
                 alt={set.name} 
-                className="max-w-full max-h-full object-contain"
+                className="max-w-[90%] max-h-[90%] object-contain"
                 onError={(e) => {
                   const target = e.target as HTMLImageElement;
                   // If the image fails to load, use the LEGO brick SVG
