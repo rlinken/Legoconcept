@@ -11,14 +11,34 @@ export type MilestoneType = {
   description: string;
 };
 
+// Storage key for persisting achieved milestones
+const STORAGE_KEY = 'bricktrax_achieved_milestones';
+
 /**
  * Hook that tracks collection milestones and notifies when they are reached
  */
 export function useCollectionMilestones(collection: CollectionItemWithDetails[]) {
   const [latestMilestone, setLatestMilestone] = useState<MilestoneType | null>(null);
-  const [achievedMilestones, setAchievedMilestones] = useState<Set<string>>(new Set());
+  
+  // Load previously achieved milestones from localStorage
+  const [achievedMilestones, setAchievedMilestones] = useState<Set<string>>(() => {
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      return stored ? new Set(JSON.parse(stored)) : new Set();
+    } catch (e) {
+      console.error('Failed to load achieved milestones from localStorage:', e);
+      return new Set();
+    }
+  });
   
   const clearLatestMilestone = () => setLatestMilestone(null);
+  
+  // Function to reset all milestone data (for testing purposes)
+  const resetMilestones = () => {
+    setAchievedMilestones(new Set());
+    setLatestMilestone(null);
+    localStorage.removeItem(STORAGE_KEY);
+  };
 
   useEffect(() => {
     if (!collection.length) return;
@@ -250,6 +270,14 @@ export function useCollectionMilestones(collection: CollectionItemWithDetails[])
       setAchievedMilestones(prev => {
         const newSet = new Set(prev);
         newSet.add(newlyAchievedMilestone.id);
+        
+        // Persist to localStorage
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(newSet)));
+        } catch (e) {
+          console.error('Failed to save achieved milestones to localStorage:', e);
+        }
+        
         return newSet;
       });
     }
@@ -258,6 +286,7 @@ export function useCollectionMilestones(collection: CollectionItemWithDetails[])
   return {
     latestMilestone,
     clearLatestMilestone,
+    resetMilestones,
     achievedMilestones: Array.from(achievedMilestones)
   };
 }

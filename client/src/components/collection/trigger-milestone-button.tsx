@@ -1,8 +1,9 @@
 import { Button } from "@/components/ui/button";
-import { Trophy } from "lucide-react";
+import { Trophy, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { MilestoneCelebration } from "./milestone-celebration";
-import { MilestoneType } from "@/hooks/use-collection-milestones";
+import { MilestoneType, useCollectionMilestones } from "@/hooks/use-collection-milestones";
+import { useToast } from "@/hooks/use-toast";
 
 interface TriggerMilestoneButtonProps {
   demoOnly?: boolean;
@@ -59,6 +60,8 @@ const DEMO_MILESTONES: MilestoneType[] = [
 ];
 
 export function TriggerMilestoneButton({ demoOnly = true, className = "" }: TriggerMilestoneButtonProps) {
+  const { toast } = useToast();
+  const { resetMilestones } = useCollectionMilestones([]);
   const [showMilestone, setShowMilestone] = useState(false);
   const [currentMilestone, setCurrentMilestone] = useState<MilestoneType | null>(null);
 
@@ -69,8 +72,17 @@ export function TriggerMilestoneButton({ demoOnly = true, className = "" }: Trig
     setShowMilestone(true);
   };
 
+  const handleResetMilestones = () => {
+    resetMilestones();
+    toast({
+      title: "Milestones Reset",
+      description: "All milestone progress has been reset for testing purposes.",
+      variant: "default"
+    });
+  };
+
   return (
-    <>
+    <div className="flex items-center gap-1">
       <Button
         onClick={triggerRandomMilestone}
         variant="outline"
@@ -81,12 +93,22 @@ export function TriggerMilestoneButton({ demoOnly = true, className = "" }: Trig
         <span className="text-xs">{demoOnly ? "Demo Milestone" : "Trigger Milestone"}</span>
       </Button>
 
+      <Button
+        onClick={handleResetMilestones}
+        variant="outline"
+        size="sm"
+        className="text-red-600 border-red-200 hover:bg-red-50"
+        title="Reset milestone progress"
+      >
+        <Trash2 className="h-4 w-4" />
+      </Button>
+
       {showMilestone && currentMilestone && (
         <MilestoneCelebration
           milestone={currentMilestone}
           onClose={() => setShowMilestone(false)}
         />
       )}
-    </>
+    </div>
   );
 }
