@@ -134,10 +134,11 @@ export default function SetDetails() {
       setId,
       userId: userId || 0,
       price: 0,
-      condition: '',
+      condition: 'used_complete', // Set a default condition
       description: '',
       status: 'active'
-    }
+    },
+    mode: 'onChange' // Validate on change to catch issues early
   });
   
   // Update form values when set data is loaded
@@ -824,7 +825,15 @@ export default function SetDetails() {
           </DialogHeader>
           
           <Form {...form}>
-            <form onSubmit={form.handleSubmit((data) => createListingMutation.mutate(data))} className="space-y-4">
+            <form onSubmit={form.handleSubmit((data) => {
+              console.log('Form data submitted:', data);
+              // Check for errors before submitting
+              if (Object.keys(form.formState.errors).length > 0) {
+                console.error('Form validation errors:', form.formState.errors);
+                return;
+              }
+              createListingMutation.mutate(data);
+            })} className="space-y-4">
               <FormField
                 control={form.control}
                 name="price"
@@ -894,7 +903,7 @@ export default function SetDetails() {
                             variant="outline" 
                             size="sm" 
                             className="h-auto py-1 text-xs"
-                            onClick={() => field.onChange(field.value + "Brand new, sealed box. Never opened.")}
+                            onClick={() => field.onChange((field.value ? field.value + " " : "") + "Brand new, sealed box. Never opened.")}
                           >
                             Sealed
                           </Button>
@@ -903,7 +912,7 @@ export default function SetDetails() {
                             variant="outline" 
                             size="sm" 
                             className="h-auto py-1 text-xs"
-                            onClick={() => field.onChange(field.value + "Complete set with original box and instructions. All pieces included.")}
+                            onClick={() => field.onChange((field.value ? field.value + " " : "") + "Complete set with original box and instructions. All pieces included.")}
                           >
                             Complete
                           </Button>
