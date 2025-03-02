@@ -45,9 +45,10 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
       if (listing.price < listing.legoSet.retailPrice) {
         const savings = ((listing.legoSet.retailPrice - listing.price) / listing.legoSet.retailPrice) * 100;
         return (
-          <Badge className="bg-green-100 text-green-700 border-none font-medium">
-            Save {savings.toFixed(0)}%
-          </Badge>
+          <span className="text-green-600 text-xs font-semibold flex items-center">
+            <Tag className="h-3 w-3 mr-0.5 text-green-600" />
+            {savings.toFixed(0)}% off
+          </span>
         );
       } 
     }
@@ -56,9 +57,10 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
       const savings = ((listing.legoSet.currentValue - listing.price) / listing.legoSet.currentValue) * 100;
       if (savings >= 5) { // Only show if it's a significant deal
         return (
-          <Badge className="bg-green-100 text-green-700 border-none font-medium">
+          <span className="text-green-600 text-xs font-semibold flex items-center">
+            <Tag className="h-3 w-3 mr-0.5 text-green-600" />
             {savings.toFixed(0)}% below market
-          </Badge>
+          </span>
         );
       }
     }
