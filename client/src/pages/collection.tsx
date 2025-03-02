@@ -9,7 +9,6 @@ import { RefreshCollectionButton } from "@/components/collection/refresh-collect
 import { BulkActionButtons } from "@/components/marketplace/bulk-action";
 import { MilestoneCelebration } from "@/components/collection/milestone-celebration";
 import { useCollectionMilestones } from "@/hooks/use-collection-milestones";
-import { TriggerMilestoneButton } from "@/components/collection/trigger-milestone-button";
 import { Button } from "@/components/ui/button";
 import { Plus, FileUp, CheckCheck, Trash2, Tag, Package, UserRound, Loader2 } from "lucide-react";
 import { CollectionItemStatus, SortOption } from "@/lib/types";
@@ -323,7 +322,6 @@ export default function Collection() {
                   collectionType="sets"
                   className="border-neutral-300 mr-1"
                 />
-                <TriggerMilestoneButton className="mr-1" />
                 <Button 
                   onClick={() => setShowImportDialog(true)}
                   variant="outline"
