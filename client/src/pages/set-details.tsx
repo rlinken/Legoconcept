@@ -29,6 +29,7 @@ import {
   Users,
   Star,
   Download,
+  MessageSquare,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -589,11 +590,56 @@ export default function SetDetails() {
                   <div className="flex-1 space-y-2">
                     {/* Get the best price from available marketplace listings */}
                     {marketListings.length > 0 && (
-                      <div className="mb-2">
+                      <div className="mb-4">
                         <p className="text-sm text-neutral-500">Available from:</p>
                         <p className="text-xl font-semibold text-primary">
                           {formatPrice(marketListings[0].price)}
                         </p>
+                        
+                        {/* Seller information */}
+                        <div className="mt-2 pt-2 border-t border-gray-100">
+                          <div className="flex items-center space-x-2">
+                            <Avatar className="h-8 w-8">
+                              <AvatarImage src={(marketListings[0] as any).seller?.avatarUrl} />
+                              <AvatarFallback className="bg-primary/10 text-primary font-medium text-xs">
+                                {(marketListings[0] as any).seller?.name?.[0]?.toUpperCase() || 'S'}
+                              </AvatarFallback>
+                            </Avatar>
+                            <div>
+                              <div className="flex items-center">
+                                <p className="text-sm font-medium">
+                                  {(marketListings[0] as any).seller?.name || 'BrickTrax Seller'}
+                                </p>
+                                {(marketListings[0] as any).seller?.isSeller && (
+                                  <Badge variant="outline" className="ml-2 text-xs bg-blue-50 border-blue-200 text-blue-600">Verified</Badge>
+                                )}
+                              </div>
+                              <div className="flex items-center mt-0.5">
+                                {/* Seller rating - 5 star system */}
+                                <div className="flex items-center">
+                                  {[1, 2, 3, 4, 5].map((star) => (
+                                    <Star 
+                                      key={star}
+                                      className={`h-3 w-3 ${
+                                        star <= 4.5 ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+                                      }`}
+                                    />
+                                  ))}
+                                  <span className="ml-1 text-xs text-neutral-500">
+                                    4.5 (24 reviews)
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                          <Button 
+                            variant="link" 
+                            className="text-xs px-0 h-6 mt-1 text-primary" 
+                            onClick={() => navigate(`/seller/${(marketListings[0] as any).seller?.id}`)}
+                          >
+                            View seller profile
+                          </Button>
+                        </div>
                       </div>
                     )}
                     <div className="flex items-center space-x-2">
@@ -667,7 +713,27 @@ export default function SetDetails() {
                         </Button>
                       )}
                     </div>
-                    <Button variant="ghost" className="w-full text-primary text-sm" size="sm">
+                    <Button 
+                      variant="ghost" 
+                      className="w-full text-primary text-sm" 
+                      size="sm"
+                      onClick={() => {
+                        if (!user) {
+                          toast({
+                            title: "Authentication required",
+                            description: "Please log in to contact the seller",
+                          });
+                          navigate("/auth");
+                          return;
+                        }
+                        
+                        const bestListing = marketListings.length > 0 ? marketListings[0] : null;
+                        if (bestListing) {
+                          navigate(`/messaging?new=1&setId=${setId}&sellerId=${(bestListing as any).seller?.id}`);
+                        }
+                      }}
+                    >
+                      <MessageSquare className="mr-1 h-3 w-3" />
                       Contact Seller
                     </Button>
                   </div>

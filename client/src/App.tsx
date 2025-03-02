@@ -14,6 +14,7 @@ import Collection from "@/pages/collection";
 import Marketplace from "@/pages/marketplace";
 import Trends from "@/pages/trends";
 import SetDetails from "@/pages/set-details";
+import SellerProfile from "@/pages/seller-profile";
 import Watchlist from "@/pages/watchlist";
 import Alerts from "@/pages/alerts";
 import Admin from "@/pages/admin";
@@ -55,6 +56,7 @@ function ProtectedLayout() {
         <Route path="/messaging" component={MessagingPage} />
         <Route path="/transactions" component={TransactionHistory} />
         <Route path="/set/:id" component={SetDetails} />
+        <Route path="/seller/:id" component={SellerProfile} />
         <Route path="/admin" component={Admin} />
         <Route path="/profile" component={ProfilePage} />
         <Route path="/help" component={HelpCenter} />
