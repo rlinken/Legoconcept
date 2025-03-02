@@ -115,7 +115,7 @@ export default function Alerts() {
         </TabsContent>
       </Tabs>
       
-      <Card>
+      <Card className="mb-20 md:mb-4">
         <CardHeader>
           <CardTitle className="flex items-center">
             <Settings className="mr-2 h-5 w-5" />

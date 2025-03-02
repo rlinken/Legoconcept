@@ -161,7 +161,7 @@ export default function Watchlist() {
       )}
       
       {/* Price Alert section */}
-      <Card>
+      <Card className="mb-20 md:mb-4">
         <CardHeader>
           <CardTitle className="text-lg flex items-center">
             <AlertTriangle className="h-5 w-5 mr-2 text-amber-500" />

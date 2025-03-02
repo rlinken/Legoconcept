@@ -31,7 +31,7 @@ function MainLayout({ children }: { children: React.ReactNode }) {
       <Header />
       <div className="flex flex-1">
         <Sidebar />
-        <main className="flex-1 p-4">
+        <main className="flex-1 p-4 pb-24 md:pb-4">
           {children}
         </main>
       </div>
