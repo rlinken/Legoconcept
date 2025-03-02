@@ -39,6 +39,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { LegoImage } from "@/components/ui/lego-image";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 
 // Schema for payment form
 const paymentFormSchema = z.object({
