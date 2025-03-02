@@ -389,27 +389,39 @@ const alertsTourSteps: Step[] = [
  * @returns The appropriate tour steps for the current page
  */
 const getTourStepsByPath = (path: string): Step[] => {
+  // Normalize the path for consistent matching
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  console.log("Getting tour steps for normalized path:", normalizedPath);
+  
   // Default to main tour steps
-  if (!path || path === '/' || path === '') {
+  if (!normalizedPath || normalizedPath === '/' || normalizedPath === '') {
+    console.log("Using main tour steps");
     return mainTourSteps;
   }
   
   // Check for specific page paths and return the appropriate steps
-  if (path.includes('/collection')) {
+  if (normalizedPath.includes('/collection')) {
+    console.log("Using collection tour steps");
     return collectionTourSteps;
-  } else if (path.includes('/marketplace')) {
+  } else if (normalizedPath.includes('/marketplace')) {
+    console.log("Using marketplace tour steps");
     return marketplaceTourSteps;
-  } else if (path.includes('/trends')) {
+  } else if (normalizedPath.includes('/trends')) {
+    console.log("Using trends tour steps");
     return trendsTourSteps;
-  } else if (path.includes('/transaction-history') || path.includes('/transactions')) {
+  } else if (normalizedPath.includes('/transaction-history') || normalizedPath.includes('/transactions')) {
+    console.log("Using transactions tour steps");
     return transactionsTourSteps;
-  } else if (path.includes('/watchlist')) {
+  } else if (normalizedPath.includes('/watchlist')) {
+    console.log("Using watchlist tour steps");
     return watchlistTourSteps;
-  } else if (path.includes('/alerts')) {
+  } else if (normalizedPath.includes('/alerts')) {
+    console.log("Using alerts tour steps");
     return alertsTourSteps;
   }
   
   // Fallback to main tour
+  console.log("No specific tour found, using main tour steps as fallback");
   return mainTourSteps;
 };
 
@@ -424,30 +436,52 @@ export function AppTour({ forceStart = false, onComplete, specificPage }: AppTou
   const { toast } = useToast();
   // Get the current path
   const [currentPath] = useLocation();
-  const [run, setRun] = useState(false);
+  // Initialize run state based on forceStart prop
+  const [run, setRun] = useState(forceStart);
   const [stepIndex, setStepIndex] = useState(0);
   
   // Determine which tour steps to use based on specificPage prop or current path
   const activePath = specificPage || currentPath;
+  
   // Get steps based on the current path
-  const [steps] = useState<Step[]>(() => {
-    return getTourStepsByPath(activePath);
+  const [steps, setSteps] = useState<Step[]>(() => {
+    const matchedSteps = getTourStepsByPath(activePath);
+    console.log(`Getting tour steps for path "${activePath}". Found ${matchedSteps.length} steps.`);
+    return matchedSteps;
   });
+  
+  // Update steps when specificPage changes
+  useEffect(() => {
+    if (specificPage) {
+      const newSteps = getTourStepsByPath(specificPage);
+      console.log(`Updating tour steps for specific page "${specificPage}". Found ${newSteps.length} steps.`);
+      setSteps(newSteps);
+    }
+  }, [specificPage]);
 
   // Check if it's the user's first time on the platform
   useEffect(() => {
-    if (!user) return;
+    if (!user) {
+      console.log("No user found, tour will not run automatically");
+      return;
+    }
     
-    const hasCompletedTour = localStorage.getItem(`tour_completed_${user.id}`);
-    const isFirstLogin = sessionStorage.getItem('new_user_login');
-    
-    if ((isFirstLogin && !hasCompletedTour) || forceStart) {
-      // Small delay to ensure the UI is fully loaded
-      const timer = setTimeout(() => {
-        setRun(true);
-      }, 1000);
+    // Only handle the automatic tour logic if not forced to start
+    if (!forceStart) {
+      const hasCompletedTour = localStorage.getItem(`tour_completed_${user.id}`);
+      const isFirstLogin = sessionStorage.getItem('new_user_login');
       
-      return () => clearTimeout(timer);
+      if (isFirstLogin && !hasCompletedTour) {
+        console.log("First-time user detected, starting tour automatically");
+        // Small delay to ensure the UI is fully loaded
+        const timer = setTimeout(() => {
+          setRun(true);
+        }, 1000);
+        
+        return () => clearTimeout(timer);
+      }
+    } else {
+      console.log("Tour forced to start with forceStart=true");
     }
   }, [user, forceStart]);
 
@@ -455,7 +489,7 @@ export function AppTour({ forceStart = false, onComplete, specificPage }: AppTou
     const { status, index, type, action } = data;
     
     // For debugging
-    console.log('Joyride callback:', { status, type, action, index });
+    console.log('Joyride callback:', { status, type, action, index, stepsLength: steps.length });
     
     // Update the step index
     if (type === 'step:after' && index < steps.length - 1) {
@@ -467,7 +501,9 @@ export function AppTour({ forceStart = false, onComplete, specificPage }: AppTou
     const isFinishingTour = status === STATUS.FINISHED || 
                            status === STATUS.SKIPPED ||
                            (isLastStep && type === 'step:after') ||
-                           (isLastStep && action === ACTIONS.NEXT);
+                           (isLastStep && action === ACTIONS.NEXT) ||
+                           // Handle edge case where there's only one step
+                           (steps.length === 1 && action === ACTIONS.CLOSE);
     
     // Handling tour completion
     if (isFinishingTour) {
@@ -608,10 +644,28 @@ export function PageTourButton({
   variant = "outline" 
 }: PageTourButtonProps) {
   const [tourRunning, setTourRunning] = useState(false);
+  const { user } = useAuth();
   
   const handleStartTour = () => {
+    // Ensure we have a valid path with proper formatting
+    const normalizedPath = pagePath.startsWith('/') ? pagePath : `/${pagePath}`;
+    
+    console.log("Starting page-specific tour for path:", normalizedPath);
+    
+    // First, make sure any existing tours are closed
+    localStorage.removeItem(`tour_running`);
+    
+    // Set flag to start the tour
     setTourRunning(true);
   };
+  
+  // Make sure we show debug info
+  useEffect(() => {
+    if (tourRunning) {
+      console.log("Tour button activated for path:", pagePath);
+      console.log("Available steps:", getTourStepsByPath(pagePath));
+    }
+  }, [tourRunning, pagePath]);
   
   return (
     <>
@@ -625,11 +679,14 @@ export function PageTourButton({
         <span>{buttonText}</span>
       </Button>
       
-      {tourRunning && (
+      {tourRunning && user && (
         <AppTour 
           forceStart={true} 
           specificPage={pagePath}
-          onComplete={() => setTourRunning(false)}
+          onComplete={() => {
+            console.log("Page tour completed");
+            setTourRunning(false);
+          }}
         />
       )}
     </>
