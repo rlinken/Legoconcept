@@ -6,6 +6,7 @@ import { AddSetDialog } from "@/components/collection/add-set-dialog";
 import { AddMinifigureDialog } from "@/components/collection/add-minifigure-dialog";
 import { ImportCsvDialog } from "@/components/collection/import-csv-dialog";
 import { RefreshCollectionButton } from "@/components/collection/refresh-collection-button";
+import { BulkActionButtons } from "@/components/marketplace/bulk-action";
 import { MilestoneCelebration } from "@/components/collection/milestone-celebration";
 import { useCollectionMilestones } from "@/hooks/use-collection-milestones";
 import { TriggerMilestoneButton } from "@/components/collection/trigger-milestone-button";
@@ -412,31 +413,14 @@ export default function Collection() {
                 <div className="flex items-center flex-wrap gap-3">
                   {selectedItems.length > 0 && (
                     <div className="flex items-center gap-2">
-                      <span className="text-sm text-neutral-500">
-                        {selectedItems.length} selected
-                      </span>
+                      <BulkActionButtons 
+                        selectedItems={selectedItems} 
+                        onComplete={() => setSelectedItems([])} 
+                      />
                       <Button
                         variant="outline"
                         size="sm"
-                        className="text-green-600 border-green-200 hover:bg-green-50"
-                        onClick={() => handleBulkForSale(true)}
-                      >
-                        <Tag className="mr-1 h-3 w-3" />
-                        Mark For Sale
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="text-blue-600 border-blue-200 hover:bg-blue-50"
-                        onClick={() => handleBulkForSale(false)}
-                      >
-                        <CheckCheck className="mr-1 h-3 w-3" />
-                        Mark Not For Sale
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="text-red-600 border-red-200 hover:bg-red-50"
+                        className="text-red-600 border-red-200 hover:bg-red-50 h-9 px-3"
                         onClick={handleBulkDelete}
                       >
                         <Trash2 className="mr-1 h-3 w-3" />
