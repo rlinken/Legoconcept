@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useRoute } from "wouter";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
-import { LegoSet, User, MarketListing, WatchlistItem, insertMarketListingSchema, MarketListingWithDetails } from "@shared/schema";
+import { LegoSet, User, MarketListing, WatchlistItem, insertMarketListingSchema, MarketListingWithDetails, CollectionItemWithDetails } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
 import { formatPrice, formatGrowthPercentage, createLegoImageFallbackChain } from "@/lib/utils";
@@ -174,6 +174,15 @@ export default function SetDetails() {
     queryKey: [`/api/marketplace/set/${setId}`],
     enabled: !!setId,
   });
+  
+  // Fetch user's collection to check if they own this set
+  const { data: userCollection = [] } = useQuery<CollectionItemWithDetails[]>({
+    queryKey: [`/api/collections/${userId}`],
+    enabled: !!userId,
+  });
+  
+  // Check if the user owns this set
+  const userOwnsSet = userCollection.some(item => item.setId === setId);
 
   // Fetch price history for this set
   const { data: priceHistory = [] } = useQuery<PricePoint[]>({
@@ -436,8 +445,8 @@ export default function SetDetails() {
 
             <div className="flex space-x-4 mt-auto">
               {/* Check if the set is in the user's collection */}
-              {/* If viewing from "My Collection" context, always show List For Sale button */}
-              {(window.location.href.includes('/collection/') || window.location.pathname === '/') ? (
+              {/* Always show List For Sale button if the user owns this set */}
+              {user && userId && userOwnsSet ? (
                 // Show List For Sale button when viewing from My Collection
                 <div className="flex items-center space-x-2 flex-1">
                   <Button 
@@ -576,16 +585,35 @@ export default function SetDetails() {
                     </Button>
                   </div>
                 ) : (
-                  // Show no listings available message
+                  // Show no listings available but with an Add Listing option
                   <div className="flex items-center space-x-2 flex-1">
-                    <Button 
-                      className="flex-1" 
-                      variant="outline" 
-                      size="sm"
-                      disabled
-                    >
-                      No Listings Available
-                    </Button>
+                    {/* Check if user owns this set in their collection */}
+                    {userCollection.some(item => item.setId === setId) ? (
+                      <Button 
+                        className="flex-1" 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => {
+                          setShowListingDialog(true);
+                          toast({
+                            title: "Create Listing",
+                            description: "Opening the listing dialog...",
+                          });
+                        }}
+                      >
+                        <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
+                        List This Set For Sale
+                      </Button>
+                    ) : (
+                      <Button 
+                        className="flex-1" 
+                        variant="outline" 
+                        size="sm"
+                        disabled
+                      >
+                        No Listings Available
+                      </Button>
+                    )}
                     
                     {/* Watchlist button as an icon only */}
                     {userId ? (
