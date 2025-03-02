@@ -57,7 +57,7 @@ const formSchema = z.object({
   purchaseDate: z.date(),
   condition: z.string().min(1, "Please select a condition"),
   forSale: z.boolean(),
-  askingPrice: z.number().optional(),
+  askingPrice: z.number().optional().or(z.undefined()),
   notes: z.string().optional(),
 });
 
@@ -200,7 +200,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col p-0 w-[95vw]">
+      <DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col p-0 w-[90vw] max-w-[95vw]">
         <DialogHeader className="p-6 pb-2">
           <DialogTitle>Add Set to Collection</DialogTitle>
           <DialogDescription>
@@ -242,7 +242,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
 
                   {/* Display search results with improved mobile accessibility */}
                   {searchTerm.length > 2 && !selectedSet && (
-                    <div className="mt-2 max-h-60 md:max-h-40 overflow-y-auto border rounded-md absolute z-50 left-0 right-0 bg-white shadow-lg">
+                    <div className="mt-2 max-h-[50vh] overflow-y-auto border rounded-md absolute z-50 left-0 right-0 bg-white shadow-lg">
                       {isSearching ? (
                         <div className="p-4 text-sm text-neutral-500 text-center">Searching...</div>
                       ) : searchResults.length === 0 ? (
@@ -255,18 +255,26 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                               className="p-3 hover:bg-neutral-100 active:bg-neutral-200 cursor-pointer"
                               onClick={() => handleSetSelection(set)}
                             >
-                              <div className="flex items-center">
-                                <div className="w-12 h-12 mr-3 flex-shrink-0">
-                                  <img
-                                    src={set.imageUrl}
-                                    alt={set.name}
-                                    className="w-full h-full object-cover rounded"
-                                  />
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center min-w-0 flex-1">
+                                  <div className="w-10 h-10 mr-3 flex-shrink-0">
+                                    <img
+                                      src={set.imageUrl}
+                                      alt={set.name}
+                                      className="w-full h-full object-cover rounded"
+                                    />
+                                  </div>
+                                  <div className="min-w-0 flex-1">
+                                    <div className="font-medium text-sm truncate">{set.name}</div>
+                                    <div className="text-xs text-neutral-500">
+                                      {set.setNumber} · {set.theme}
+                                    </div>
+                                  </div>
                                 </div>
-                                <div className="min-w-0 flex-1">
-                                  <div className="font-medium text-sm truncate">{set.name}</div>
-                                  <div className="text-xs text-neutral-500">
-                                    {set.setNumber} · {set.theme}
+                                <div className="text-right ml-2">
+                                  <div className="font-semibold text-sm">${set.currentValue}</div>
+                                  <div className="text-xs text-amber-600 font-medium">
+                                    {set.isRetired ? "Retired" : "Available"}
                                   </div>
                                 </div>
                               </div>
@@ -280,19 +288,26 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                   {/* Display selected set */}
                   {selectedSet && (
                     <div className="mt-2 border rounded-md p-2">
-                      <div className="flex items-center">
-                        <div className="w-12 h-12 mr-3">
-                          <img
-                            src={selectedSet.imageUrl}
-                            alt={selectedSet.name}
-                            className="w-full h-full object-cover rounded"
-                          />
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center min-w-0 flex-1">
+                          <div className="w-10 h-10 mr-3 flex-shrink-0">
+                            <img
+                              src={selectedSet.imageUrl}
+                              alt={selectedSet.name}
+                              className="w-full h-full object-cover rounded"
+                            />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="font-medium text-sm truncate">{selectedSet.name}</div>
+                            <div className="text-xs text-neutral-500">
+                              {selectedSet.setNumber} · {selectedSet.theme}
+                            </div>
+                          </div>
                         </div>
-                        <div>
-                          <div className="font-medium">{selectedSet.name}</div>
-                          <div className="text-sm text-neutral-500">
-                            {selectedSet.setNumber} · {selectedSet.theme} · 
-                            {selectedSet.isRetired ? " Retired" : " Available"}
+                        <div className="text-right ml-2">
+                          <div className="font-semibold text-sm">${selectedSet.currentValue}</div>
+                          <div className="text-xs text-amber-600 font-medium">
+                            {selectedSet.isRetired ? "Retired" : "Available"}
                           </div>
                         </div>
                       </div>
