@@ -231,7 +231,7 @@ export function NewConversation({
           <DialogHeader>
             <DialogTitle>New Conversation</DialogTitle>
             <DialogDescription>
-              Start a conversation with another BrickVest user
+              Start a conversation with another BrickTrax user
             </DialogDescription>
           </DialogHeader>
           

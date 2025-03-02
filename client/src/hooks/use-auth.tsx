@@ -70,7 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       queryClient.setQueryData(["/api/user"], user);
       toast({
         title: "Registration successful",
-        description: `Welcome to BrickVest, ${user.username}!`,
+        description: `Welcome to BrickTrax, ${user.username}!`,
       });
     },
     onError: (error: Error) => {
