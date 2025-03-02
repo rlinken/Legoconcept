@@ -22,8 +22,8 @@ export function LegoImage({ src, alt, setNumber, className = "", size = "md" }: 
   
   // Size classes mapping
   const sizeClasses = {
-    sm: "w-10 h-10",
-    md: "w-16 h-16",
+    sm: "w-16 h-16",
+    md: "w-24 h-24",
     lg: "w-full h-full max-w-md"
   };
   
