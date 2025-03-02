@@ -1389,6 +1389,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         bio: req.body.bio,
         dreamLego: req.body.dreamLego,
         firstLego: req.body.firstLego,
+        avatarUrl: req.body.avatarUrl,
       });
       
       if (!updatedUser) {

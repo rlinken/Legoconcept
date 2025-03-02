@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -11,9 +11,10 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { User } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
-import { AlertCircle, Loader2 } from "lucide-react";
+import { AlertCircle, Loader2, Upload } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useAuth } from "@/hooks/use-auth";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 // Form schema
 const profileSchema = z.object({
@@ -23,6 +24,7 @@ const profileSchema = z.object({
   bio: z.string().max(500, "Bio must be less than 500 characters").optional(),
   dreamLego: z.string().max(100, "Dream LEGO must be less than 100 characters").optional(),
   firstLego: z.string().max(100, "First LEGO must be less than 100 characters").optional(),
+  avatarUrl: z.string().url("Must be a valid URL").optional(),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -31,6 +33,8 @@ export function ProfileEditor() {
   const { toast } = useToast();
   const { user } = useAuth();
   const [error, setError] = useState<string | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   
   // Fetch the current user data
   const { data: userData, isLoading: isLoadingUser, error: userError } = useQuery<User>({
@@ -42,6 +46,13 @@ export function ProfileEditor() {
     },
   });
 
+  // Initialize avatar URL state from user data when it loads
+  useEffect(() => {
+    if (userData?.avatarUrl) {
+      setAvatarUrl(userData.avatarUrl);
+    }
+  }, [userData]);
+
   // Prepare the form
   const form = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -52,6 +63,7 @@ export function ProfileEditor() {
       bio: userData?.bio || "",
       dreamLego: userData?.dreamLego || "",
       firstLego: userData?.firstLego || "",
+      avatarUrl: userData?.avatarUrl || "",
     },
     // Update form values when user data is loaded
     values: userData ? {
@@ -61,6 +73,7 @@ export function ProfileEditor() {
       bio: userData.bio || "",
       dreamLego: userData.dreamLego || "",
       firstLego: userData.firstLego || "",
+      avatarUrl: userData.avatarUrl || "",
     } : undefined,
   });
 
@@ -154,6 +167,41 @@ export function ProfileEditor() {
         
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            {/* Avatar upload */}
+            <div className="flex flex-col items-center space-y-4 mb-4">
+              <Avatar className="w-24 h-24">
+                <AvatarImage src={avatarUrl || undefined} alt={userData?.name || "User"} />
+                <AvatarFallback>{userData?.name ? userData.name.charAt(0).toUpperCase() : "U"}</AvatarFallback>
+              </Avatar>
+              
+              <FormField
+                control={form.control}
+                name="avatarUrl"
+                render={({ field }) => (
+                  <FormItem className="w-full">
+                    <FormLabel>Profile Picture</FormLabel>
+                    <FormControl>
+                      <div className="flex space-x-2">
+                        <Input
+                          placeholder="Enter image URL"
+                          {...field}
+                          value={field.value || ""}
+                          onChange={(e) => {
+                            field.onChange(e);
+                            setAvatarUrl(e.target.value);
+                          }}
+                        />
+                      </div>
+                    </FormControl>
+                    <FormDescription>
+                      Enter a URL for your profile picture.
+                    </FormDescription>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            
             <FormField
               control={form.control}
               name="name"

@@ -13,6 +13,7 @@ export const users = pgTable("users", {
   bio: text("bio"),
   dreamLego: text("dream_lego"),
   firstLego: text("first_lego"),
+  avatarUrl: text("avatar_url"),
   isAdmin: boolean("is_admin").default(false).notNull(),
 });
 
@@ -137,6 +138,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
   bio: true,
   dreamLego: true,
   firstLego: true,
+  avatarUrl: true,
 });
 
 export const insertLegoSetSchema = createInsertSchema(legoSets).pick({
