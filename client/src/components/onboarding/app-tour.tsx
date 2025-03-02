@@ -3,6 +3,7 @@ import Joyride, { CallBackProps, STATUS, Step } from "react-joyride";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
+import { HelpCircle } from "lucide-react";
 
 // Define the tour steps
 const tourSteps: Step[] = [
@@ -28,7 +29,7 @@ const tourSteps: Step[] = [
     disableBeacon: true,
   },
   {
-    target: ".collection-link",
+    target: ".collection-nav",
     content: (
       <div>
         <h3 className="font-bold mb-1">Your Collection</h3>
@@ -37,7 +38,7 @@ const tourSteps: Step[] = [
     ),
   },
   {
-    target: ".marketplace-link",
+    target: ".marketplace-nav",
     content: (
       <div>
         <h3 className="font-bold mb-1">Marketplace</h3>
@@ -46,20 +47,20 @@ const tourSteps: Step[] = [
     ),
   },
   {
-    target: ".watchlist-link",
+    target: ".help-center-nav",
     content: (
       <div>
-        <h3 className="font-bold mb-1">Watchlist</h3>
-        <p>Keep track of LEGO sets you're interested in and monitor their prices.</p>
+        <h3 className="font-bold mb-1">Help Center</h3>
+        <p>Access help resources, FAQs, and restart this tour anytime from here.</p>
       </div>
     ),
   },
   {
-    target: ".trends-link",
+    target: ".watchlist-nav",
     content: (
       <div>
-        <h3 className="font-bold mb-1">Trends</h3>
-        <p>Analyze market trends and investment opportunities in the LEGO market.</p>
+        <h3 className="font-bold mb-1">Watchlist</h3>
+        <p>Keep track of LEGO sets you're interested in and monitor their prices.</p>
       </div>
     ),
   },
@@ -227,11 +228,12 @@ export function StartTourButton() {
     <>
       <Button 
         onClick={handleStartTour} 
-        variant="outline"
-        size="sm"
-        className="flex items-center gap-2"
+        variant="default"
+        size="default"
+        className="flex items-center gap-2 w-full"
       >
-        <span>Start Tour</span>
+        <HelpCircle className="h-4 w-4" />
+        <span>Start Platform Tour</span>
       </Button>
       
       {tourRunning && (

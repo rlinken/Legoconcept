@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MessageCircleQuestion, Mail, ArrowRight, Search, ShieldCheck, Package, Banknote, CreditCard, HelpCircle, Truck, RefreshCcw, AlertCircle, CheckCircle } from "lucide-react";
+import { StartTourButton } from "@/components/onboarding/app-tour";
 
 export default function HelpCenter() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -83,6 +84,21 @@ export default function HelpCenter() {
                   Contact Support
                 </Button>
               </nav>
+            </CardContent>
+          </Card>
+          
+          <Card className="mt-4">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center">
+                <HelpCircle className="h-4 w-4 mr-2 text-primary" />
+                Platform Tour
+              </CardTitle>
+              <CardDescription>
+                New to BrickTrax? Take a guided tour
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <StartTourButton />
             </CardContent>
           </Card>
           

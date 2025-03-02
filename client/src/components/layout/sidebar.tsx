@@ -86,6 +86,7 @@ export function Sidebar() {
             href="/watchlist" 
             icon={<Heart className="text-xl" />} 
             active={location === "/watchlist"}
+            className="watchlist-nav"
           >
             Watchlist
           </NavItem>
