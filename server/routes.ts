@@ -740,6 +740,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(listing);
   });
 
+  // POST /api/marketplace - Create a new marketplace listing directly
+  app.post("/api/marketplace", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.status(401).json({ message: "Authentication required" });
+    }
+    
+    try {
+      const { setId, userId, price, condition, description, status } = req.body;
+      
+      // Validate that the user making the request is the same as in the payload
+      if (req.user.id !== userId) {
+        return res.status(403).json({ message: "Unauthorized: You can only create listings for your own account" });
+      }
+      
+      // Check if the user has this set in their collection
+      const userCollection = await storage.getUserCollections(userId);
+      const collectionItem = userCollection.find(item => item.setId === setId);
+      
+      if (!collectionItem) {
+        return res.status(400).json({ message: "You must add this set to your collection before listing it" });
+      }
+      
+      // Check if there's already a listing for this set by this user
+      const allListings = await storage.getMarketListings();
+      const existingListing = allListings.find(listing => 
+        listing.userId === userId && listing.setId === setId
+      );
+      
+      if (existingListing) {
+        // Update the existing listing instead
+        const updatedListing = await storage.updateMarketListing(existingListing.id, {
+          price,
+          condition,
+          status: status || "active"
+        });
+        
+        // Update the collection item to mark as for sale with the new price
+        await storage.updateUserCollection(collectionItem.id, {
+          forSale: true,
+          askingPrice: price
+        });
+        
+        return res.status(200).json(updatedListing);
+      }
+      
+      // Create a new listing
+      const listing = await storage.createMarketListing({
+        collectionId: collectionItem.id,
+        userId,
+        setId,
+        price,
+        condition,
+        status: status || "active"
+      });
+      
+      // Update collection to mark as for sale
+      await storage.updateUserCollection(collectionItem.id, {
+        forSale: true,
+        askingPrice: price
+      });
+      
+      res.status(201).json(listing);
+    } catch (error) {
+      console.error("Error creating marketplace listing:", error);
+      res.status(500).json({ message: "Failed to create listing" });
+    }
+  });
+  
   // POST /api/marketplace/:collectionId - Create a marketplace listing from a collection item
   app.post("/api/marketplace/:collectionId", async (req, res) => {
     const collectionId = parseInt(req.params.collectionId);
