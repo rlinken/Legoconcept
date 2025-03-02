@@ -218,10 +218,11 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                     <Input
                       type="text"
                       placeholder="e.g. 21327 or LEGO Ideas Typewriter"
-                      className="pl-10"
+                      className="pl-10 text-black dark:text-white"
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
                       disabled={!!selectedSet}
+                      autoComplete="off"
                     />
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-neutral-400 h-4 w-4" />
                     {selectedSet && (
@@ -312,7 +313,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                             step="0.01"
                             min="0"
                             placeholder="Enter the price you paid"
-                            className="pl-10"
+                            className="pl-10 text-black dark:text-white"
                             {...field}
                             onChange={(e) => field.onChange(parseFloat(e.target.value))}
                           />
@@ -398,7 +399,9 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                     <FormItem>
                       <FormLabel>Notes (Optional)</FormLabel>
                       <FormControl>
-                        <Input placeholder="Add any notes about this set" 
+                        <Input 
+                          placeholder="Add any notes about this set" 
+                          className="text-black dark:text-white"
                           value={field.value || ""} 
                           onChange={field.onChange}
                           onBlur={field.onBlur}
@@ -453,7 +456,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                               step="0.01"
                               min="0"
                               placeholder="Enter your asking price"
-                              className="pl-10"
+                              className="pl-10 text-black dark:text-white"
                               value={field.value || ""}
                               onChange={(e) => field.onChange(parseFloat(e.target.value))}
                             />
