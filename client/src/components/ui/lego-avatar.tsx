@@ -1,5 +1,4 @@
-import React, { useEffect, useState } from "react";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import React from "react";
 
 // Collection of minifigure head URLs
 const MINIFIGURE_HEADS = [
