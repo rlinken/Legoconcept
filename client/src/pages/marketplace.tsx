@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { MarketplaceListing } from "@/components/marketplace/marketplace-listing";
+import { PaymentHelpCard } from "@/components/marketplace/payment-help-card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Search, Filter, Database, ChevronDown, ChevronUp } from "lucide-react";
+import { Search, Filter, Database, ChevronDown, ChevronUp, ShoppingBag, HelpCircle } from "lucide-react";
 import { MarketListingWithDetails } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -68,6 +70,25 @@ export default function Marketplace() {
             </CardDescription>
           </CardHeader>
         </Card>
+        
+        {/* Main content tabs: Browse & Help Center */}
+        <Tabs defaultValue="browse" className="mb-6">
+          <TabsList className="mb-6 bg-white">
+            <TabsTrigger value="browse" className="flex items-center gap-2">
+              <ShoppingBag className="h-4 w-4" />
+              Browse Listings
+            </TabsTrigger>
+            <TabsTrigger value="help" className="flex items-center gap-2">
+              <HelpCircle className="h-4 w-4" />
+              Help Center
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="help" className="pt-4">
+            <PaymentHelpCard />
+          </TabsContent>
+          
+          <TabsContent value="browse">
         
         {/* Mobile filter toggle */}
         <div className="lg:hidden mb-4">
@@ -226,6 +247,8 @@ export default function Marketplace() {
             )}
           </div>
         </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
