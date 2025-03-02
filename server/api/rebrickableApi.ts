@@ -25,6 +25,18 @@ if (!REBRICKABLE_API_KEY) {
 const requestCache = new Map();
 const REQUEST_CACHE_TTL = 3600000; // 1 hour in milliseconds
 
+// Cache for verified LEGO themes
+const themesCache = new Map<number, string>();
+
+// Known LEGO theme IDs for validation
+(async function initializeThemeCache() {
+  // Common LEGO themes - these would ideally be loaded from Rebrickable on startup
+  const coreThemes = [1, 18, 22, 158, 494, 246, 577, 601, 576]; // Star Wars, City, Creator, etc.
+  for (const themeId of coreThemes) {
+    themesCache.set(themeId, 'Verified');
+  }
+})();
+
 /**
  * Makes a request to the Rebrickable API with caching and rate limiting
  * @param endpoint The API endpoint to call
@@ -155,7 +167,8 @@ export async function searchSets(query: string, page: number = 1, pageSize: numb
       'key chain', 'keychain', 'stationery', 'pencil', 'eraser', 'pen',
       'watch', 'clock', 'bag', 'backpack', 'video game', 'game', 'mug',
       't-shirt', 'shirt', 'costume', 'blanket', 'towel', 'storage',
-      'adidas', 'promotional', 'nike', 'footshop'
+      'adidas', 'promotional', 'nike', 'footshop', 'cube', 'soccer practice',
+      'stephanie', 'mia', 'emma', 'friends'
     ];
   
     if (!data || !data.results) {
@@ -178,9 +191,17 @@ export async function searchSets(query: string, page: number = 1, pageSize: numb
     
       // Real LEGO sets almost always have parts, while merchandise often has 0
       const hasParts = set.num_parts > 20; // Sets with at least some parts
+      
+      // Additional validation: Exclude non-LEGO stuff like "Friends" toys (unless it's the LEGO Friends theme)
+      const isExplicitlyLego = set.name.includes('LEGO') || 
+                             themesCache.has(set.theme_id) ||
+                             // Common LEGO themes that might not have "LEGO" in name
+                             ['Star Wars', 'City', 'Creator', 'Technic', 'Architecture'].some(
+                                theme => set.name.includes(theme)
+                             );
     
       // Must have a valid set number, have sufficient parts, AND not be merchandise
-      return isValidSetNumber && hasParts && !isMerchandise;
+      return isValidSetNumber && hasParts && !isMerchandise && isExplicitlyLego;
     });
   
     // Log the filtering operation using the existing log helper
