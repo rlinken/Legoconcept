@@ -188,7 +188,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[500px] max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add Set to Collection</DialogTitle>
           <DialogDescription>
@@ -226,31 +226,31 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                   )}
                 </div>
 
-                {/* Display search results */}
+                {/* Display search results with improved mobile accessibility */}
                 {searchTerm.length > 2 && !selectedSet && (
-                  <div className="mt-2 max-h-40 overflow-y-auto border rounded-md">
+                  <div className="mt-2 max-h-60 md:max-h-40 overflow-y-auto border rounded-md absolute z-50 left-0 right-0 bg-white shadow-lg">
                     {isSearching ? (
-                      <div className="p-2 text-sm text-neutral-500">Searching...</div>
+                      <div className="p-4 text-sm text-neutral-500 text-center">Searching...</div>
                     ) : searchResults.length === 0 ? (
-                      <div className="p-2 text-sm text-neutral-500">No results found</div>
+                      <div className="p-4 text-sm text-neutral-500 text-center">No results found</div>
                     ) : (
                       <ul className="divide-y">
                         {searchResults.map((set) => (
                           <li
                             key={set.id}
-                            className="p-2 hover:bg-neutral-100 cursor-pointer"
+                            className="p-3 hover:bg-neutral-100 active:bg-neutral-200 cursor-pointer"
                             onClick={() => handleSetSelection(set)}
                           >
                             <div className="flex items-center">
-                              <div className="w-10 h-10 mr-2">
+                              <div className="w-12 h-12 mr-3 flex-shrink-0">
                                 <img
                                   src={set.imageUrl}
                                   alt={set.name}
                                   className="w-full h-full object-cover rounded"
                                 />
                               </div>
-                              <div>
-                                <div className="font-medium text-sm">{set.name}</div>
+                              <div className="min-w-0 flex-1">
+                                <div className="font-medium text-sm truncate">{set.name}</div>
                                 <div className="text-xs text-neutral-500">
                                   {set.setNumber} · {set.theme}
                                 </div>
@@ -345,6 +345,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                             date > new Date() || date < new Date("1900-01-01")
                           }
                           initialFocus
+                          className="rounded-md border shadow p-3"
                         />
                       </PopoverContent>
                     </Popover>
