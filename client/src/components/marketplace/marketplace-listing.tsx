@@ -198,11 +198,30 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             </Button>
           </div>
           
-          {/* Display description if available */}
+          {/* Display condition and description if available */}
           {listing.description && (
-            <div className="mt-2 p-2 bg-neutral-50 rounded-lg border border-neutral-100 text-xs text-neutral-600">
-              <div className="font-medium mb-1 text-neutral-800">Seller Description:</div>
-              <p className="line-clamp-2">{listing.description}</p>
+            <div className="mt-3 p-2.5 bg-neutral-50 rounded-lg border border-neutral-100 text-xs text-neutral-600">
+              <div className="flex items-center justify-between mb-1.5">
+                <div className="font-medium text-neutral-800 flex items-center">
+                  <Tag className="h-3 w-3 mr-1.5 text-primary" />
+                  <span>Condition:</span>
+                </div>
+                <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 font-normal capitalize bg-white">
+                  {listing.condition.replace(/_/g, ' ')}
+                </Badge>
+              </div>
+              <p className="line-clamp-2 text-neutral-700">{listing.description}</p>
+              <Button 
+                variant="link" 
+                size="sm" 
+                className="px-0 py-0 h-auto text-[10px] text-primary hover:text-primary/80 mt-1"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowDetails(true);
+                }}
+              >
+                View full description
+              </Button>
             </div>
           )}
           
@@ -438,6 +457,88 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               <Tag className={cn("h-4 w-4", isMobile ? "mr-1" : "mr-2")} />
               {isMobile ? "Place Bid" : "Place Bid"}
             </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      {/* Full Description Dialog */}
+      <Dialog open={showDetails} onOpenChange={setShowDetails}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Item Details</DialogTitle>
+            <DialogDescription>
+              {listing.legoSet.name} (#{listing.legoSet.setNumber})
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4 py-4">
+            <div className="flex items-center justify-between">
+              <div className="font-medium text-sm">Condition</div>
+              <Badge className="capitalize">
+                {listing.condition.replace(/_/g, ' ')}
+              </Badge>
+            </div>
+            
+            <div>
+              <div className="font-medium text-sm mb-2">Seller Description</div>
+              <div className="bg-neutral-50 p-3 rounded-lg border text-sm">
+                {listing.description}
+              </div>
+            </div>
+            
+            <div className="flex flex-col gap-2">
+              <div className="font-medium text-sm">Seller</div>
+              <div className="flex items-center gap-2">
+                <Avatar className="h-8 w-8">
+                  <AvatarImage src={`https://avatar.vercel.sh/${listing.seller.username}`} />
+                  <AvatarFallback>{listing.seller.username.substring(0, 2).toUpperCase()}</AvatarFallback>
+                </Avatar>
+                <div>
+                  <div className="text-sm font-medium">{listing.seller.name || listing.seller.username}</div>
+                  <div className="flex items-center text-xs text-neutral-500">
+                    <Star className="h-3 w-3 mr-1 fill-amber-400 text-amber-400" />
+                    <span>4.9</span>
+                    <span className="mx-1">•</span>
+                    <span>23 sales</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <DialogFooter className="flex sm:justify-between gap-2">
+            <Button 
+              variant="outline" 
+              size="sm"
+              className="w-full sm:w-auto" 
+              onClick={() => setShowDetails(false)}
+            >
+              Close
+            </Button>
+            <div className="flex gap-2 w-full sm:w-auto">
+              <Button 
+                variant="secondary" 
+                size="sm"
+                className="w-full sm:w-auto" 
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowDetails(false);
+                  window.location.href = `/messaging?new=1&setId=${listing.legoSet.id}&sellerId=${listing.userId}`;
+                }}
+              >
+                Contact Seller
+              </Button>
+              <Button 
+                size="sm"
+                className="w-full sm:w-auto"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setShowDetails(false);
+                  setShowBuyDialog(true);
+                }}
+              >
+                Buy Now
+              </Button>
+            </div>
           </DialogFooter>
         </DialogContent>
       </Dialog>
