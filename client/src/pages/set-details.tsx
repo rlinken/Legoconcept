@@ -279,20 +279,20 @@ export default function SetDetails() {
   }
 
   return (
-    <div className="container max-w-7xl mx-auto p-6">
+    <div className="container max-w-7xl mx-auto p-3 sm:p-6">
       {/* Back button */}
-      <div className="flex items-center mb-6">
-        <Button variant="ghost" onClick={() => navigate("/")}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
+      <div className="flex items-center mb-4 sm:mb-6">
+        <Button variant="ghost" onClick={() => navigate("/")} size="sm" className="sm:text-base">
+          <ArrowLeft className="mr-1 sm:mr-2 h-3 w-3 sm:h-4 sm:w-4" />
           Back to Collection
         </Button>
       </div>
 
       {/* Set header */}
-      <div className="bg-white rounded-lg shadow-sm mb-6">
-        <div className="grid md:grid-cols-2 gap-6 p-6">
+      <div className="bg-white rounded-lg shadow-sm mb-4 sm:mb-6">
+        <div className="grid md:grid-cols-2 gap-4 sm:gap-6 p-4 sm:p-6">
           {/* Left column - Image */}
-          <div className="flex items-center justify-center p-4">
+          <div className="flex items-center justify-center p-2 sm:p-4">
             <div className="w-full max-w-md aspect-square rounded-lg overflow-hidden shadow-md">
               <LegoImage 
                 src={set.imageUrl || ''} 
@@ -449,29 +449,29 @@ export default function SetDetails() {
 
       {/* Tabs */}
       <Tabs defaultValue="overview" className="bg-white rounded-lg shadow-sm">
-        <TabsList className="border-b p-0 h-auto">
-          <TabsTrigger value="overview" className="px-6 py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto">
+        <TabsList className="border-b p-0 h-auto overflow-x-auto flex w-full">
+          <TabsTrigger value="overview" className="px-4 sm:px-6 py-2 sm:py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto text-xs sm:text-sm">
             Overview
           </TabsTrigger>
-          <TabsTrigger value="pricing" className="px-6 py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto">
+          <TabsTrigger value="pricing" className="px-4 sm:px-6 py-2 sm:py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto text-xs sm:text-sm">
             Price History
           </TabsTrigger>
-          <TabsTrigger value="parts" className="px-6 py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto">
+          <TabsTrigger value="parts" className="px-4 sm:px-6 py-2 sm:py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto text-xs sm:text-sm">
             Parts List
           </TabsTrigger>
           {hasMinifigures && (
-            <TabsTrigger value="minifigures" className="px-6 py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto">
-              <Users className="h-4 w-4 mr-2" />
-              Minifigures
+            <TabsTrigger value="minifigures" className="px-4 sm:px-6 py-2 sm:py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto text-xs sm:text-sm">
+              <Users className="h-3 w-3 sm:h-4 sm:w-4 mr-1 sm:mr-2" />
+              Minifigs
             </TabsTrigger>
           )}
-          <TabsTrigger value="marketplace" className="px-6 py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto">
-            Marketplace
+          <TabsTrigger value="marketplace" className="px-4 sm:px-6 py-2 sm:py-3 data-[state=active]:border-b-2 data-[state=active]:border-primary data-[state=active]:shadow-none rounded-none h-auto text-xs sm:text-sm">
+            Market
           </TabsTrigger>
         </TabsList>
         
         {/* Overview Tab */}
-        <TabsContent value="overview" className="p-6">
+        <TabsContent value="overview" className="p-3 sm:p-6">
           <div className="grid md:grid-cols-3 gap-6">
             <Card className="col-span-2">
               <CardHeader className="pb-2">
@@ -567,7 +567,7 @@ export default function SetDetails() {
         </TabsContent>
         
         {/* Price History Tab */}
-        <TabsContent value="pricing" className="p-6">
+        <TabsContent value="pricing" className="p-3 sm:p-6">
           <Card>
             <CardHeader>
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
@@ -905,7 +905,7 @@ export default function SetDetails() {
         </TabsContent>
         
         {/* Parts List Tab */}
-        <TabsContent value="parts" className="p-6">
+        <TabsContent value="parts" className="p-3 sm:p-6">
           <Card>
             <CardHeader>
               <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center">
@@ -1129,7 +1129,7 @@ export default function SetDetails() {
         
         {/* Minifigures Tab - Only shown when set has minifigures */}
         {hasMinifigures && (
-          <TabsContent value="minifigures" className="p-6">
+          <TabsContent value="minifigures" className="p-3 sm:p-6">
             <Card>
               <CardHeader>
                 <CardTitle>Minifigures</CardTitle>
