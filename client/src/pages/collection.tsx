@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useApp } from "@/context/AppContext";
 import { CollectionTable } from "@/components/collection/collection-table";
 import { MinifiguresTable } from "@/components/collection/minifigures-table";
@@ -6,6 +6,8 @@ import { AddSetDialog } from "@/components/collection/add-set-dialog";
 import { AddMinifigureDialog } from "@/components/collection/add-minifigure-dialog";
 import { ImportCsvDialog } from "@/components/collection/import-csv-dialog";
 import { RefreshCollectionButton } from "@/components/collection/refresh-collection-button";
+import { MilestoneCelebration } from "@/components/collection/milestone-celebration";
+import { useCollectionMilestones } from "@/hooks/use-collection-milestones";
 import { Button } from "@/components/ui/button";
 import { Plus, FileUp, CheckCheck, Trash2, Tag, Package, UserRound, Loader2 } from "lucide-react";
 import { CollectionItemStatus, SortOption } from "@/lib/types";
@@ -44,6 +46,9 @@ export default function Collection() {
   const [showAddDialog, setShowAddDialog] = useState(false);
   const [showImportDialog, setShowImportDialog] = useState(false);
   const [selectedItems, setSelectedItems] = useState<CollectionItemWithDetails[]>([]);
+  
+  // Initialize milestones tracking
+  const { latestMilestone, clearLatestMilestone } = useCollectionMilestones(collections);
 
   const filteredCollections = collections.filter(item => {
     if (filter === "All") return true;
@@ -586,6 +591,14 @@ export default function Collection() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Milestone Celebration */}
+      {latestMilestone && (
+        <MilestoneCelebration
+          milestone={latestMilestone}
+          onClose={clearLatestMilestone}
+        />
+      )}
     </div>
   );
 }
