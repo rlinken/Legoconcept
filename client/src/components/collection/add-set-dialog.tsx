@@ -49,10 +49,16 @@ interface AddSetDialogProps {
   onSuccess?: () => void;
 }
 
-const formSchema = insertUserCollectionSchema.extend({
+// Custom schema for the form with proper typing
+const formSchema = z.object({
+  userId: z.number(),
+  setId: z.number(),
+  purchasePrice: z.number().min(0, "Price must be at least 0"),
   purchaseDate: z.date(),
   condition: z.string().min(1, "Please select a condition"),
-  askingPrice: z.number().nullable().optional(),
+  forSale: z.boolean(),
+  askingPrice: z.number().optional(),
+  notes: z.string().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
