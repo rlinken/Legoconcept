@@ -64,7 +64,7 @@ export function Header() {
           </Link>
         </div>
         
-        <div className="flex-1 max-w-xl mx-2 md:mx-4 hidden md:block">
+        <div className="flex-1 max-w-xl mx-2 md:mx-4 hidden md:block global-search">
           <GlobalSearch />
         </div>
         
@@ -78,7 +78,7 @@ export function Header() {
           </Button>
           
           <DropdownMenu>
-            <DropdownMenuTrigger asChild>
+            <DropdownMenuTrigger asChild className="profile-dropdown">
               <Button variant="ghost" className="flex items-center" size="sm">
                 <Avatar className="w-8 h-8">
                   <AvatarImage src={user?.avatarUrl || undefined} alt={user?.name || "User"} />

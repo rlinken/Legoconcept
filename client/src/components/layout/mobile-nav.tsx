@@ -35,7 +35,13 @@ function MobileNavItem({ href, icon, label, active, onClick }: MobileNavItemProp
   }
   
   return (
-    <Link href={href} className="w-1/5">
+    <Link href={href} className={cn("w-1/5", 
+      href === "/" ? "dashboard-overview" : "",
+      href === "/collection" ? "collection-nav" : "",
+      href === "/marketplace" ? "marketplace-nav" : "",
+      href === "/watchlist" ? "watchlist-nav" : "",
+      href === "/help" ? "help-center-nav" : ""
+    )}>
       <div className={cn(
         "flex flex-col items-center py-2 cursor-pointer",
         active ? "text-red-600" : "text-neutral-400"
