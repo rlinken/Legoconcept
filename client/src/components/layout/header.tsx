@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -15,6 +15,30 @@ import { ProfileSetupDialog } from "@/components/profile/profile-setup-dialog";
 export function Header() {
   const { user, logoutMutation } = useAuth();
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
+  const [hasProfileInfo, setHasProfileInfo] = useState(true);
+  
+  // Check if user is newly registered or has incomplete profile
+  useEffect(() => {
+    if (user) {
+      // Check for new user flag in session storage
+      const isNewUser = sessionStorage.getItem('newUser');
+      
+      // Also consider profile incomplete if any of these fields are missing
+      const isProfileIncomplete = !user.bio || !user.dreamLego || !user.firstLego;
+      
+      if (isNewUser || isProfileIncomplete) {
+        setHasProfileInfo(false);
+        setProfileDialogOpen(true);
+        
+        // Clear the new user flag so it doesn't show again
+        if (isNewUser) {
+          sessionStorage.removeItem('newUser');
+        }
+      } else {
+        setHasProfileInfo(true);
+      }
+    }
+  }, [user]);
   
   const handleLogout = () => {
     logoutMutation.mutate();
@@ -65,10 +89,13 @@ export function Header() {
                   <span>My Profile</span>
                 </DropdownMenuItem>
               </Link>
-              <DropdownMenuItem onClick={() => setProfileDialogOpen(true)}>
-                <User className="mr-2 h-4 w-4" />
-                <span>Quick Profile Setup</span>
-              </DropdownMenuItem>
+              {/* Only show Quick Profile Setup if profile is incomplete */}
+              {!hasProfileInfo && (
+                <DropdownMenuItem onClick={() => setProfileDialogOpen(true)}>
+                  <User className="mr-2 h-4 w-4" />
+                  <span>Quick Profile Setup</span>
+                </DropdownMenuItem>
+              )}
               <Link href="/profile?tab=settings">
                 <DropdownMenuItem>
                   <Settings className="mr-2 h-4 w-4" />

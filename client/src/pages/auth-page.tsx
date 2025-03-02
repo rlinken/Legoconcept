@@ -104,6 +104,13 @@ export default function AuthPage() {
     // Extract the confirmPassword field before submitting
     const { confirmPassword, ...registrationData } = data;
     registerMutation.mutate(registrationData, {
+      onSuccess: (user) => {
+        // Set a session storage flag to indicate this is a new user
+        // This will be used to automatically show the profile setup dialog
+        sessionStorage.setItem('newUser', 'true');
+        
+        // The auth context will automatically redirect to "/" after successful registration
+      },
       onError: (error) => {
         // If username already exists, set the error on the username field
         if (error.message.includes("Username already exists")) {
