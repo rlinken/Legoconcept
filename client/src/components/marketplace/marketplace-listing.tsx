@@ -46,7 +46,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
         const savings = ((listing.legoSet.retailPrice - listing.price) / listing.legoSet.retailPrice) * 100;
         return (
           <span className="text-green-600 text-xs font-semibold flex items-center">
-            <Tag className="h-3 w-3 mr-0.5 text-green-600" />
+            <Tag className="h-3.5 w-3.5 mr-1 stroke-2 text-green-600" />
             {savings.toFixed(0)}% off
           </span>
         );
@@ -58,7 +58,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
       if (savings >= 5) { // Only show if it's a significant deal
         return (
           <span className="text-green-600 text-xs font-semibold flex items-center">
-            <Tag className="h-3 w-3 mr-0.5 text-green-600" />
+            <Tag className="h-3.5 w-3.5 mr-1 stroke-2 text-green-600" />
             {savings.toFixed(0)}% below market
           </span>
         );
