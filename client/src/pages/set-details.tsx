@@ -607,9 +607,13 @@ export default function SetDetails() {
                             </Avatar>
                             <div>
                               <div className="flex items-center">
-                                <p className="text-sm font-medium">
+                                <Button 
+                                  variant="link" 
+                                  className="text-sm font-medium p-0 h-auto hover:no-underline"
+                                  onClick={() => navigate(`/seller/${(marketListings[0] as any).seller?.id}`)}
+                                >
                                   {(marketListings[0] as any).seller?.name || 'BrickTrax Seller'}
-                                </p>
+                                </Button>
                                 {(marketListings[0] as any).seller?.isSeller && (
                                   <Badge variant="outline" className="ml-2 text-xs bg-blue-50 border-blue-200 text-blue-600">Verified</Badge>
                                 )}
