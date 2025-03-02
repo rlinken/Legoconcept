@@ -295,8 +295,7 @@ async function handlePaymentSuccess(paymentIntent: any) {
       title: 'Purchase Complete!',
       message: `Your purchase of ${paymentIntent.metadata.setName || 'LEGO set'} is complete.`,
       type: 'transaction',
-      read: false,
-      createdAt: new Date().toISOString()
+      isRead: false
     });
     
     // Create notification for seller
@@ -305,8 +304,7 @@ async function handlePaymentSuccess(paymentIntent: any) {
       title: 'Item Sold!',
       message: `Your listing for ${paymentIntent.metadata.setName || 'LEGO set'} has been sold.`,
       type: 'transaction',
-      read: false,
-      createdAt: new Date().toISOString()
+      isRead: false
     });
     
   } catch (error) {
@@ -353,8 +351,7 @@ async function handlePaymentFailure(paymentIntent: any) {
       title: 'Payment Failed',
       message: `Your payment for ${paymentIntent.metadata.setName || 'LEGO set'} could not be processed.`,
       type: 'transaction',
-      read: false,
-      createdAt: new Date().toISOString()
+      isRead: false
     });
     
   } catch (error) {
@@ -384,8 +381,7 @@ async function handleAccountUpdate(account: any) {
         title: 'Seller Account Ready',
         message: 'Your seller account is now fully set up! You can start listing items for sale.',
         type: 'account',
-        read: false,
-        createdAt: new Date().toISOString()
+        isRead: false
       });
       
       // Update user record with seller status
