@@ -364,10 +364,10 @@ export default function SetDetails() {
   // Update local state when watchlist query data changes
   useEffect(() => {
     // Only update if the value is different to prevent re-render loops
-    if (watchlistStatus && isInWatchlist !== watchlistStatus.inWatchlist) {
+    if (watchlistStatus && watchlistStatus.inWatchlist !== undefined) {
       setIsInWatchlist(watchlistStatus.inWatchlist);
     }
-  }, [watchlistStatus, isInWatchlist]);
+  }, [watchlistStatus]);
 
   // Combined price points (real or simulated)
   const allPricePoints = priceHistory.length > 0 ? priceHistory : simulatedPricePoints;
