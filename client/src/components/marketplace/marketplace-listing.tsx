@@ -123,7 +123,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               alt={listing.legoSet.name}
               setNumber={listing.legoSet.setNumber}
               size={isMobile ? "md" : "lg"}
-              className="max-h-full object-contain"
+              className="max-h-full object-contain transition-transform duration-300 group-hover:scale-105"
             />
           </div>
         </div>
@@ -219,7 +219,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 py-4 space-y-3 sm:space-y-0">
             <div className={cn(
               "rounded overflow-hidden bg-neutral-100",
-              isMobile ? "w-24 h-24 mx-auto" : "w-full sm:w-20 h-32 sm:h-20"
+              isMobile ? "w-32 h-32 mx-auto" : "w-full sm:w-28 h-40 sm:h-28"
             )}>
               <LegoImage 
                 src={listing.legoSet.imageUrl} 
@@ -320,7 +320,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
           <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 py-4 space-y-3 sm:space-y-0">
             <div className={cn(
               "rounded overflow-hidden bg-neutral-100",
-              isMobile ? "w-24 h-24 mx-auto" : "w-full sm:w-20 h-32 sm:h-20"
+              isMobile ? "w-32 h-32 mx-auto" : "w-full sm:w-28 h-40 sm:h-28"
             )}>
               <LegoImage 
                 src={listing.legoSet.imageUrl} 
