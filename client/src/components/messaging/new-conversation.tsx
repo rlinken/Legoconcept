@@ -119,10 +119,20 @@ export function NewConversation({
             if (sellerId) {
               setSelectedUser({
                 id: parseInt(sellerId),
+                name: null,
                 username: "Seller",
                 email: "seller@example.com",
                 password: "",
-                createdAt: new Date()
+                createdAt: new Date(),
+                bio: null,
+                dreamLego: null,
+                firstLego: null,
+                avatarUrl: null,
+                isAdmin: false,
+                stripeAccountId: null,
+                stripeAccountStatus: null,
+                isSeller: true,
+                sellerOnboardedAt: null
               });
               setInitialMessage(`Hi! I'm interested in your LEGO set listing. Would you be open to discussing the price or answering some questions about the set condition?`);
             }

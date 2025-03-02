@@ -721,7 +721,7 @@ export class DatabaseStorage implements IStorage {
       // Add sample notification
       const notification: InsertNotification = {
         userId: user.id,
-        title: "Welcome to BrickVest",
+        title: "Welcome to BrickTrax",
         message: "Track your LEGO collection and create price alerts to maximize your investment!",
         type: "system"
       };
