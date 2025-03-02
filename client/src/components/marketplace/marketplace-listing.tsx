@@ -210,6 +210,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
                   {listing.condition.replace(/_/g, ' ')}
                 </Badge>
               </div>
+              <div className="font-medium mb-1 text-neutral-800 text-[11px] mt-1.5">Description:</div>
               <p className="line-clamp-2 text-neutral-700">{listing.description}</p>
               <Button 
                 variant="link" 
@@ -273,11 +274,20 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               <p className="text-xs text-neutral-500">Set #{listing.legoSet.setNumber}</p>
               <p className="font-medium mt-1">{formatPrice(listing.price)}</p>
               
-              {/* Display the seller's description */}
+              {/* Display condition and seller's description */}
               {listing.description && (
-                <div className="mt-2 p-2 bg-neutral-50 rounded-lg border border-neutral-100 text-xs text-neutral-600 text-left max-h-24 overflow-y-auto">
-                  <div className="font-medium mb-1 text-neutral-800">Seller Description:</div>
-                  <p>{listing.description}</p>
+                <div className="mt-2 p-3 bg-neutral-50 rounded-lg border border-neutral-100 text-xs text-neutral-600 text-left max-h-32 overflow-y-auto">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="font-medium text-neutral-800 flex items-center">
+                      <Tag className="h-3 w-3 mr-1.5 text-primary" />
+                      <span>Condition:</span>
+                    </div>
+                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 font-normal capitalize bg-white">
+                      {listing.condition.replace(/_/g, ' ')}
+                    </Badge>
+                  </div>
+                  <div className="font-medium mb-1 text-neutral-800 text-[11px]">Description:</div>
+                  <p className="text-neutral-700">{listing.description}</p>
                 </div>
               )}
             </div>
@@ -379,17 +389,21 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               )}>
                 {listing.legoSet.name}
               </h3>
-              <p className="text-xs text-neutral-500">Set #{listing.legoSet.setNumber}</p>
-              <div className={isMobile ? "mt-1 flex justify-center gap-4" : "mt-1"}>
-                <p className="text-xs text-neutral-500">Current ask: {formatPrice(listing.price)}</p>
-                <p className="text-xs text-neutral-500">Highest bid: {formatPrice(listing.price * 0.9)}</p>
-              </div>
               
-              {/* Display the seller's description */}
+              {/* Display condition and seller's description */}
               {listing.description && (
-                <div className="mt-2 p-2 bg-neutral-50 rounded-lg border border-neutral-100 text-xs text-neutral-600 text-left max-h-24 overflow-y-auto">
-                  <div className="font-medium mb-1 text-neutral-800">Seller Description:</div>
-                  <p>{listing.description}</p>
+                <div className="mt-2 p-3 bg-neutral-50 rounded-lg border border-neutral-100 text-xs text-neutral-600 text-left max-h-32 overflow-y-auto">
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="font-medium text-neutral-800 flex items-center">
+                      <Tag className="h-3 w-3 mr-1.5 text-primary" />
+                      <span>Condition:</span>
+                    </div>
+                    <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 font-normal capitalize bg-white">
+                      {listing.condition.replace(/_/g, ' ')}
+                    </Badge>
+                  </div>
+                  <div className="font-medium mb-1 text-neutral-800 text-[11px]">Description:</div>
+                  <p className="text-neutral-700">{listing.description}</p>
                 </div>
               )}
             </div>
