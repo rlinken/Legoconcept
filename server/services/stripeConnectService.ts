@@ -12,7 +12,7 @@ if (!stripeSecretKey) {
 }
 
 const stripe = new Stripe(stripeSecretKey, {
-  apiVersion: '2023-10-16', // Use the latest API version
+  apiVersion: '2024-02-15', // Use the latest API version
 });
 
 /**

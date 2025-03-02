@@ -1288,6 +1288,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Stripe Connect and Payment Routes
+  // GET /api/marketplace/seller/account - Get or create seller account
+  app.post("/api/marketplace/seller/account", marketplaceController.getOrCreateSellerAccount);
+
+  // GET /api/marketplace/seller/onboarding - Get seller onboarding link
+  app.post("/api/marketplace/seller/onboarding", marketplaceController.createSellerOnboardingLink);
+
+  // GET /api/marketplace/seller/status - Get seller account status
+  app.get("/api/marketplace/seller/status", marketplaceController.getSellerAccountStatus);
+  app.get("/api/marketplace/seller/status/:userId", marketplaceController.getSellerAccountStatus);
+
+  // POST /api/marketplace/purchase - Process a marketplace purchase
+  app.post("/api/marketplace/purchase", marketplaceController.processPurchase);
+
+  // Payment Routes
+  // POST /api/payments/create-intent - Create a payment intent for a direct purchase
+  app.post("/api/payments/create-intent", paymentController.createPaymentIntent);
+
+  // POST /api/payments/create-bid-intent - Create a payment intent for a bid/auction
+  app.post("/api/payments/create-bid-intent", paymentController.createBidPaymentIntent);
+
+  // POST /api/payments/capture-intent - Capture a previously created payment intent
+  app.post("/api/payments/capture-intent", paymentController.capturePaymentIntent);
+
+  // POST /api/payments/refund - Create a refund
+  app.post("/api/payments/refund", paymentController.createRefund);
+
+  // POST /api/webhook/stripe - Webhook handler for Stripe events
+  app.post("/api/webhook/stripe", paymentController.handleStripeWebhook);
+
+  // POST /api/webhook/stripe-connect - Webhook handler for Stripe Connect events
+  app.post("/api/webhook/stripe-connect", marketplaceController.handleStripeWebhook);
+
   // API Integration routes for the admin interface
   // GET /api/integrations - Get status of all API integrations
   app.get("/api/integrations", integrationController.getApiIntegrationStatus);

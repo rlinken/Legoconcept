@@ -12,7 +12,7 @@ if (!stripeSecretKey) {
 }
 
 const stripe = new Stripe(stripeSecretKey, {
-  apiVersion: '2023-10-16', // Use the latest API version
+  apiVersion: '2024-02-15', // Use the latest API version
 });
 
 /**
@@ -220,7 +220,7 @@ export async function capturePaymentIntent(req: Request, res: Response) {
       title: 'Auction Won!',
       message: `You've won the auction for ${paymentIntent.metadata.setName || 'LEGO set'}!`,
       type: 'transaction',
-      read: false,
+      isRead: false,
       createdAt: new Date().toISOString()
     });
     
@@ -230,7 +230,7 @@ export async function capturePaymentIntent(req: Request, res: Response) {
       title: 'Auction Completed',
       message: `Your auction for ${paymentIntent.metadata.setName || 'LEGO set'} has ended and sold.`,
       type: 'transaction',
-      read: false,
+      isRead: false,
       createdAt: new Date().toISOString()
     });
     
@@ -297,7 +297,7 @@ export async function createRefund(req: Request, res: Response) {
       title: 'Purchase Refunded',
       message: `Your purchase has been refunded. Reason: ${reason || 'Customer request'}`,
       type: 'transaction',
-      read: false,
+      isRead: false,
       createdAt: new Date().toISOString()
     });
     
@@ -307,7 +307,7 @@ export async function createRefund(req: Request, res: Response) {
       title: 'Sale Refunded',
       message: `A sale has been refunded. Reason: ${reason || 'Customer request'}`,
       type: 'transaction',
-      read: false,
+      isRead: false,
       createdAt: new Date().toISOString()
     });
     
@@ -420,8 +420,7 @@ async function handlePaymentSuccess(paymentIntent: any) {
       title: 'Purchase Complete',
       message: `Your purchase of ${paymentIntent.metadata.setName || 'LEGO set'} is complete.`,
       type: 'transaction',
-      read: false,
-      createdAt: new Date().toISOString()
+      isRead: false
     });
     
     // For seller
@@ -430,8 +429,7 @@ async function handlePaymentSuccess(paymentIntent: any) {
       title: 'Item Sold',
       message: `Your listing for ${paymentIntent.metadata.setName || 'LEGO set'} has been sold.`,
       type: 'transaction',
-      read: false,
-      createdAt: new Date().toISOString()
+      isRead: false
     });
     
   } catch (error) {
@@ -459,8 +457,7 @@ async function handlePaymentFailure(paymentIntent: any) {
       title: 'Payment Failed',
       message: `Your payment for ${paymentIntent.metadata.setName || 'LEGO set'} could not be processed.`,
       type: 'transaction',
-      read: false,
-      createdAt: new Date().toISOString()
+      isRead: false
     });
     
   } catch (error) {
@@ -513,8 +510,7 @@ async function handleRefund(charge: any) {
       title: 'Purchase Refunded',
       message: `Your purchase has been refunded.`,
       type: 'transaction',
-      read: false,
-      createdAt: new Date().toISOString()
+      isRead: false
     });
     
     // For seller
@@ -523,8 +519,7 @@ async function handleRefund(charge: any) {
       title: 'Sale Refunded',
       message: `A sale has been refunded.`,
       type: 'transaction',
-      read: false,
-      createdAt: new Date().toISOString()
+      isRead: false
     });
     
   } catch (error) {
