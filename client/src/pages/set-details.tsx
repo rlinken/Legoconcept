@@ -1321,7 +1321,7 @@ export default function SetDetails() {
         )}
         
         {/* Marketplace Tab */}
-        <TabsContent value="marketplace" className="p-6">
+        <TabsContent value="marketplace" className="p-3 sm:p-6">
           <Card>
             <CardHeader>
               <CardTitle>Marketplace Listings</CardTitle>
