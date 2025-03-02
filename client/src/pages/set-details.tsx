@@ -30,6 +30,7 @@ import {
   Star,
   Download,
   MessageSquare,
+  PenSquare,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -896,7 +897,12 @@ export default function SetDetails() {
                     </FormControl>
                     <FormDescription>
                       <div className="mt-2">
-                        <p className="text-xs font-medium mb-1">Suggestion templates:</p>
+                        <p className="text-xs font-medium mb-2 flex items-center gap-1.5">
+                          <span className="text-primary">
+                            <PenSquare className="h-3.5 w-3.5" />
+                          </span>
+                          Quick description templates:
+                        </p>
                         <div className="flex flex-wrap gap-2">
                           <Button 
                             type="button" 
@@ -929,7 +935,7 @@ export default function SetDetails() {
                             type="button" 
                             variant="outline" 
                             size="sm" 
-                            className="h-auto py-1 text-xs"
+                            className="h-auto py-1.5 px-2.5 text-xs hover:bg-primary/10"
                             onClick={() => field.onChange((field.value ? field.value + " " : "") + "Built once and displayed. Disassembled for sale.")}
                           >
                             Displayed
@@ -938,7 +944,7 @@ export default function SetDetails() {
                             type="button" 
                             variant="outline" 
                             size="sm" 
-                            className="h-auto py-1 text-xs"
+                            className="h-auto py-1.5 px-2.5 text-xs hover:bg-primary/10"
                             onClick={() => field.onChange((field.value ? field.value + " " : "") + "No box. Set is complete with instructions.")}
                           >
                             No Box
@@ -947,7 +953,7 @@ export default function SetDetails() {
                             type="button" 
                             variant="outline" 
                             size="sm" 
-                            className="h-auto py-1 text-xs"
+                            className="h-auto py-1.5 px-2.5 text-xs hover:bg-primary/10"
                             onClick={() => field.onChange((field.value ? field.value + " " : "") + "Missing some pieces (listed in description). Instructions included.")}
                           >
                             Missing Pieces
