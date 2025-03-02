@@ -38,6 +38,9 @@ import { Camera } from "lucide-react";
 const profileSchema = z.object({
   name: z.string().min(1, "Name is required"),
   username: z.string().min(3, "Username must be at least 3 characters"),
+  bio: z.string().max(500, "Bio cannot exceed 500 characters").optional(),
+  firstLego: z.string().max(100, "Cannot exceed 100 characters").optional(),
+  dreamLego: z.string().max(100, "Cannot exceed 100 characters").optional(),
 });
 
 type ProfileFormValues = z.infer<typeof profileSchema>;
@@ -64,6 +67,9 @@ export function ProfileSetupDialog({
     defaultValues: {
       name: user?.name || "",
       username: user?.username || "",
+      bio: user?.bio || "",
+      firstLego: user?.firstLego || "",
+      dreamLego: user?.dreamLego || "",
     },
   });
 
@@ -138,7 +144,7 @@ export function ProfileSetupDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[550px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             {isNewUser ? "Complete Your Profile" : "Edit Profile"}
@@ -216,6 +222,70 @@ export function ProfileSetupDialog({
                   </FormControl>
                   <FormDescription>
                     This is your unique username on BrickTrack.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Bio */}
+            <FormField
+              control={form.control}
+              name="bio"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>About Me</FormLabel>
+                  <FormControl>
+                    <Textarea 
+                      placeholder="Tell us about yourself and your LEGO passion..." 
+                      className="min-h-[100px]" 
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Share your LEGO journey with the community.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* First LEGO Set */}
+            <FormField
+              control={form.control}
+              name="firstLego"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>My First LEGO Set</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="What was your first LEGO set?" 
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Everyone remembers their first LEGO set!
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            {/* Dream LEGO Set */}
+            <FormField
+              control={form.control}
+              name="dreamLego"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Dream LEGO Set</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="What's your dream LEGO set to own?" 
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormDescription>
+                    Which set are you saving up for or hoping to find?
                   </FormDescription>
                   <FormMessage />
                 </FormItem>
