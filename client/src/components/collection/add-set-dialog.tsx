@@ -52,6 +52,7 @@ interface AddSetDialogProps {
 const formSchema = insertUserCollectionSchema.extend({
   purchaseDate: z.date(),
   condition: z.string().min(1, "Please select a condition"),
+  askingPrice: z.number().nullable().optional(),
 });
 
 type FormValues = z.infer<typeof formSchema>;
@@ -71,7 +72,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
       purchaseDate: new Date(),
       condition: "New",
       forSale: false,
-      askingPrice: null,
+      askingPrice: undefined,
       notes: "",
     },
   });
@@ -127,6 +128,11 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
     // If for sale, ensure asking price is set
     if (data.forSale && !data.askingPrice) {
       data.askingPrice = selectedSet.currentValue;
+    }
+
+    // If not for sale, ensure asking price is undefined
+    if (!data.forSale) {
+      data.askingPrice = undefined;
     }
 
     addCollectionMutation.mutate(data);
@@ -337,7 +343,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                             </Button>
                           </FormControl>
                         </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
+                        <PopoverContent className="w-auto p-0 z-50 max-w-[95vw]" align="start" sideOffset={4}>
                           <Calendar
                             mode="single"
                             selected={field.value}
@@ -367,7 +373,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                             <SelectValue placeholder="Select condition" />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent>
+                        <SelectContent position="popper" sideOffset={4} className="z-50 max-w-[90vw] min-w-[50vw]">
                           <SelectItem value="New">New</SelectItem>
                           <SelectItem value="Used">Used</SelectItem>
                           <SelectItem value="Sealed">Sealed</SelectItem>
@@ -412,7 +418,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                             if (checked && selectedSet) {
                               form.setValue("askingPrice", selectedSet.currentValue);
                             } else {
-                              form.setValue("askingPrice", null);
+                              form.setValue("askingPrice", undefined);
                             }
                           }}
                         />
