@@ -20,6 +20,7 @@ export default function Marketplace() {
   const [maxPrice, setMaxPrice] = useState(0);
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
+  const [showDetailedDescriptionsOnly, setShowDetailedDescriptionsOnly] = useState(false);
 
   // Get unique themes from listings
   const uniqueThemes = marketListings.length > 0
@@ -32,6 +33,7 @@ export default function Marketplace() {
     setMinPrice(0);
     setMaxPrice(0);
     setSelectedStatuses([]);
+    setShowDetailedDescriptionsOnly(false);
   };
 
   // Filter listings
@@ -51,7 +53,11 @@ export default function Marketplace() {
       selectedStatuses.includes(listing.condition) || 
       (selectedStatuses.includes("Retired") && listing.legoSet.isRetired);
     
-    return matchesSearch && matchesTheme && matchesPrice && matchesStatus;
+    // Check if listing has a detailed description (more than 30 characters)
+    const hasDetailedDescription = !showDetailedDescriptionsOnly || 
+      (listing.description && listing.description.length > 30);
+    
+    return matchesSearch && matchesTheme && matchesPrice && matchesStatus && hasDetailedDescription;
   });
 
   return (
@@ -183,6 +189,30 @@ export default function Marketplace() {
                       </label>
                     </div>
                   ))}
+                </div>
+              </div>
+              
+              <div className="mb-6">
+                <label className="block text-sm font-medium mb-2">Features</label>
+                <div className="space-y-2">
+                  <div className="flex items-center">
+                    <Checkbox
+                      id="detailed-description"
+                      checked={showDetailedDescriptionsOnly}
+                      onCheckedChange={(checked) => {
+                        setShowDetailedDescriptionsOnly(!!checked);
+                      }}
+                    />
+                    <label
+                      htmlFor="detailed-description"
+                      className="ml-2 text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                    >
+                      Detailed Descriptions
+                    </label>
+                  </div>
+                  <div className="text-xs text-neutral-500 ml-6">
+                    Only show listings with thorough condition details
+                  </div>
                 </div>
               </div>
               
