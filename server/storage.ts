@@ -70,6 +70,8 @@ export interface IStorage {
   // Market transaction methods
   createMarketTransaction(transaction: InsertMarketTransaction): Promise<MarketTransaction>;
   getMarketTransactionsByUser(userId: number): Promise<MarketTransaction[]>;
+  getTransactionsByPaymentIntentId(paymentIntentId: string): Promise<MarketTransaction[]>;
+  updateTransaction(id: number, transaction: Partial<MarketTransaction>): Promise<MarketTransaction | undefined>;
   
   // Watchlist methods
   getUserWatchlist(userId: number): Promise<WatchlistItemWithDetails[]>;
@@ -361,6 +363,21 @@ export class DatabaseStorage implements IStorage {
           eq(marketTransactions.sellerId, userId)
         )
       );
+  }
+  
+  async getTransactionsByPaymentIntentId(paymentIntentId: string): Promise<MarketTransaction[]> {
+    return await db.select()
+      .from(marketTransactions)
+      .where(eq(marketTransactions.paymentIntentId, paymentIntentId));
+  }
+  
+  async updateTransaction(id: number, transactionUpdate: Partial<MarketTransaction>): Promise<MarketTransaction | undefined> {
+    const [updatedTransaction] = await db.update(marketTransactions)
+      .set(transactionUpdate)
+      .where(eq(marketTransactions.id, id))
+      .returning();
+      
+    return updatedTransaction;
   }
   
   // Watchlist methods

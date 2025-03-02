@@ -68,6 +68,8 @@ export const marketTransactions = pgTable("market_transactions", {
   buyerId: integer("buyer_id").notNull().references(() => users.id),
   sellerId: integer("seller_id").notNull().references(() => users.id),
   price: doublePrecision("price").notNull(),
+  platformFee: doublePrecision("platform_fee"),
+  paymentIntentId: text("payment_intent_id"),
   transactionDate: timestamp("transaction_date").defaultNow().notNull(),
   status: text("status").notNull(), // "completed", "refunded", "disputed"
 });
@@ -183,6 +185,8 @@ export const insertMarketTransactionSchema = createInsertSchema(marketTransactio
   buyerId: true,
   sellerId: true,
   price: true,
+  platformFee: true,
+  paymentIntentId: true,
   status: true,
 });
 
@@ -208,6 +212,7 @@ export const insertNotificationSchema = createInsertSchema(notifications).pick({
   relatedId: true,
   relatedType: true,
   metadata: true,
+  isRead: true,
 });
 
 export const insertConversationSchema = createInsertSchema(conversations).pick({
