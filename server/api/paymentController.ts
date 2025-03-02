@@ -203,12 +203,10 @@ export async function capturePaymentIntent(req: Request, res: Response) {
       listingId: parseInt(listingId),
       buyerId: parseInt(buyerId),
       sellerId: parseInt(sellerId),
-      setId: parseInt(setId),
-      amount: paymentIntent.amount / 100, // Convert cents to dollars
+      price: paymentIntent.amount / 100, // Convert cents to dollars
       platformFee: platformFee / 100, // Convert cents to dollars
       status: 'completed',
-      paymentIntentId: paymentIntent.id,
-      transactionDate: new Date().toISOString()
+      paymentIntentId: paymentIntent.id
     };
     
     const newTransaction = await storage.createMarketTransaction(transaction);
@@ -220,8 +218,7 @@ export async function capturePaymentIntent(req: Request, res: Response) {
       title: 'Auction Won!',
       message: `You've won the auction for ${paymentIntent.metadata.setName || 'LEGO set'}!`,
       type: 'transaction',
-      isRead: false,
-      createdAt: new Date().toISOString()
+      isRead: false
     });
     
     // For seller
@@ -230,8 +227,7 @@ export async function capturePaymentIntent(req: Request, res: Response) {
       title: 'Auction Completed',
       message: `Your auction for ${paymentIntent.metadata.setName || 'LEGO set'} has ended and sold.`,
       type: 'transaction',
-      isRead: false,
-      createdAt: new Date().toISOString()
+      isRead: false
     });
     
     res.json({
@@ -297,8 +293,7 @@ export async function createRefund(req: Request, res: Response) {
       title: 'Purchase Refunded',
       message: `Your purchase has been refunded. Reason: ${reason || 'Customer request'}`,
       type: 'transaction',
-      isRead: false,
-      createdAt: new Date().toISOString()
+      isRead: false
     });
     
     // For seller
@@ -307,8 +302,7 @@ export async function createRefund(req: Request, res: Response) {
       title: 'Sale Refunded',
       message: `A sale has been refunded. Reason: ${reason || 'Customer request'}`,
       type: 'transaction',
-      isRead: false,
-      createdAt: new Date().toISOString()
+      isRead: false
     });
     
     res.json({
@@ -403,12 +397,10 @@ async function handlePaymentSuccess(paymentIntent: any) {
       listingId: parseInt(listingId),
       buyerId: parseInt(buyerId),
       sellerId: parseInt(sellerId),
-      setId: parseInt(setId),
-      amount: paymentIntent.amount / 100, // Convert cents to dollars
+      price: paymentIntent.amount / 100, // Convert cents to dollars
       platformFee: platformFee / 100, // Convert cents to dollars
       status: 'completed',
-      paymentIntentId: paymentIntent.id,
-      transactionDate: new Date().toISOString()
+      paymentIntentId: paymentIntent.id
     };
     
     await storage.createMarketTransaction(transaction);
