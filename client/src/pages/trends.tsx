@@ -52,7 +52,7 @@ export default function Trends() {
   const [timeframe, setTimeframe] = useState<"30d" | "90d" | "1y" | "all">("1y");
   
   return (
-    <div className="container mx-auto pb-20 md:pb-0">
+    <div className="container mx-auto pb-16 md:pb-0">
       <div className="mb-4 md:mb-6">
         <h1 className="text-2xl font-heading font-bold mb-3 md:mb-6">Market Trends</h1>
         

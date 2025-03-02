@@ -6,7 +6,7 @@ export function ThemePerformance() {
   const maxGrowth = Math.max(...themePerformanceData.map(theme => Math.abs(theme.growth)));
   
   return (
-    <Card className="bg-white rounded-xl shadow-sm">
+    <Card className="bg-white rounded-xl shadow-sm mb-4">
       <CardContent className="p-5">
         <h3 className="font-heading font-semibold mb-4">Theme Performance</h3>
         
