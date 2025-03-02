@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { AppProvider } from "./context/AppContext";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "@/lib/protected-route";
+import { StripeProvider } from "@/components/marketplace/stripe-provider";
 
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
