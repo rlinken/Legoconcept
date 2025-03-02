@@ -897,12 +897,12 @@ export default function SetDetails() {
                     <FormDescription>
                       <div className="mt-2">
                         <p className="text-xs font-medium mb-1">Suggestion templates:</p>
-                        <div className="flex flex-wrap gap-1">
+                        <div className="flex flex-wrap gap-2">
                           <Button 
                             type="button" 
                             variant="outline" 
                             size="sm" 
-                            className="h-auto py-1 text-xs"
+                            className="h-auto py-1.5 px-2.5 text-xs hover:bg-primary/10"
                             onClick={() => field.onChange((field.value ? field.value + " " : "") + "Brand new, sealed box. Never opened.")}
                           >
                             Sealed
@@ -911,7 +911,7 @@ export default function SetDetails() {
                             type="button" 
                             variant="outline" 
                             size="sm" 
-                            className="h-auto py-1 text-xs"
+                            className="h-auto py-1.5 px-2.5 text-xs hover:bg-primary/10"
                             onClick={() => field.onChange((field.value ? field.value + " " : "") + "Complete set with original box and instructions. All pieces included.")}
                           >
                             Complete
@@ -920,8 +920,8 @@ export default function SetDetails() {
                             type="button" 
                             variant="outline" 
                             size="sm" 
-                            className="h-auto py-1 text-xs"
-                            onClick={() => field.onChange(field.value + "Box has some shelf wear. All pieces included.")}
+                            className="h-auto py-1.5 px-2.5 text-xs hover:bg-primary/10"
+                            onClick={() => field.onChange((field.value ? field.value + " " : "") + "Box has some shelf wear. All pieces included.")}
                           >
                             Box Wear
                           </Button>
@@ -930,7 +930,7 @@ export default function SetDetails() {
                             variant="outline" 
                             size="sm" 
                             className="h-auto py-1 text-xs"
-                            onClick={() => field.onChange(field.value + "Built once and displayed. Disassembled for sale.")}
+                            onClick={() => field.onChange((field.value ? field.value + " " : "") + "Built once and displayed. Disassembled for sale.")}
                           >
                             Displayed
                           </Button>
@@ -939,7 +939,7 @@ export default function SetDetails() {
                             variant="outline" 
                             size="sm" 
                             className="h-auto py-1 text-xs"
-                            onClick={() => field.onChange(field.value + "No box. Set is complete with instructions.")}
+                            onClick={() => field.onChange((field.value ? field.value + " " : "") + "No box. Set is complete with instructions.")}
                           >
                             No Box
                           </Button>
@@ -948,7 +948,7 @@ export default function SetDetails() {
                             variant="outline" 
                             size="sm" 
                             className="h-auto py-1 text-xs"
-                            onClick={() => field.onChange(field.value + "Missing some pieces (listed in description). Instructions included.")}
+                            onClick={() => field.onChange((field.value ? field.value + " " : "") + "Missing some pieces (listed in description). Instructions included.")}
                           >
                             Missing Pieces
                           </Button>
