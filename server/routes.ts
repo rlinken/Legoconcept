@@ -16,6 +16,8 @@ import {
 import * as legoSetApiController from './api/legoSetApiController';
 import * as rebrickableApi from './api/rebrickableApi';
 import * as integrationController from './api/integrationController';
+import * as marketplaceController from './api/marketplaceController';
+import * as paymentController from './api/paymentController';
 import { z } from "zod";
 
 /**
