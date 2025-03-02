@@ -306,10 +306,10 @@ export default function Collection() {
 
   return (
     <div className="container mx-auto">
-      <div className="mb-6">
-        <div className="flex items-center justify-between mb-4">
+      <div className="mb-4 md:mb-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-3 gap-2">
           <h2 className="text-xl font-heading font-bold">My Collection</h2>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             {activeTab === "sets" && (
               <>
                 <RefreshCollectionButton
@@ -319,16 +319,16 @@ export default function Collection() {
                 <Button 
                   onClick={() => setShowImportDialog(true)}
                   variant="outline"
-                  className="border-neutral-300"
+                  className="border-neutral-300 hidden sm:flex"
                 >
-                  <FileUp className="mr-2 h-4 w-4" />
-                  Import CSV
+                  <FileUp className="mr-1 h-4 w-4 sm:mr-2" />
+                  <span className="text-xs sm:text-sm">Import CSV</span>
                 </Button>
                 <Button 
                   onClick={() => setShowAddDialog(true)}
-                  className="bg-primary text-white hover:bg-primary/90 font-medium"
+                  className="bg-primary text-white hover:bg-primary/90 font-medium text-xs sm:text-sm"
                 >
-                  <Plus className="mr-2 h-4 w-4" />
+                  <Plus className="mr-1 h-4 w-4 sm:mr-2" />
                   Add Set
                 </Button>
               </>
@@ -342,9 +342,9 @@ export default function Collection() {
                 />
                 <Button 
                   onClick={() => setShowAddMinifigDialog(true)}
-                  className="bg-primary text-white hover:bg-primary/90 font-medium"
+                  className="bg-primary text-white hover:bg-primary/90 font-medium text-xs sm:text-sm"
                 >
-                  <Plus className="mr-2 h-4 w-4" />
+                  <Plus className="mr-1 h-4 w-4 sm:mr-2" />
                   Add Minifigure
                 </Button>
               </>
@@ -366,11 +366,11 @@ export default function Collection() {
           
           <TabsContent value="sets" className="mt-0">
             <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-              <div className="px-4 py-3 border-b border-neutral-200 flex flex-wrap gap-3 justify-between">
-                <div className="flex flex-wrap gap-2">
+              <div className="px-2 py-2 sm:px-4 sm:py-3 border-b border-neutral-200 flex flex-wrap gap-2 justify-between">
+                <div className="grid grid-cols-4 w-full sm:w-auto sm:flex sm:flex-wrap gap-1 sm:gap-2">
                   <Button
                     variant={filter === "All" ? "default" : "secondary"}
-                    className={filter === "All" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
+                    className={`${filter === "All" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"} text-xs sm:text-sm px-2 h-7 sm:h-8`}
                     onClick={() => setFilter("All")}
                     size="sm"
                   >
@@ -378,7 +378,7 @@ export default function Collection() {
                   </Button>
                   <Button
                     variant={filter === "For Sale" ? "default" : "secondary"}
-                    className={filter === "For Sale" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
+                    className={`${filter === "For Sale" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"} text-xs sm:text-sm px-2 h-7 sm:h-8`}
                     onClick={() => setFilter("For Sale")}
                     size="sm"
                   >
@@ -386,7 +386,7 @@ export default function Collection() {
                   </Button>
                   <Button
                     variant={filter === "Not For Sale" ? "default" : "secondary"}
-                    className={filter === "Not For Sale" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
+                    className={`${filter === "Not For Sale" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"} text-xs sm:text-sm px-2 h-7 sm:h-8`}
                     onClick={() => setFilter("Not For Sale")}
                     size="sm"
                   >
@@ -394,7 +394,7 @@ export default function Collection() {
                   </Button>
                   <Button
                     variant={filter === "Retired" ? "default" : "secondary"}
-                    className={filter === "Retired" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"}
+                    className={`${filter === "Retired" ? "bg-red-600 text-white" : "bg-neutral-200 hover:bg-neutral-300"} text-xs sm:text-sm px-2 h-7 sm:h-8`}
                     onClick={() => setFilter("Retired")}
                     size="sm"
                   >
@@ -467,25 +467,25 @@ export default function Collection() {
           
           <TabsContent value="minifigures" className="mt-0">
             <div className="bg-white rounded-xl shadow-sm overflow-hidden">
-              <div className="px-4 py-3 border-b border-neutral-200 flex flex-wrap gap-3 justify-between">
-                <div className="flex flex-wrap gap-2">
+              <div className="px-2 py-2 sm:px-4 sm:py-3 border-b border-neutral-200 flex flex-wrap gap-2 justify-between">
+                <div className="grid grid-cols-3 w-full sm:w-auto sm:flex sm:flex-wrap gap-1 sm:gap-2">
                   <Button
                     variant="default"
-                    className="bg-red-600 text-white"
+                    className="bg-red-600 text-white text-xs sm:text-sm px-2 h-7 sm:h-8"
                     size="sm"
                   >
                     All
                   </Button>
                   <Button
                     variant="secondary"
-                    className="bg-neutral-200 hover:bg-neutral-300"
+                    className="bg-neutral-200 hover:bg-neutral-300 text-xs sm:text-sm px-2 h-7 sm:h-8"
                     size="sm"
                   >
                     For Sale
                   </Button>
                   <Button
                     variant="secondary"
-                    className="bg-neutral-200 hover:bg-neutral-300"
+                    className="bg-neutral-200 hover:bg-neutral-300 text-xs sm:text-sm px-2 h-7 sm:h-8"
                     size="sm"
                   >
                     Not For Sale

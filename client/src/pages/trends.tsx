@@ -53,15 +53,15 @@ export default function Trends() {
   
   return (
     <div className="container mx-auto">
-      <div className="mb-6">
-        <h1 className="text-2xl font-heading font-bold mb-6">Market Trends</h1>
+      <div className="mb-4 md:mb-6">
+        <h1 className="text-2xl font-heading font-bold mb-3 md:mb-6">Market Trends</h1>
         
-        <Tabs defaultValue="overview" className="mb-6">
-          <TabsList>
-            <TabsTrigger value="overview">Market Overview</TabsTrigger>
-            <TabsTrigger value="themes">Theme Analysis</TabsTrigger>
-            <TabsTrigger value="retirement">Retirement Effect</TabsTrigger>
-            <TabsTrigger value="predictions">Predictions</TabsTrigger>
+        <Tabs defaultValue="overview" className="mb-4 md:mb-6">
+          <TabsList className="flex flex-wrap h-auto sm:h-10">
+            <TabsTrigger value="overview" className="h-9 text-xs sm:text-sm px-2 sm:px-3">Market Overview</TabsTrigger>
+            <TabsTrigger value="themes" className="h-9 text-xs sm:text-sm px-2 sm:px-3">Theme Analysis</TabsTrigger>
+            <TabsTrigger value="retirement" className="h-9 text-xs sm:text-sm px-2 sm:px-3">Retirement Effect</TabsTrigger>
+            <TabsTrigger value="predictions" className="h-9 text-xs sm:text-sm px-2 sm:px-3">Predictions</TabsTrigger>
           </TabsList>
           
           <TabsContent value="overview" className="mt-4">
@@ -99,29 +99,29 @@ export default function Trends() {
             
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
               <div className="lg:col-span-2 bg-white rounded-xl shadow-sm p-5">
-                <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-heading font-semibold">Price History by Theme</h3>
-                  <div className="flex items-center space-x-2">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                  <h3 className="font-heading font-semibold text-sm sm:text-base">Price History by Theme</h3>
+                  <div className="flex items-center gap-1 sm:gap-2">
                     <button 
-                      className={`px-3 py-1 rounded-full ${timeframe === "30d" ? "bg-accent text-white" : "bg-neutral-200 text-neutral-500"} text-sm font-medium`}
+                      className={`px-2 sm:px-3 py-1 rounded-full ${timeframe === "30d" ? "bg-accent text-white" : "bg-neutral-200 text-neutral-500"} text-xs sm:text-sm font-medium h-7 sm:h-8`}
                       onClick={() => setTimeframe("30d")}
                     >
                       1M
                     </button>
                     <button 
-                      className={`px-3 py-1 rounded-full ${timeframe === "90d" ? "bg-accent text-white" : "bg-neutral-200 text-neutral-500"} text-sm font-medium`}
+                      className={`px-2 sm:px-3 py-1 rounded-full ${timeframe === "90d" ? "bg-accent text-white" : "bg-neutral-200 text-neutral-500"} text-xs sm:text-sm font-medium h-7 sm:h-8`}
                       onClick={() => setTimeframe("90d")}
                     >
                       3M
                     </button>
                     <button 
-                      className={`px-3 py-1 rounded-full ${timeframe === "1y" ? "bg-accent text-white" : "bg-neutral-200 text-neutral-500"} text-sm font-medium`}
+                      className={`px-2 sm:px-3 py-1 rounded-full ${timeframe === "1y" ? "bg-accent text-white" : "bg-neutral-200 text-neutral-500"} text-xs sm:text-sm font-medium h-7 sm:h-8`}
                       onClick={() => setTimeframe("1y")}
                     >
                       1Y
                     </button>
                     <button 
-                      className={`px-3 py-1 rounded-full ${timeframe === "all" ? "bg-accent text-white" : "bg-neutral-200 text-neutral-500"} text-sm font-medium`}
+                      className={`px-2 sm:px-3 py-1 rounded-full ${timeframe === "all" ? "bg-accent text-white" : "bg-neutral-200 text-neutral-500"} text-xs sm:text-sm font-medium h-7 sm:h-8`}
                       onClick={() => setTimeframe("all")}
                     >
                       ALL
