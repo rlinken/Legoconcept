@@ -180,10 +180,15 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
           </div>
           
           <div className={isMobile ? "mt-0.5" : "mt-1"}>
-            <div className="text-xs text-neutral-500 flex items-center">
-              <Tag className="h-3 w-3 mr-1" />
-              Last: ${listing.legoSet.currentValue.toFixed(2)}
-            </div>
+            {/* Only show "Last" price if it's different from the current listing price */}
+            {Math.abs(listing.price - listing.legoSet.currentValue) > 0.01 && (
+              <div className="text-xs text-neutral-500 flex items-center">
+                <Tag className="h-3 w-3 mr-1" />
+                {listing.price < listing.legoSet.currentValue 
+                  ? `${((listing.legoSet.currentValue - listing.price) / listing.legoSet.currentValue * 100).toFixed(0)}% below market value` 
+                  : `Market value: $${listing.legoSet.currentValue.toFixed(2)}`}
+              </div>
+            )}
             <div className="flex items-baseline space-x-1">
               <span className={cn(
                 "font-bold",
