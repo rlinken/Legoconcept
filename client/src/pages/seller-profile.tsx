@@ -374,36 +374,38 @@ export default function SellerProfile() {
           </div>
         </div>
         
-        {/* Seller Bio */}
-        {seller.bio && (
+        {/* Seller Bio - only if public profile and bio sharing is enabled */}
+        {seller.bio && (isOwnProfile || (seller.isPublicProfile && seller.showBio)) && (
           <div className="mt-6">
             <h3 className="text-sm font-medium mb-2">About {seller.name}</h3>
             <p className="text-sm text-neutral-600">{seller.bio}</p>
           </div>
         )}
         
-        {/* Seller Dream Set and First Set */}
-        <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {seller.dreamLego && (
-            <div>
-              <p className="text-xs text-neutral-500">Dream LEGO set:</p>
-              <p className="text-sm">{seller.dreamLego}</p>
-            </div>
-          )}
-          
-          {seller.firstLego && (
-            <div>
-              <p className="text-xs text-neutral-500">First LEGO set:</p>
-              <p className="text-sm">{seller.firstLego}</p>
-            </div>
-          )}
-        </div>
+        {/* Seller Dream Set and First Set - only if bio sharing is enabled */}
+        {(isOwnProfile || (seller.isPublicProfile && seller.showBio)) && (
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {seller.dreamLego && (
+              <div>
+                <p className="text-xs text-neutral-500">Dream LEGO set:</p>
+                <p className="text-sm">{seller.dreamLego}</p>
+              </div>
+            )}
+            
+            {seller.firstLego && (
+              <div>
+                <p className="text-xs text-neutral-500">First LEGO set:</p>
+                <p className="text-sm">{seller.firstLego}</p>
+              </div>
+            )}
+          </div>
+        )}
         
         {/* Seller Stats */}
         {renderSellerStats()}
       </div>
       
-      {/* Tabs for Reviews/Listings */}
+      {/* Tabs for Reviews/Listings/Collection */}
       <Tabs defaultValue="listings" className="bg-white rounded-lg shadow-sm">
         <TabsList className="border-b rounded-none p-0 h-auto">
           <TabsTrigger 
@@ -418,6 +420,15 @@ export default function SellerProfile() {
           >
             Reviews
           </TabsTrigger>
+          {/* Only show collection tab if the seller has made it public or it's your own profile */}
+          {(isOwnProfile || (seller.isPublicProfile && seller.showCollection)) && (
+            <TabsTrigger 
+              value="collection" 
+              className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary flex-1 py-3"
+            >
+              Collection
+            </TabsTrigger>
+          )}
         </TabsList>
         
         <TabsContent value="listings" className="p-4">
@@ -455,6 +466,58 @@ export default function SellerProfile() {
             renderSellerRatings()
           )}
         </TabsContent>
+        
+        {/* Collection Tab - only visible if the seller has made it public or it's your own profile */}
+        {(isOwnProfile || (seller.isPublicProfile && seller.showCollection)) && (
+          <TabsContent value="collection" className="p-4">
+            {isLoadingCollection ? (
+              <div className="space-y-4">
+                {[1, 2, 3].map((i) => (
+                  <Skeleton key={i} className="h-48 w-full rounded-lg" />
+                ))}
+              </div>
+            ) : sellerCollection.length === 0 ? (
+              <div className="text-center p-8">
+                <Package className="h-8 w-8 text-neutral-400 mx-auto mb-2" />
+                <h3 className="text-lg font-medium mb-1">Collection Empty</h3>
+                <p className="text-neutral-500 text-sm">
+                  {isOwnProfile 
+                    ? "You haven't added any sets to your collection yet."
+                    : "This seller hasn't added any sets to their collection yet."}
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {sellerCollection.map((item) => (
+                    <Card key={item.id} className="overflow-hidden">
+                      <div className="aspect-[3/2] w-full relative">
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          {item.legoSet?.imageUrl ? (
+                            <img 
+                              src={item.legoSet.imageUrl} 
+                              alt={item.legoSet.name} 
+                              className="w-full h-full object-contain p-4"
+                            />
+                          ) : (
+                            <Package className="h-12 w-12 text-neutral-300" />
+                          )}
+                        </div>
+                      </div>
+                      <CardContent className="p-4">
+                        <h3 className="font-medium line-clamp-1">{item.legoSet.name}</h3>
+                        <div className="flex justify-between items-center mt-1 text-sm">
+                          <span className="text-neutral-500">{item.legoSet.setNumber}</span>
+                          <span className="font-medium">{item.condition}</span>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+              </div>
+            )}
+          </TabsContent>
+        )}
       </Tabs>
     </div>
   );

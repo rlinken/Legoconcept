@@ -71,6 +71,11 @@ export function ProfileEditor() {
       dreamLego: userData?.dreamLego || "",
       firstLego: userData?.firstLego || "",
       avatarUrl: userData?.avatarUrl || "",
+      // Privacy settings with defaults
+      isPublicProfile: userData?.isPublicProfile ?? true,
+      showCollection: userData?.showCollection ?? true,
+      showWatchlist: userData?.showWatchlist ?? false,
+      showBio: userData?.showBio ?? true,
     },
     // Update form values when user data is loaded
     values: userData ? {
@@ -81,6 +86,11 @@ export function ProfileEditor() {
       dreamLego: userData.dreamLego || "",
       firstLego: userData.firstLego || "",
       avatarUrl: userData.avatarUrl || "",
+      // Privacy settings
+      isPublicProfile: userData.isPublicProfile,
+      showCollection: userData.showCollection,
+      showWatchlist: userData.showWatchlist,
+      showBio: userData.showBio,
     } : undefined,
   });
 
@@ -334,6 +344,117 @@ export function ProfileEditor() {
                 </FormItem>
               )}
             />
+            
+            {/* Privacy Settings Section */}
+            <div className="mt-8">
+              <Separator />
+              <div className="my-6">
+                <h3 className="text-lg font-medium flex items-center mb-4">
+                  <Shield className="mr-2 h-5 w-5" />
+                  Privacy Settings
+                </h3>
+                <p className="text-sm text-muted-foreground mb-6">
+                  Control who can see your profile information and collection details.
+                </p>
+                
+                <div className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="isPublicProfile"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">
+                            Public Profile
+                          </FormLabel>
+                          <FormDescription>
+                            Make your profile visible to other BrickTrax users
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="showCollection"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">
+                            Show Collection
+                          </FormLabel>
+                          <FormDescription>
+                            Allow other users to view your LEGO collection
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            disabled={!form.watch("isPublicProfile")}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="showWatchlist"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">
+                            Show Watchlist
+                          </FormLabel>
+                          <FormDescription>
+                            Allow other users to see sets you're watching
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            disabled={!form.watch("isPublicProfile")}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  
+                  <FormField
+                    control={form.control}
+                    name="showBio"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
+                        <div className="space-y-0.5">
+                          <FormLabel className="text-base">
+                            Show Bio Information
+                          </FormLabel>
+                          <FormDescription>
+                            Share your bio and personal details with others
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={field.onChange}
+                            disabled={!form.watch("isPublicProfile")}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </div>
+            </div>
             
             <Button 
               type="submit" 

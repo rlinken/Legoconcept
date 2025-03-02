@@ -140,10 +140,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     try {
       // Validate the request body
-      const { name, username } = req.body;
+      const { 
+        name, 
+        username, 
+        email, 
+        bio, 
+        dreamLego, 
+        firstLego, 
+        avatarUrl,
+        // Privacy settings
+        isPublicProfile,
+        showCollection,
+        showWatchlist,
+        showBio
+      } = req.body;
+      
       const updateData: Partial<User> = {};
       
+      // Basic profile info
       if (name !== undefined) updateData.name = name;
+      if (email !== undefined) updateData.email = email;
+      if (bio !== undefined) updateData.bio = bio;
+      if (dreamLego !== undefined) updateData.dreamLego = dreamLego;
+      if (firstLego !== undefined) updateData.firstLego = firstLego;
+      if (avatarUrl !== undefined) updateData.avatarUrl = avatarUrl;
+      
+      // Privacy settings
+      if (isPublicProfile !== undefined) updateData.isPublicProfile = isPublicProfile;
+      if (showCollection !== undefined) updateData.showCollection = showCollection;
+      if (showWatchlist !== undefined) updateData.showWatchlist = showWatchlist;
+      if (showBio !== undefined) updateData.showBio = showBio;
       
       // If username is being changed, check if it's already taken
       if (username !== undefined && username !== req.user.username) {
@@ -441,8 +467,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/collections/:userId - Get all collections for a user
   app.get("/api/collections/:userId", async (req, res) => {
     const userId = parseInt(req.params.userId);
-    const collections = await storage.getUserCollections(userId);
-    res.json(collections);
+    const requestingUserId = req.user?.id;
+    
+    // If this is your own collection, you can always see it
+    if (requestingUserId === userId) {
+      const collections = await storage.getUserCollections(userId);
+      return res.json(collections);
+    }
+    
+    // Otherwise, check if the user's profile and collection are public
+    const profileOwner = await storage.getUser(userId);
+    if (!profileOwner) {
+      return res.status(404).json({ message: "User not found" });
+    }
+    
+    // Only return collections if the profile is public and the user has opted to share collections
+    if (profileOwner.isPublicProfile && profileOwner.showCollection) {
+      const collections = await storage.getUserCollections(userId);
+      return res.json(collections);
+    } else {
+      // Return empty array if profile is private or collection sharing is disabled
+      return res.json([]);
+    }
   });
 
   // POST /api/collections - Create a new collection item
