@@ -14,9 +14,10 @@ interface MobileNavItemProps {
   label: string;
   active?: boolean;
   onClick?: () => void;
+  className?: string;
 }
 
-function MobileNavItem({ href, icon, label, active, onClick }: MobileNavItemProps) {
+function MobileNavItem({ href, icon, label, active, onClick, className }: MobileNavItemProps) {
   if (onClick) {
     return (
       <button 
