@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
-import Joyride, { CallBackProps, STATUS, Step } from "react-joyride";
+import Joyride, { CallBackProps, STATUS, Step, ACTIONS } from "react-joyride";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { HelpCircle } from "lucide-react";
+import { useLocation } from "wouter";
 
-// Define the tour steps
-const tourSteps: Step[] = [
+// Define the main navigation tour steps
+const mainTourSteps: Step[] = [
   {
     target: "body",
     content: (
@@ -48,11 +49,38 @@ const tourSteps: Step[] = [
     ),
   },
   {
+    target: ".trends-nav",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Market Trends</h3>
+        <p>View trending LEGO sets and market performance data to make informed investment decisions.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".transactions-nav",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Transaction History</h3>
+        <p>Track all your buying and selling activity in one convenient place.</p>
+      </div>
+    ),
+  },
+  {
     target: ".watchlist-nav",
     content: (
       <div>
         <h3 className="font-bold mb-1">Watchlist</h3>
         <p>Keep track of LEGO sets you're interested in and monitor their prices.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".alerts-nav",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Price Alerts</h3>
+        <p>Set up notifications for when LEGO sets reach your target price points.</p>
       </div>
     ),
   },
@@ -79,17 +107,332 @@ const tourSteps: Step[] = [
   }
 ];
 
+// Collection page specific steps
+const collectionTourSteps: Step[] = [
+  {
+    target: ".add-set-button",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Add a Set</h3>
+        <p>Click here to add a new LEGO set to your collection.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".collection-filter",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Filter Your Collection</h3>
+        <p>Use these filters to quickly find specific sets in your collection.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".collection-sort",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Sort Your Collection</h3>
+        <p>Sort your collection by different criteria like value, performance, or purchase date.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".collection-view-toggle",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">View Options</h3>
+        <p>Switch between grid and table view to see your collection in different formats.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".set-actions",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Set Actions</h3>
+        <p>Edit, list for sale, or remove sets from your collection using these actions.</p>
+      </div>
+    ),
+  }
+];
+
+// Marketplace page specific steps
+const marketplaceTourSteps: Step[] = [
+  {
+    target: ".marketplace-filter",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Filter Listings</h3>
+        <p>Narrow down marketplace listings by theme, price range, or condition.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".marketplace-sort",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Sort Listings</h3>
+        <p>Sort listings by price, popularity, or newly listed items.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".buy-now-button",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Buy Now</h3>
+        <p>Purchase a LEGO set at the listed price instantly.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".place-bid-button",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Place Bid</h3>
+        <p>Make an offer on a LEGO set that's open to bidding.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".seller-profile",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Seller Profile</h3>
+        <p>View seller ratings, reviews, and other listings from the same seller.</p>
+      </div>
+    ),
+  }
+];
+
+// Market Trends page specific steps
+const trendsTourSteps: Step[] = [
+  {
+    target: ".trends-chart",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Price Trends</h3>
+        <p>View historical price data and future projections for LEGO sets.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".theme-performance",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Theme Performance</h3>
+        <p>See which LEGO themes are performing best in the investment market.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".trending-sets",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Trending Sets</h3>
+        <p>Discover which sets are currently popular and might be good investments.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".roi-calculator",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">ROI Calculator</h3>
+        <p>Calculate potential return on investment for different LEGO sets.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".market-insights",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Market Insights</h3>
+        <p>Get expert insights and analysis on the LEGO investment market.</p>
+      </div>
+    ),
+  }
+];
+
+// Transaction History page specific steps
+const transactionsTourSteps: Step[] = [
+  {
+    target: ".purchases-tab",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Purchases</h3>
+        <p>Track all the sets you've bought on BrickTrax.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".sales-tab",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Sales</h3>
+        <p>View all your completed sales and their details.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".bids-tab",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Active Bids</h3>
+        <p>Monitor your current bids on marketplace listings.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".transaction-filter",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Filter Transactions</h3>
+        <p>Filter your transaction history by date, status, or price range.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".export-button",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Export Data</h3>
+        <p>Export your transaction history for recordkeeping or tax purposes.</p>
+      </div>
+    ),
+  }
+];
+
+// Watchlist page specific steps
+const watchlistTourSteps: Step[] = [
+  {
+    target: ".watchlist-item",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Watched Sets</h3>
+        <p>These are the LEGO sets you're currently watching for price changes.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".price-change",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Price Changes</h3>
+        <p>See how prices have changed since you added sets to your watchlist.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".watchlist-actions",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Watchlist Actions</h3>
+        <p>Create alerts, find marketplace listings, or remove sets from your watchlist.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".add-to-watchlist",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Add to Watchlist</h3>
+        <p>Add more sets to your watchlist to track their prices over time.</p>
+      </div>
+    ),
+  }
+];
+
+// Price Alerts page specific steps
+const alertsTourSteps: Step[] = [
+  {
+    target: ".create-alert-button",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Create Alert</h3>
+        <p>Set up a new price alert for a LEGO set you're interested in.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".active-alerts",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Active Alerts</h3>
+        <p>View all your current price alerts and their target prices.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".alert-settings",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Alert Settings</h3>
+        <p>Configure how you receive notifications when price alerts are triggered.</p>
+      </div>
+    ),
+  },
+  {
+    target: ".alert-history",
+    content: (
+      <div>
+        <h3 className="font-bold mb-1">Alert History</h3>
+        <p>Review your past alerts and when they were triggered.</p>
+      </div>
+    ),
+  }
+];
+
+/**
+ * Get tour steps based on the current path
+ * @param path The current path
+ * @returns The appropriate tour steps for the current page
+ */
+const getTourStepsByPath = (path: string): Step[] => {
+  // Default to main tour steps
+  if (!path || path === '/' || path === '') {
+    return mainTourSteps;
+  }
+  
+  // Check for specific page paths and return the appropriate steps
+  if (path.includes('/collection')) {
+    return collectionTourSteps;
+  } else if (path.includes('/marketplace')) {
+    return marketplaceTourSteps;
+  } else if (path.includes('/trends')) {
+    return trendsTourSteps;
+  } else if (path.includes('/transaction-history') || path.includes('/transactions')) {
+    return transactionsTourSteps;
+  } else if (path.includes('/watchlist')) {
+    return watchlistTourSteps;
+  } else if (path.includes('/alerts')) {
+    return alertsTourSteps;
+  }
+  
+  // Fallback to main tour
+  return mainTourSteps;
+};
+
 interface AppTourProps {
   forceStart?: boolean;
   onComplete?: () => void;
+  specificPage?: string; // Optional path to force a specific page's tour
 }
 
-export function AppTour({ forceStart = false, onComplete }: AppTourProps) {
+export function AppTour({ forceStart = false, onComplete, specificPage }: AppTourProps) {
   const { user } = useAuth();
   const { toast } = useToast();
+  // Get the current path
+  const [currentPath] = useLocation();
   const [run, setRun] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
-  const [steps] = useState<Step[]>(tourSteps);
+  
+  // Determine which tour steps to use based on specificPage prop or current path
+  const activePath = specificPage || currentPath;
+  // Get steps based on the current path
+  const [steps] = useState<Step[]>(() => {
+    return getTourStepsByPath(activePath);
+  });
 
   // Check if it's the user's first time on the platform
   useEffect(() => {
@@ -111,21 +454,28 @@ export function AppTour({ forceStart = false, onComplete }: AppTourProps) {
   const handleJoyrideCallback = (data: CallBackProps) => {
     const { status, index, type, action } = data;
     
+    // For debugging
+    console.log('Joyride callback:', { status, type, action, index });
+    
     // Update the step index
     if (type === 'step:after' && index < steps.length - 1) {
       setStepIndex(index + 1);
     }
     
-    // Tour has been completed or skipped
-    if (
-      status === STATUS.FINISHED || 
-      status === STATUS.SKIPPED || 
-      (type === 'step:after' && action === 'close') ||
-      action === 'close'
-    ) {
+    // Determine if this is a final step or user is finishing tour
+    const isLastStep = index === steps.length - 1;
+    const isFinishingTour = status === STATUS.FINISHED || 
+                           status === STATUS.SKIPPED ||
+                           (isLastStep && type === 'step:after') ||
+                           (isLastStep && action === ACTIONS.NEXT);
+    
+    // Handling tour completion
+    if (isFinishingTour) {
+      // Force tour to close
       setRun(false);
       setStepIndex(0);
       
+      // Store completion in localStorage
       if (user) {
         localStorage.setItem(`tour_completed_${user.id}`, 'true');
       }
@@ -133,7 +483,8 @@ export function AppTour({ forceStart = false, onComplete }: AppTourProps) {
       // Remove the first-time login flag
       sessionStorage.removeItem('new_user_login');
       
-      if (status === STATUS.FINISHED) {
+      // Show completion toast
+      if (status === STATUS.FINISHED || (action === 'next' && index === steps.length - 1)) {
         toast({
           title: "Tour completed!",
           description: "Head to My Collection to start adding your sets.",
@@ -141,6 +492,7 @@ export function AppTour({ forceStart = false, onComplete }: AppTourProps) {
         });
       }
       
+      // Call onComplete callback if provided
       if (onComplete) {
         onComplete();
       }
@@ -207,6 +559,9 @@ export function AppTour({ forceStart = false, onComplete }: AppTourProps) {
   );
 }
 
+/**
+ * Start button for the main platform tour
+ */
 export function StartTourButton() {
   const [tourRunning, setTourRunning] = useState(false);
   
@@ -229,6 +584,51 @@ export function StartTourButton() {
       {tourRunning && (
         <AppTour 
           forceStart={true} 
+          onComplete={() => setTourRunning(false)}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * Button to start a page-specific tour
+ */
+interface PageTourButtonProps {
+  pagePath: string; // The path of the page to show the tour for
+  buttonText?: string; // Optional custom button text
+  className?: string; // Optional additional CSS classes
+  variant?: "default" | "outline" | "secondary" | "ghost" | "destructive" | "link"; // Button variant
+}
+
+export function PageTourButton({ 
+  pagePath, 
+  buttonText = "Learn About This Page", 
+  className = "",
+  variant = "outline" 
+}: PageTourButtonProps) {
+  const [tourRunning, setTourRunning] = useState(false);
+  
+  const handleStartTour = () => {
+    setTourRunning(true);
+  };
+  
+  return (
+    <>
+      <Button 
+        onClick={handleStartTour} 
+        variant={variant}
+        size="sm"
+        className={`flex items-center gap-2 ${className}`}
+      >
+        <HelpCircle className="h-4 w-4" />
+        <span>{buttonText}</span>
+      </Button>
+      
+      {tourRunning && (
+        <AppTour 
+          forceStart={true} 
+          specificPage={pagePath}
           onComplete={() => setTourRunning(false)}
         />
       )}
