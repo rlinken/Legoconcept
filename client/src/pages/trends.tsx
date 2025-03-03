@@ -309,7 +309,7 @@ export default function Trends() {
                 </CardContent>
               </Card>
               
-              <Card>
+              <Card className="trending-sets">
                 <CardHeader>
                   <CardTitle>Recently Retired Sets</CardTitle>
                 </CardHeader>
@@ -334,7 +334,7 @@ export default function Trends() {
           </TabsContent>
           
           <TabsContent value="predictions" className="mt-4">
-            <Card>
+            <Card className="market-insights">
               <CardHeader>
                 <CardTitle>Market Predictions</CardTitle>
               </CardHeader>
@@ -433,7 +433,7 @@ export default function Trends() {
                     </ul>
                   </div>
                   
-                  <div className="p-4 border rounded-lg">
+                  <div className="p-4 border rounded-lg roi-calculator">
                     <h3 className="font-medium text-lg mb-2">Investment Strategy</h3>
                     <ul className="space-y-2">
                       <li className="flex items-start">
