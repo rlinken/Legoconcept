@@ -440,6 +440,13 @@ export function AppTour({ forceStart = false, onComplete, specificPage }: AppTou
   const [run, setRun] = useState(forceStart);
   const [stepIndex, setStepIndex] = useState(0);
   
+  console.log("AppTour component initialized with:", {
+    forceStart,
+    specificPage,
+    currentPath,
+    userLoggedIn: !!user
+  });
+  
   // Determine which tour steps to use based on specificPage prop or current path
   const activePath = specificPage || currentPath;
   
@@ -650,6 +657,7 @@ export function PageTourButton({
 }: PageTourButtonProps) {
   const [tourRunning, setTourRunning] = useState(false);
   const { user } = useAuth();
+  const { toast } = useToast();
   
   console.log("PageTourButton rendered for:", pagePath, "User:", user?.username || "Not logged in");
   
@@ -660,11 +668,42 @@ export function PageTourButton({
     console.log("Button clicked! Starting page-specific tour for path:", normalizedPath);
     console.log("User logged in:", !!user);
     
+    if (!user) {
+      toast({
+        title: "Please log in",
+        description: "You need to be logged in to start the tour.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Get the steps for this path and make sure we have steps
+    const steps = getTourStepsByPath(pagePath);
+    console.log("Tour steps:", steps);
+    
+    if (!steps || steps.length === 0) {
+      toast({
+        title: "Tour unavailable",
+        description: "This tour is currently being updated. Please try again later.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     // First, make sure any existing tours are closed
     localStorage.removeItem(`tour_running`);
     
+    // Mark as tour running in localStorage to ensure it persists across renders
+    localStorage.setItem('tour_running_path', normalizedPath);
+    
     // Set flag to start the tour
     setTourRunning(true);
+    
+    // Show success toast
+    toast({
+      title: "Tour started",
+      description: "Follow the guides to learn about this page.",
+    });
   };
   
   // Make sure we show debug info
@@ -675,6 +714,15 @@ export function PageTourButton({
       console.log("User available in component:", !!user);
     }
   }, [tourRunning, pagePath, user]);
+  
+  // Check if tour was running but interrupted
+  useEffect(() => {
+    const runningTourPath = localStorage.getItem('tour_running_path');
+    if (runningTourPath === pagePath && !tourRunning) {
+      console.log("Resuming interrupted tour for path:", pagePath);
+      setTourRunning(true);
+    }
+  }, [pagePath, tourRunning]);
   
   return (
     <>
@@ -695,6 +743,11 @@ export function PageTourButton({
           onComplete={() => {
             console.log("Page tour completed");
             setTourRunning(false);
+            localStorage.removeItem('tour_running_path');
+            toast({
+              title: "Tour completed",
+              description: "You've completed the tour of this page.",
+            });
           }}
         />
       )}
