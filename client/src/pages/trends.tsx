@@ -107,7 +107,7 @@ export default function Trends() {
             </div>
             
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-              <div className="lg:col-span-2 bg-white rounded-xl shadow-sm p-5">
+              <div className="lg:col-span-2 bg-white rounded-xl shadow-sm p-5 trends-chart">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                   <h3 className="font-heading font-semibold text-sm sm:text-base">Price History by Theme</h3>
                   <div className="flex items-center gap-1 sm:gap-2">
