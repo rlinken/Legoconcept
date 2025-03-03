@@ -555,9 +555,21 @@ export class DatabaseStorage implements IStorage {
       // Create demo user
       const demoUser: InsertUser = {
         username: "demo",
-        password: "password123",
+        password: "password123", // This will be hashed in the register route
         email: "demo@brickvest.com"
       };
+      
+      // We need to manually hash the password here since we're not going through the register route
+      // Import scrypt and randomBytes for password hashing
+      const { scrypt, randomBytes } = await import('crypto');
+      const { promisify } = await import('util');
+      const scryptAsync = promisify(scrypt);
+      
+      // Hash the password
+      const salt = randomBytes(16).toString("hex");
+      const buf = (await scryptAsync(demoUser.password, salt, 64)) as Buffer;
+      demoUser.password = `${buf.toString("hex")}.${salt}`;
+      
       const user = await this.createUser(demoUser);
       
       // Add demo lego sets
