@@ -8,7 +8,8 @@ import {
   History, 
   Heart, 
   Bell,
-  HelpCircle
+  HelpCircle,
+  TrendingUp
 } from "lucide-react";
 
 interface NavItemProps {
@@ -75,6 +76,14 @@ export function Sidebar() {
             className="trends-nav"
           >
             Market Trends
+          </NavItem>
+          <NavItem 
+            href="/investment-analytics" 
+            icon={<TrendingUp className="text-xl" />} 
+            active={location === "/investment-analytics"}
+            className="investment-analytics-nav"
+          >
+            Investment Analytics
           </NavItem>
           <NavItem 
             href="/transactions" 

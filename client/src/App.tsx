@@ -24,6 +24,7 @@ import MessagingPage from "@/pages/messaging";
 import TransactionHistory from "@/pages/transaction-history";
 import AuthPage from "@/pages/auth-page";
 import HelpCenter from "@/pages/help";
+import InvestmentAnalytics from "@/pages/investment-analytics";
 
 import { Header } from "./components/layout/header";
 import { Sidebar } from "./components/layout/sidebar";
@@ -56,6 +57,7 @@ function ProtectedLayout() {
         <Route path="/alerts" component={Alerts} />
         <Route path="/messaging" component={MessagingPage} />
         <Route path="/transactions" component={TransactionHistory} />
+        <Route path="/investment-analytics" component={InvestmentAnalytics} />
         <Route path="/set/:id" component={SetDetails} />
         <Route path="/seller/:id" component={SellerProfile} />
         <Route path="/admin" component={Admin} />
