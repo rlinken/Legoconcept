@@ -275,11 +275,11 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
             >
               <Avatar className="h-5 w-5 mr-1.5">
                 <AvatarFallback className="text-[10px] bg-neutral-100 text-neutral-800">
-                  {listing.seller.name ? listing.seller.name.charAt(0) : 'S'}
+                  {listing.seller.username ? listing.seller.username.charAt(0).toUpperCase() : 'S'}
                 </AvatarFallback>
               </Avatar>
               <span className="text-xs text-neutral-600 hover:text-primary transition-colors">
-                {listing.seller.name || 'Seller'}
+                {listing.seller.username || 'Seller'}
               </span>
               <div className="ml-1">
                 <SellerBadgeIcon 
@@ -573,12 +573,12 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               <div className="font-medium text-sm">Seller</div>
               <div className="flex items-center gap-2">
                 <Avatar className="w-8 h-8">
-                  <AvatarImage src={listing.seller.avatarUrl || undefined} alt={listing.seller.name || "Seller"} />
-                  <AvatarFallback>{listing.seller.name ? listing.seller.name.split(' ')[0].charAt(0) : 'S'}</AvatarFallback>
+                  <AvatarImage src={listing.seller.avatarUrl || undefined} alt={listing.seller.username || "Seller"} />
+                  <AvatarFallback>{listing.seller.username ? listing.seller.username.charAt(0).toUpperCase() : 'S'}</AvatarFallback>
                 </Avatar>
                 <div>
                   <div className="text-sm font-medium flex items-center">
-                    {listing.seller.name || listing.seller.username}
+                    {listing.seller.username || 'Seller'}
                     <div className="ml-1.5">
                       <SellerBadgeIcon 
                         level={getSellerLevel(
