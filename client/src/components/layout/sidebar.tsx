@@ -78,14 +78,6 @@ export function Sidebar() {
             Investment Analytics
           </NavItem>
           <NavItem 
-            href="/transactions" 
-            icon={<History className="text-xl" />} 
-            active={location === "/transactions"}
-            className="transactions-nav"
-          >
-            Transaction History
-          </NavItem>
-          <NavItem 
             href="/watchlist" 
             icon={<Heart className="text-xl" />} 
             active={location === "/watchlist"}
@@ -100,6 +92,14 @@ export function Sidebar() {
             className="alerts-nav"
           >
             Price Alerts
+          </NavItem>
+          <NavItem 
+            href="/transactions" 
+            icon={<History className="text-xl" />} 
+            active={location === "/transactions"}
+            className="transactions-nav"
+          >
+            Transaction History
           </NavItem>
         </ul>
         
