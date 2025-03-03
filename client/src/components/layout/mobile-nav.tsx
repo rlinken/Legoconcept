@@ -103,21 +103,13 @@ export function MobileNav() {
       active: false,
       onClick: () => setAddSetDialogOpen(true),
     };
-  } else if (location === "/investment-analytics") {
-    // Show analytics when on analytics page
+  } else {
+    // Show analytics as the default fifth item 
     fifthItem = {
       href: "/investment-analytics",
       icon: <TrendingUp className="h-5 w-5" />,
       label: "Analytics",
-      active: true,
-    };
-  } else {
-    // Otherwise show trends
-    fifthItem = {
-      href: "/trends",
-      icon: <BarChart2 className="h-5 w-5" />,
-      label: "Trends",
-      active: location === "/trends",
+      active: location === "/investment-analytics" || location === "/trends",
     };
   }
   

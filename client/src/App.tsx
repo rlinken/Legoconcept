@@ -1,4 +1,4 @@
-import { Switch, Route } from "wouter";
+import { Switch, Route, Redirect } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
 import { Toaster } from "@/components/ui/toaster";
@@ -52,7 +52,9 @@ function ProtectedLayout() {
         <Route path="/" component={Dashboard} />
         <Route path="/collection" component={Collection} />
         <Route path="/marketplace" component={Marketplace} />
-        <Route path="/trends" component={Trends} />
+        <Route path="/trends">
+          {() => <Redirect to="/investment-analytics" />}
+        </Route>
         <Route path="/watchlist" component={Watchlist} />
         <Route path="/alerts" component={Alerts} />
         <Route path="/messaging" component={MessagingPage} />

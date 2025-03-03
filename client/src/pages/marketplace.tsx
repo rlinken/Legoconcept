@@ -2,7 +2,6 @@ import { useState } from "react";
 import { useApp } from "@/context/AppContext";
 import { MarketplaceListing } from "@/components/marketplace/marketplace-listing";
 import { PaymentHelpCard } from "@/components/marketplace/payment-help-card";
-import { PageTourButton } from "@/components/onboarding/app-tour";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -72,12 +71,6 @@ export default function Marketplace() {
                 <span>Marketplace</span>
                 <Badge variant="outline" className="ml-2">BETA</Badge>
               </CardTitle>
-              <PageTourButton 
-                pagePath="/marketplace" 
-                buttonText="Tour Marketplace"
-                className="hidden sm:flex marketplace-tour-button"
-                variant="ghost"
-              />
             </div>
             <CardDescription className="flex items-center">
               <Database className="h-3 w-3 mr-2" />

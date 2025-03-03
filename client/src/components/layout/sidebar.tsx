@@ -70,17 +70,9 @@ export function Sidebar() {
             Marketplace
           </NavItem>
           <NavItem 
-            href="/trends" 
-            icon={<BarChart2 className="text-xl" />} 
-            active={location === "/trends"}
-            className="trends-nav"
-          >
-            Market Trends
-          </NavItem>
-          <NavItem 
             href="/investment-analytics" 
             icon={<TrendingUp className="text-xl" />} 
-            active={location === "/investment-analytics"}
+            active={location === "/investment-analytics" || location === "/trends"}
             className="investment-analytics-nav"
           >
             Investment Analytics
