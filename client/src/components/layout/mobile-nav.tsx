@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Layers, Store, BarChart2, Bell, Heart, MessageSquare, Plus, Menu } from "lucide-react";
+import { LayoutDashboard, Layers, Store, BarChart2, Bell, Heart, MessageSquare, Plus, Menu, TrendingUp } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
@@ -102,6 +102,14 @@ export function MobileNav() {
       label: "Add",
       active: false,
       onClick: () => setAddSetDialogOpen(true),
+    };
+  } else if (location === "/investment-analytics") {
+    // Show analytics when on analytics page
+    fifthItem = {
+      href: "/investment-analytics",
+      icon: <TrendingUp className="h-5 w-5" />,
+      label: "Analytics",
+      active: true,
     };
   } else {
     // Otherwise show trends
