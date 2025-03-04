@@ -148,6 +148,52 @@ export default function InvestmentAnalytics() {
         growthFactor += 0.03; // Complex sets appreciate faster
       }
       
+      // Condition adjustment - condition significantly impacts future growth
+      const condition = item.condition?.toLowerCase() || '';
+      const conditionDetails = item.conditionDetails;
+      
+      // New/Sealed has the highest growth potential
+      if (condition.includes('new') || condition.includes('sealed')) {
+        growthFactor += 0.03;
+        
+        // If we have detailed condition data, make further adjustments
+        if (conditionDetails) {
+          // Factory sealed sets appreciate significantly better
+          if (conditionDetails.isSealed) {
+            growthFactor += 0.05;
+          }
+          
+          // Original box and instructions improve growth potential
+          if (conditionDetails.hasBox && conditionDetails.hasInstructions) {
+            growthFactor += 0.02;
+          }
+          
+          // Complete sets with all pieces grow better than incomplete
+          if (conditionDetails.isComplete && !conditionDetails.hasMissingPieces) {
+            growthFactor += 0.02;
+          }
+          
+          // Missing minifigures severely impacts growth
+          if (conditionDetails.hasMissingMinifigs) {
+            growthFactor -= 0.05;
+          }
+          
+          // Applied stickers may slightly reduce future growth
+          if (conditionDetails.stickersApplied) {
+            growthFactor -= 0.01;
+          }
+          
+          // Additional issues reduce growth potential
+          if (conditionDetails.additionalIssues && Array.isArray(conditionDetails.additionalIssues)) {
+            // Each issue reduces potential by 1%
+            growthFactor -= Math.min(0.05, conditionDetails.additionalIssues.length * 0.01);
+          }
+        }
+      } else if (condition.includes('used') || condition.includes('incomplete')) {
+        // Used sets generally have less growth potential
+        growthFactor -= 0.02;
+      }
+      
       // Theme-based adjustments
       const theme = item.legoSet.theme?.toLowerCase() || "";
       if (theme.includes("star wars") || theme.includes("harry potter") || theme.includes("ideas")) {

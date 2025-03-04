@@ -56,6 +56,19 @@ const formSchema = z.object({
   purchasePrice: z.number().min(0, "Price must be at least 0"),
   purchaseDate: z.date(),
   condition: z.string().min(1, "Please select a condition"),
+  conditionDetails: z.object({
+    isSealed: z.boolean().default(false),
+    hasBox: z.boolean().default(true),
+    boxCondition: z.string().default('Good'),
+    hasInstructions: z.boolean().default(true),
+    isComplete: z.boolean().default(true),
+    hasMissingPieces: z.boolean().default(false),
+    missingPieceCount: z.number().default(0),
+    hasMissingMinifigs: z.boolean().default(false),
+    hasStickers: z.boolean().default(false),
+    stickersApplied: z.boolean().default(false),
+    additionalIssues: z.array(z.string()).default([]),
+  }).optional(),
   forSale: z.boolean(),
   askingPrice: z.number().optional().or(z.undefined()),
   notes: z.string().optional(),
@@ -72,11 +85,24 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      userId: userId,
+      userId: (userId ?? 1) as number,
       setId: 0,
       purchasePrice: 0,
       purchaseDate: new Date(),
       condition: "New",
+      conditionDetails: {
+        isSealed: false,
+        hasBox: true,
+        boxCondition: "Excellent",
+        hasInstructions: true,
+        isComplete: true,
+        hasMissingPieces: false,
+        missingPieceCount: 0,
+        hasMissingMinifigs: false,
+        hasStickers: true,
+        stickersApplied: false,
+        additionalIssues: [],
+      },
       forSale: false,
       askingPrice: undefined,
       notes: "",
@@ -389,7 +415,71 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel>Condition</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select 
+                        onValueChange={(value) => {
+                          field.onChange(value);
+                          
+                          // Set default condition details based on condition selection
+                          if (value === "Sealed") {
+                            form.setValue("conditionDetails", {
+                              isSealed: true,
+                              hasBox: true,
+                              boxCondition: "Excellent",
+                              hasInstructions: true,
+                              isComplete: true,
+                              hasMissingPieces: false,
+                              missingPieceCount: 0,
+                              hasMissingMinifigs: false,
+                              hasStickers: false,
+                              stickersApplied: false,
+                              additionalIssues: [],
+                            });
+                          } else if (value === "New") {
+                            form.setValue("conditionDetails", {
+                              isSealed: false,
+                              hasBox: true,
+                              boxCondition: "Excellent",
+                              hasInstructions: true,
+                              isComplete: true,
+                              hasMissingPieces: false,
+                              missingPieceCount: 0,
+                              hasMissingMinifigs: false,
+                              hasStickers: true,
+                              stickersApplied: false,
+                              additionalIssues: [],
+                            });
+                          } else if (value === "Open Box") {
+                            form.setValue("conditionDetails", {
+                              isSealed: false,
+                              hasBox: true,
+                              boxCondition: "Good",
+                              hasInstructions: true,
+                              isComplete: true,
+                              hasMissingPieces: false,
+                              missingPieceCount: 0,
+                              hasMissingMinifigs: false,
+                              hasStickers: true,
+                              stickersApplied: false,
+                              additionalIssues: [],
+                            });
+                          } else if (value === "Used") {
+                            form.setValue("conditionDetails", {
+                              isSealed: false,
+                              hasBox: false,
+                              boxCondition: "None",
+                              hasInstructions: false,
+                              isComplete: true,
+                              hasMissingPieces: false,
+                              missingPieceCount: 0,
+                              hasMissingMinifigs: false,
+                              hasStickers: true,
+                              stickersApplied: true,
+                              additionalIssues: [],
+                            });
+                          }
+                        }} 
+                        defaultValue={field.value}
+                      >
                         <FormControl>
                           <SelectTrigger>
                             <SelectValue placeholder="Select condition" />
@@ -406,6 +496,247 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                     </FormItem>
                   )}
                 />
+
+                {/* Detailed condition fields that appear when not "Sealed" */}
+                {form.watch("condition") && form.watch("condition") !== "Sealed" && (
+                  <div className="space-y-4 pt-2 border-t">
+                    <h3 className="font-medium text-sm">Detailed Condition Information</h3>
+                    <p className="text-xs text-neutral-500">
+                      Adding accurate condition details helps with more precise valuations.
+                    </p>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="conditionDetails.hasBox"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel>Has Original Box</FormLabel>
+                              <FormDescription className="text-xs">
+                                Original packaging included
+                              </FormDescription>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                      
+                      <FormField
+                        control={form.control}
+                        name="conditionDetails.hasInstructions"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel>Has Instructions</FormLabel>
+                              <FormDescription className="text-xs">
+                                Original instruction manual included
+                              </FormDescription>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    
+                    {/* Box Condition (only if has box) */}
+                    {form.watch("conditionDetails.hasBox") && (
+                      <FormField
+                        control={form.control}
+                        name="conditionDetails.boxCondition"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Box Condition</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger>
+                                  <SelectValue placeholder="Select box condition" />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="Excellent">Excellent</SelectItem>
+                                <SelectItem value="Good">Good</SelectItem>
+                                <SelectItem value="Fair">Fair</SelectItem>
+                                <SelectItem value="Poor">Poor</SelectItem>
+                              </SelectContent>
+                            </Select>
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                    
+                    {/* Completeness fields */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="conditionDetails.isComplete"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={(checked) => {
+                                  field.onChange(checked);
+                                  // If marked as complete, reset missing pieces
+                                  if (checked) {
+                                    form.setValue("conditionDetails.hasMissingPieces", false);
+                                    form.setValue("conditionDetails.missingPieceCount", 0);
+                                  } else {
+                                    form.setValue("conditionDetails.hasMissingPieces", true);
+                                  }
+                                }}
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel>Set is Complete</FormLabel>
+                              <FormDescription className="text-xs">
+                                All pieces included
+                              </FormDescription>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="conditionDetails.hasMissingMinifigs"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={field.onChange}
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel>Missing Minifigures</FormLabel>
+                              <FormDescription className="text-xs">
+                                One or more minifigures are missing
+                              </FormDescription>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                    
+                    {/* Missing pieces section - only show if not complete */}
+                    {!form.watch("conditionDetails.isComplete") && (
+                      <FormField
+                        control={form.control}
+                        name="conditionDetails.missingPieceCount"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Missing Piece Count</FormLabel>
+                            <FormControl>
+                              <Input
+                                type="number"
+                                min="0"
+                                placeholder="Number of missing pieces"
+                                className="text-black dark:text-white"
+                                {...field}
+                                onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
+                              />
+                            </FormControl>
+                            <FormDescription>
+                              Approximately how many pieces are missing?
+                            </FormDescription>
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                    
+                    {/* Stickers section */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="conditionDetails.hasStickers"
+                        render={({ field }) => (
+                          <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                            <FormControl>
+                              <Checkbox
+                                checked={field.value}
+                                onCheckedChange={(checked) => {
+                                  field.onChange(checked);
+                                  // If no stickers, can't have applied stickers
+                                  if (!checked) {
+                                    form.setValue("conditionDetails.stickersApplied", false);
+                                  }
+                                }}
+                              />
+                            </FormControl>
+                            <div className="space-y-1 leading-none">
+                              <FormLabel>Has Stickers</FormLabel>
+                              <FormDescription className="text-xs">
+                                Set includes stickers (applied or not)
+                              </FormDescription>
+                            </div>
+                          </FormItem>
+                        )}
+                      />
+
+                      {form.watch("conditionDetails.hasStickers") && (
+                        <FormField
+                          control={form.control}
+                          name="conditionDetails.stickersApplied"
+                          render={({ field }) => (
+                            <FormItem className="flex flex-row items-start space-x-3 space-y-0">
+                              <FormControl>
+                                <Checkbox
+                                  checked={field.value}
+                                  onCheckedChange={field.onChange}
+                                />
+                              </FormControl>
+                              <div className="space-y-1 leading-none">
+                                <FormLabel>Stickers Applied</FormLabel>
+                                <FormDescription className="text-xs">
+                                  Stickers are already applied to the model
+                                </FormDescription>
+                              </div>
+                            </FormItem>
+                          )}
+                        />
+                      )}
+                    </div>
+                    
+                    {/* Additional issues */}
+                    <div className="space-y-2">
+                      <FormLabel>Additional Issues (select all that apply)</FormLabel>
+                      <div className="grid grid-cols-2 gap-2">
+                        {["Discolored", "Scratched", "Damaged", "Dusty", "Faded", "Repaired"].map((issue) => (
+                          <FormItem key={issue} className="flex items-center space-x-2">
+                            <FormControl>
+                              <Checkbox
+                                checked={form.watch("conditionDetails.additionalIssues")?.includes(issue) || false}
+                                onCheckedChange={(checked) => {
+                                  const currentIssues = form.watch("conditionDetails.additionalIssues") || [];
+                                  if (checked) {
+                                    form.setValue("conditionDetails.additionalIssues", [...currentIssues, issue]);
+                                  } else {
+                                    form.setValue(
+                                      "conditionDetails.additionalIssues",
+                                      currentIssues.filter((i) => i !== issue)
+                                    );
+                                  }
+                                }}
+                              />
+                            </FormControl>
+                            <FormLabel className="text-sm font-normal">{issue}</FormLabel>
+                          </FormItem>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
 
                 <FormField
                   control={form.control}

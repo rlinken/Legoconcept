@@ -172,7 +172,9 @@ const refreshCollectionData = async (req: Request, res: Response) => {
         const currentValue = estimateCurrentValue(
           item.legoSet.pieceCount,
           item.legoSet.releaseYear,
-          item.legoSet.isRetired
+          item.legoSet.isRetired,
+          item.condition,
+          item.conditionDetails
         );
         
         // Update the set information
@@ -409,7 +411,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
               releaseYear: set.year || new Date().getFullYear(),
               pieceCount: set.num_parts || 0,
               retailPrice: estimateRetailPrice(set.num_parts || 0),
-              currentValue: estimateCurrentValue(set.num_parts || 0, set.year || new Date().getFullYear(), isRetired),
+              currentValue: estimateCurrentValue(set.num_parts || 0, set.year || new Date().getFullYear(), isRetired, 'New', { isSealed: true }),
               imageUrl: set.set_img_url || `https://img.bricklink.com/ItemImage/SN/0/${set.set_num.split('-')[0]}.png`,
               isRetired: isRetired,
               source: 'rebrickable' // Mark as external
@@ -537,7 +539,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           releaseYear: set.year || new Date().getFullYear(),
           pieceCount: set.num_parts || 0,
           retailPrice: estimateRetailPrice(set.num_parts || 0), // Function to estimate based on parts
-          currentValue: estimateCurrentValue(set.num_parts || 0, set.year || new Date().getFullYear(), isRetired),
+          currentValue: estimateCurrentValue(set.num_parts || 0, set.year || new Date().getFullYear(), isRetired, 'New', { isSealed: true }),
           imageUrl: set.set_img_url || `https://img.bricklink.com/ItemImage/SN/0/${set.set_num.split('-')[0]}.png`,
           isRetired: isRetired
         };
