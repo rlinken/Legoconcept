@@ -226,7 +226,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] max-h-[90vh] flex flex-col p-0 w-[90vw] max-w-[95vw]">
+      <DialogContent className="sm:max-w-[500px] h-[90vh] flex flex-col p-0 w-[90vw] max-w-[95vw] overflow-hidden">
         <DialogHeader className="p-6 pb-2">
           <DialogTitle>Add Set to Collection</DialogTitle>
           <DialogDescription>
@@ -234,7 +234,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
           </DialogDescription>
         </DialogHeader>
         
-        <div className="p-6 pt-2 overflow-y-auto flex-1">
+        <div className="p-6 pt-2 overflow-y-auto flex-1 max-h-[calc(90vh-80px)]">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-3">
@@ -485,7 +485,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                             <SelectValue placeholder="Select condition" />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent position="popper" sideOffset={4} className="z-50 max-w-[90vw] min-w-[50vw]">
+                        <SelectContent position="popper" sideOffset={4} className="z-[9999] max-w-[90vw] min-w-[50vw]" style={{maxHeight: '300px'}}>
                           <SelectItem value="New">New</SelectItem>
                           <SelectItem value="Used">Used</SelectItem>
                           <SelectItem value="Sealed">Sealed</SelectItem>
@@ -563,7 +563,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                                   <SelectValue placeholder="Select box condition" />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent>
+                              <SelectContent position="popper" sideOffset={4} className="z-[9999]" style={{maxHeight: '300px'}}>
                                 <SelectItem value="Excellent">Excellent</SelectItem>
                                 <SelectItem value="Good">Good</SelectItem>
                                 <SelectItem value="Fair">Fair</SelectItem>
