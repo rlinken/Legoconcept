@@ -51,7 +51,20 @@ export const userCollections = pgTable("user_collections", {
   setId: integer("set_id").notNull().references(() => legoSets.id),
   purchasePrice: doublePrecision("purchase_price").notNull(),
   purchaseDate: timestamp("purchase_date").notNull(),
-  condition: text("condition").notNull(),
+  condition: text("condition").notNull(), // Primary condition category
+  conditionDetails: json("condition_details").$type<{
+    isSealed: boolean;        // Still factory sealed
+    hasBox: boolean;          // Original box included
+    boxCondition: string;     // Excellent, Good, Fair, Poor, None
+    hasInstructions: boolean; // Original instructions included
+    isComplete: boolean;      // All pieces included
+    hasMissingPieces: boolean; // Any pieces missing
+    missingPieceCount: number; // Number of missing pieces
+    hasMissingMinifigs: boolean; // Any minifigures missing
+    hasStickers: boolean;     // Stickers applied or included
+    stickersApplied: boolean; // Are stickers applied to the model
+    additionalIssues: string[]; // Any other issues ["discolored", "scratched", etc.]
+  }>(),
   forSale: boolean("for_sale").default(false).notNull(),
   askingPrice: doublePrecision("asking_price"),
   notes: text("notes"),
@@ -179,6 +192,7 @@ export const insertUserCollectionSchema = createInsertSchema(userCollections).pi
   purchasePrice: true,
   purchaseDate: true,
   condition: true,
+  conditionDetails: true,
   forSale: true,
   askingPrice: true,
   notes: true,

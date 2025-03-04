@@ -49,7 +49,89 @@ function estimateRetailPrice(numParts: number): number {
  * @param isRetired Whether the set is retired
  * @returns Estimated current market value in USD
  */
-function estimateCurrentValue(numParts: number, releaseYear: number, isRetired: boolean): number {
+/**
+ * Calculates condition factor for value adjustment based on detailed condition information
+ * @param condition Primary condition category
+ * @param conditionDetails Detailed condition attributes
+ * @returns Condition multiplier factor (0-1.5)
+ */
+function calculateConditionFactor(condition: string, conditionDetails?: any): number {
+  // Default condition factors based on primary condition
+  const conditionBaseFactors: Record<string, number> = {
+    'New': 1.0,
+    'Sealed': 1.5,
+    'Used': 0.7,
+    'Open Box': 0.9,
+    'Incomplete': 0.5,
+    'new': 1.0,
+    'sealed': 1.5,
+    'used': 0.7, 
+    'used_complete': 0.8,
+    'used_incomplete': 0.5,
+    'new_opened': 0.9
+  };
+  
+  // Start with base factor or default to 0.7 if unknown
+  let conditionFactor = conditionBaseFactors[condition] || 0.7;
+  
+  // If we have detailed condition info, adjust the factor
+  if (conditionDetails) {
+    // Sealed sets get a premium
+    if (conditionDetails.isSealed) {
+      conditionFactor = 1.5; // Override with sealed premium
+    } else {
+      // Box presence and condition
+      if (conditionDetails.hasBox) {
+        // Box condition bonus
+        const boxConditionFactors: Record<string, number> = {
+          'Excellent': 0.2,
+          'Good': 0.15,
+          'Fair': 0.1,
+          'Poor': 0.05
+        };
+        conditionFactor += (boxConditionFactors[conditionDetails.boxCondition] || 0);
+      } else {
+        conditionFactor -= 0.1; // Penalty for no box
+      }
+      
+      // Instructions
+      if (conditionDetails.hasInstructions) {
+        conditionFactor += 0.05;
+      } else {
+        conditionFactor -= 0.05;
+      }
+      
+      // Completeness
+      if (!conditionDetails.isComplete || conditionDetails.hasMissingPieces) {
+        // Calculate missing piece penalty (more severe as missing pieces increase)
+        const missingPieceCount = conditionDetails.missingPieceCount || 0;
+        const missingPiecePenalty = Math.min(0.3, missingPieceCount * 0.01); // Cap at 30% reduction
+        conditionFactor -= missingPiecePenalty;
+      }
+      
+      // Missing minifigs (significant penalty as minifigs are often valuable)
+      if (conditionDetails.hasMissingMinifigs) {
+        conditionFactor -= 0.15;
+      }
+      
+      // Stickers
+      if (conditionDetails.hasStickers && !conditionDetails.stickersApplied) {
+        conditionFactor += 0.05; // Bonus for unused stickers
+      }
+      
+      // Additional issues
+      if (conditionDetails.additionalIssues && Array.isArray(conditionDetails.additionalIssues)) {
+        // Each issue reduces value slightly
+        conditionFactor -= (conditionDetails.additionalIssues.length * 0.03);
+      }
+    }
+  }
+  
+  // Ensure condition factor stays in a reasonable range
+  return Math.max(0.3, Math.min(1.5, conditionFactor));
+}
+
+function estimateCurrentValue(numParts: number, releaseYear: number, isRetired: boolean, condition?: string, conditionDetails?: any): number {
   // Start with retail price as a base
   const retailPrice = estimateRetailPrice(numParts);
   
@@ -67,10 +149,14 @@ function estimateCurrentValue(numParts: number, releaseYear: number, isRetired: 
   else if (numParts > 1000) sizeFactor = 1.2;
   else if (numParts > 500) sizeFactor = 1.1;
   
+  // Calculate condition factor (if provided)
+  const conditionFactor = condition ? 
+    calculateConditionFactor(condition, conditionDetails) : 1.0;
+  
   // Calculate final value with a bit of randomness to seem more realistic
   const randomFactor = 0.9 + (Math.random() * 0.2); // 0.9 to 1.1
   
-  return Math.round(retailPrice * ageFactor * retiredFactor * sizeFactor * randomFactor);
+  return Math.round(retailPrice * ageFactor * retiredFactor * sizeFactor * conditionFactor * randomFactor);
 }
 
 // Refresh collection functions
