@@ -35,6 +35,8 @@ import {
   Download,
   MessageSquare,
   PenSquare,
+  AlertCircle,
+  Info,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -970,6 +972,27 @@ export default function SetDetails() {
           )}
           
           <TabsContent value="market-data" className="p-4 sm:p-6">
+            <div className="bg-blue-50 border border-blue-200 rounded-md p-4 mb-4">
+              <div className="flex">
+                <div className="flex-shrink-0">
+                  <Info className="h-5 w-5 text-blue-600" />
+                </div>
+                <div className="ml-3">
+                  <h3 className="text-sm font-medium text-blue-800">About Market Data</h3>
+                  <div className="mt-2 text-sm text-blue-700">
+                    <p>
+                      Bricktrax uses a hybrid data system to ensure you always have market insights, even when APIs are unavailable:
+                    </p>
+                    <ul className="list-disc pl-5 mt-1 space-y-1">
+                      <li className="text-xs"><span className="font-semibold text-green-700">Live Data:</span> Real-time information from eBay and other marketplaces.</li>
+                      <li className="text-xs"><span className="font-semibold text-blue-700">Cached Data:</span> Recent real marketplace data stored in our database.</li>
+                      <li className="text-xs"><span className="font-semibold text-yellow-700">Generated Data:</span> Market simulations based on historical trends (fallback only).</li>
+                    </ul>
+                    <p className="text-xs mt-2">Look for the data source indicators throughout the charts and tables to understand where each piece of information comes from.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
             {set && <MarketAnalytics setNumber={set.setNumber} setData={set} />}
           </TabsContent>
         </Tabs>
