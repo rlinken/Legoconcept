@@ -166,6 +166,7 @@ export const collectionShares = pgTable("collection_shares", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
   expiresAt: timestamp("expires_at").notNull(),
   lastAccessedAt: timestamp("last_accessed_at"),
+  isActive: boolean("is_active").default(true).notNull(),
 });
 
 // Insert schemas
@@ -273,6 +274,7 @@ export const insertCollectionShareSchema = createInsertSchema(collectionShares).
   userId: true,
   shareToken: true,
   expiresAt: true,
+  isActive: true,
 });
 
 // Types

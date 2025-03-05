@@ -47,8 +47,8 @@ export async function generateCollectionShare(req: Request, res: Response) {
     const share = await storage.createCollectionShare({
       userId: Number(userId),
       shareToken: token,
-      createdAt: new Date(),
-      expiresAt: expiresAt
+      expiresAt: expiresAt,
+      isActive: true
     });
     
     const shareUrl = `${req.protocol}://${req.get('host')}/collection/share/${token}`;
@@ -81,7 +81,7 @@ export async function getSharedCollection(req: Request, res: Response) {
     // Get the share by token
     const share = await storage.getCollectionShareByToken(token);
     
-    if (!share || !share.active) {
+    if (!share || !share.isActive) {
       return res.status(404).json({ error: "Share not found or inactive" });
     }
     
@@ -89,7 +89,7 @@ export async function getSharedCollection(req: Request, res: Response) {
     const expiryDate = new Date(share.expiresAt);
     if (expiryDate < new Date()) {
       // Update share to inactive
-      await storage.updateCollectionShare(share.id, { active: false });
+      await storage.updateCollectionShare(share.id, { isActive: false });
       return res.status(404).json({ error: "Share link expired" });
     }
     
@@ -126,7 +126,7 @@ export async function getSharedCollection(req: Request, res: Response) {
     
     return res.status(200).json({
       share: {
-        token: share.token,
+        token: share.shareToken,
         createdAt: share.createdAt,
         expiresAt: share.expiresAt
       },
@@ -165,7 +165,7 @@ export async function revokeCollectionShare(req: Request, res: Response) {
     }
     
     // Update share to inactive
-    await storage.updateCollectionShare(activeShare.id, { active: false });
+    await storage.updateCollectionShare(activeShare.id, { isActive: false });
     
     return res.status(200).json({ success: true });
   } catch (error) {
@@ -198,15 +198,15 @@ export async function getActiveCollectionShare(req: Request, res: Response) {
     const expiryDate = new Date(activeShare.expiresAt);
     if (expiryDate < new Date()) {
       // Update share to inactive
-      await storage.updateCollectionShare(activeShare.id, { active: false });
+      await storage.updateCollectionShare(activeShare.id, { isActive: false });
       return res.status(200).json({ active: false });
     }
     
-    const shareUrl = `${req.protocol}://${req.get('host')}/collection/share/${activeShare.token}`;
+    const shareUrl = `${req.protocol}://${req.get('host')}/collection/share/${activeShare.shareToken}`;
     
     return res.status(200).json({
       active: true,
-      token: activeShare.token,
+      token: activeShare.shareToken,
       shareUrl,
       expiresAt: activeShare.expiresAt
     });

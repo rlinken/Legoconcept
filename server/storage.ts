@@ -574,7 +574,7 @@ export class DatabaseStorage implements IStorage {
   async getCollectionShareByToken(token: string): Promise<CollectionShare | undefined> {
     const [share] = await db.select()
       .from(collectionShares)
-      .where(eq(collectionShares.token, token));
+      .where(eq(collectionShares.shareToken, token));
       
     return share;
   }
