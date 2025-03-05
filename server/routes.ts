@@ -1672,7 +1672,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/integrations/:id/test - Test a specific API integration
   app.get("/api/integrations/rebrickable/test", integrationController.testRebrickableConnection);
   app.get("/api/integrations/bricklink/test", integrationController.testBrickLinkConnection);
-  app.get("/api/integrations/ebay/test", integrationController.testEbayConnection);
+  app.get("/api/integrations/ebay/test", ebayMarketDataController.testEbayConnection);
   app.get("/api/integrations/brickset/test", integrationController.testBricksetConnection);
   
   // PUT /api/integrations/:id - Update an API integration (enable/disable)
@@ -1884,6 +1884,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // GET /api/shares/view/:shareToken - Get a shared collection (public, no authentication required)
   app.get('/api/shares/view/:shareToken', shareController.getSharedCollection);
+  
+  // eBay API data endpoints
+  // GET /api/ebay/search - Search eBay for items
+  app.get("/api/ebay/search", ebayMarketDataController.searchEbayItems);
+  
+  // GET /api/ebay/sets/:setNumber/prices - Get current market prices for a LEGO set
+  app.get("/api/ebay/sets/:setNumber/prices", ebayMarketDataController.getSetPrices);
+  
+  // GET /api/ebay/sets/:setNumber/sales - Get historical sales data for a LEGO set
+  app.get("/api/ebay/sets/:setNumber/sales", ebayMarketDataController.getHistoricalSalesData);
+  
+  // GET /api/ebay/sets/:setNumber/market - Get combined market data (prices and sales history)
+  app.get("/api/ebay/sets/:setNumber/market", ebayMarketDataController.getSetMarketData);
 
   const httpServer = createServer(app);
 
