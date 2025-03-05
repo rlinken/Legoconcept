@@ -23,6 +23,8 @@ import {
   ShoppingCart,
   ExternalLink,
   Layers,
+  BarChart2,
+  DollarSign,
   Clock,
   ChevronLeft,
   ChevronRight,
@@ -161,11 +163,19 @@ export default function SetDetails() {
       
       if (existingListing && existingListing.id) {
         // This is an update to an existing listing
-        const res = await apiRequest("PATCH", `/api/marketplace/${existingListing.id}`, data);
+        const res = await apiRequest({
+          method: "PATCH",
+          url: `/api/marketplace/${existingListing.id}`,
+          data
+        });
         return { updated: true, data: await res.json() };
       } else {
         // This is a new listing
-        const res = await apiRequest("POST", "/api/marketplace", data);
+        const res = await apiRequest({
+          method: "POST",
+          url: "/api/marketplace",
+          data
+        });
         return { updated: false, data: await res.json() };
       }
     },
@@ -245,9 +255,10 @@ export default function SetDetails() {
   // Add to watchlist mutation
   const addToWatchlistMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest("POST", "/api/watchlist", { 
-        userId,
-        setId
+      const res = await apiRequest({
+        method: "POST",
+        url: "/api/watchlist",
+        data: { userId, setId }
       });
       return await res.json();
     },
@@ -274,7 +285,10 @@ export default function SetDetails() {
   // Remove from watchlist mutation
   const removeFromWatchlistMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest("DELETE", `/api/watchlist/${userId}/${setId}`);
+      await apiRequest({
+        method: "DELETE",
+        url: `/api/watchlist/${userId}/${setId}`
+      });
     },
     onSuccess: () => {
       // Invalidate both the specific watchlist item and the full watchlist queries
@@ -979,7 +993,7 @@ export default function SetDetails() {
                         tickFormatter={(value) => `$${value}`}
                       />
                       <CartesianGrid strokeDasharray="3 3" />
-                      <Tooltip 
+                      <RechartsTooltip 
                         formatter={(value) => [`$${value}`, 'Price']}
                         labelFormatter={(date) => new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
                       />
