@@ -59,10 +59,11 @@ export function ShareCollectionButton({
   // Query to check if there's an active share
   const checkShare = useMutation({
     mutationFn: async () => {
-      return await apiRequest<ShareResponse>({
+      const response = await apiRequest({
         url: `/api/shares/active/${userId}`,
         method: "GET",
       });
+      return response.json();
     },
     onSuccess: (data: ShareResponse) => {
       if (data.active) {
@@ -79,11 +80,12 @@ export function ShareCollectionButton({
   // Mutation to generate a new share
   const generateShare = useMutation({
     mutationFn: async () => {
-      return await apiRequest<ShareResponse>({
+      const response = await apiRequest({
         url: "/api/shares/generate",
         method: "POST",
         data: { userId },
       });
+      return response.json();
     },
     onSuccess: (data: ShareResponse) => {
       setActiveShare(data);
@@ -104,11 +106,12 @@ export function ShareCollectionButton({
   // Mutation to revoke an existing share
   const revokeShare = useMutation({
     mutationFn: async () => {
-      return await apiRequest<SuccessResponse>({
+      const response = await apiRequest({
         url: "/api/shares/revoke",
         method: "POST",
         data: { userId },
       });
+      return response.json();
     },
     onSuccess: () => {
       setActiveShare(null);

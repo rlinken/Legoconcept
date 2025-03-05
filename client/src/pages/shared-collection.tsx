@@ -54,11 +54,12 @@ export default function SharedCollection() {
     queryKey: ["shared-collection", shareToken],
     queryFn: async () => {
       if (!shareToken) return null;
-      return await apiRequest<SharedCollectionResponse>({
+      const response = await apiRequest({
         url: `/api/shares/view/${shareToken}`,
         method: "GET",
         on401: "returnNull",
       });
+      return response.json();
     }
   });
   
