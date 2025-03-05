@@ -10,9 +10,11 @@ import {
   Legend, Bar, TooltipProps 
 } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
-import { Loader2, AlertCircle, TrendingUp, BarChart2, DollarSign } from 'lucide-react';
+import { Loader2, AlertCircle, TrendingUp, BarChart2, DollarSign, Clock } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { TooltipProvider, Tooltip, TooltipTrigger, TooltipContent } from "@/components/ui/tooltip";
 
 interface EbayMarketDataProps {
   setNumber: string;
@@ -32,6 +34,8 @@ interface SalesDataPoint {
   price: number;
   condition: string;
   wasAuction: boolean;
+  itemId?: string; // ID from the original listing platform
+  url?: string;    // URL to the original listing
 }
 
 interface SalesData {
@@ -43,6 +47,12 @@ interface SalesData {
 interface CombinedMarketData {
   currentMarket: PriceData;
   salesHistory: SalesData;
+  dataSource?: {
+    isLiveData: boolean;
+    isCachedData: boolean;
+    isGeneratedData: boolean;
+    timestamp: string;
+  };
   lastUpdated: string;
 }
 
@@ -145,6 +155,21 @@ export default function EbayMarketData({ setNumber }: EbayMarketDataProps) {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {/* Data Source Information Banner */}
+        {data.dataSource && (data.dataSource.isCachedData || data.dataSource.isGeneratedData) && (
+          <Alert className={`mb-4 ${data.dataSource.isGeneratedData ? 'bg-yellow-50 border-yellow-200' : 'bg-blue-50 border-blue-200'}`}>
+            <AlertCircle className={`h-4 w-4 ${data.dataSource.isGeneratedData ? 'text-yellow-600' : 'text-blue-600'}`} />
+            <AlertTitle className={data.dataSource.isGeneratedData ? 'text-yellow-700' : 'text-blue-700'}>
+              {data.dataSource.isGeneratedData ? 'Generated Data' : 'Cached Data'}
+            </AlertTitle>
+            <AlertDescription className={data.dataSource.isGeneratedData ? 'text-yellow-600' : 'text-blue-600'}>
+              {data.dataSource.isGeneratedData 
+                ? 'The eBay API is currently unavailable. Showing generated placeholder data based on typical market patterns.'
+                : `Showing cached market data from ${new Date(data.dataSource.timestamp).toLocaleString()}. Live eBay API data is temporarily unavailable.`}
+            </AlertDescription>
+          </Alert>
+        )}
+        
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="current">Current Market</TabsTrigger>
@@ -224,6 +249,79 @@ export default function EbayMarketData({ setNumber }: EbayMarketDataProps) {
             </div>
             <div className="mt-4 text-sm text-muted-foreground">
               <p>Price comparison across different conditions</p>
+            </div>
+          </TabsContent>
+          
+          {/* Recent Sales Tab */}
+          <TabsContent value="recent-sales" className="pt-4">
+            <div className="overflow-auto">
+              <table className="w-full min-w-[500px] text-sm">
+                <thead>
+                  <tr className="border-b">
+                    <th className="text-left font-medium py-2 pl-2">Date</th>
+                    <th className="text-left font-medium py-2">Price</th>
+                    <th className="text-left font-medium py-2">Condition</th>
+                    <th className="text-left font-medium py-2">Type</th>
+                    <th className="text-left font-medium py-2">Source</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.salesHistory.completedSales.map((sale, index) => {
+                    const saleDate = new Date(sale.date).toLocaleDateString();
+                    const isGeneratedData = sale.itemId?.startsWith('gen-');
+                    
+                    return (
+                      <tr key={index} className="border-b hover:bg-muted/50">
+                        <td className="py-2 pl-2">{saleDate}</td>
+                        <td className="py-2">{formatPrice(sale.price)}</td>
+                        <td className="py-2">{sale.condition}</td>
+                        <td className="py-2">{sale.wasAuction ? 'Auction' : 'Buy Now'}</td>
+                        <td className="py-2">
+                          {isGeneratedData ? (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-100 cursor-help flex items-center">
+                                    <AlertCircle className="h-3 w-3 mr-1" />
+                                    Generated Data
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>This is generated data because the eBay API is unavailable.</p>
+                                  <p className="text-xs text-muted-foreground">The values are based on typical market patterns for this type of set.</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          ) : data.dataSource?.isCachedData ? (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 cursor-help flex items-center">
+                                    <Clock className="h-3 w-3 mr-1" />
+                                    Cached Data
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>This data is from our cached database of historical sales.</p>
+                                  <p className="text-xs text-muted-foreground">It represents real market data that was previously collected.</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          ) : (
+                            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 flex items-center">
+                              <TrendingUp className="h-3 w-3 mr-1" />
+                              Live Data
+                            </Badge>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            <div className="text-xs text-muted-foreground mt-4">
+              Last updated: {new Date(data.lastUpdated).toLocaleString()}
             </div>
           </TabsContent>
         </Tabs>
