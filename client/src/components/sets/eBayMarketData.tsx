@@ -77,17 +77,46 @@ export default function EbayMarketData({ setNumber }: EbayMarketDataProps) {
     staleTime: 1000 * 60 * 15, // 15 minutes
   });
 
+  // Helper function to determine the data source label for a sale
+  const getDataSourceLabel = (sale: any) => {
+    if (sale.itemId?.startsWith('gen-')) {
+      return 'Generated';
+    } else if (data?.dataSource?.isCachedData) {
+      return 'Cached';
+    } else {
+      return 'Live';
+    }
+  };
+
   // Function to prepare chart data
   const prepareSalesHistoryChart = () => {
     if (!data?.salesHistory?.completedSales) return [];
     
+    // Make a copy of the sales data
+    const sales = [...data.salesHistory.completedSales];
+    
+    // Filter out outliers for cleaner charts
+    const prices = sales.map(sale => sale.price);
+    let filteredSales = sales;
+    
+    if (prices.length > 5) {
+      // Calculate mean and standard deviation
+      const mean = prices.reduce((sum, price) => sum + price, 0) / prices.length;
+      const squareDiffs = prices.map(price => Math.pow(price - mean, 2));
+      const stdDev = Math.sqrt(squareDiffs.reduce((sum, diff) => sum + diff, 0) / prices.length);
+      
+      // Filter to only include items within 2 standard deviations for chart clarity
+      filteredSales = sales.filter(sale => Math.abs(sale.price - mean) <= 2 * stdDev);
+    }
+    
     // Convert to chart-friendly format and sort by date
-    return [...data.salesHistory.completedSales]
+    return filteredSales
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .map(sale => ({
         date: new Date(sale.date).toLocaleDateString(),
         price: sale.price,
         condition: sale.condition,
+        source: getDataSourceLabel(sale),
         wasAuction: sale.wasAuction ? 'Auction' : 'Buy Now'
       }));
   };
@@ -218,9 +247,31 @@ export default function EbayMarketData({ setNumber }: EbayMarketDataProps) {
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" />
                   <YAxis tickFormatter={(value) => `$${value}`} />
-                  <RechartsTooltip formatter={priceFormatter} />
+                  <RechartsTooltip 
+                    formatter={priceFormatter}
+                    content={({ active, payload, label }) => {
+                      if (active && payload && payload.length) {
+                        return (
+                          <div className="bg-background border border-border p-2 rounded-md shadow-md">
+                            <p className="font-medium">{label}</p>
+                            <p className="text-primary">Price: {formatPrice(payload[0].value as number)}</p>
+                            <p className="text-sm text-muted-foreground">Condition: {payload[0].payload.condition}</p>
+                            <p className="text-sm text-muted-foreground">Type: {payload[0].payload.wasAuction}</p>
+                            <p className="text-xs text-muted-foreground mt-1">Source: {payload[0].payload.source}</p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
                   <Legend />
-                  <Line type="monotone" dataKey="price" stroke="#0ea5e9" activeDot={{ r: 8 }} />
+                  <Line 
+                    type="monotone" 
+                    dataKey="price" 
+                    stroke="#0ea5e9" 
+                    activeDot={{ r: 8 }} 
+                    name="Sales Price"
+                  />
                 </LineChart>
               </ResponsiveContainer>
             </div>

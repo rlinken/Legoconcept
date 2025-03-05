@@ -217,6 +217,14 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
     };
 
     // Create the final market analytics data
+    // Include data source information from ebayData if it exists
+    const dataSource = ebayData.dataSource ? {
+      isLiveData: ebayData.dataSource.isLiveData || (!ebayData.dataSource.isCachedData && !ebayData.dataSource.isGeneratedData),
+      isCachedData: ebayData.dataSource.isCachedData || false,
+      isGeneratedData: ebayData.dataSource.isGeneratedData || false,
+      timestamp: ebayData.dataSource.timestamp || new Date().toISOString()
+    } : undefined;
+    
     return {
       aggregatedData: {
         currentAvgPrice: combinedAvgPrice,
@@ -231,6 +239,7 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
       },
       recentSales: combinedSales.slice(0, 10), // Most recent 10 sales
       priceHistory,
+      dataSource,
       lastUpdated: new Date().toISOString()
     };
   };
