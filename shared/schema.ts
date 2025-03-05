@@ -158,6 +158,16 @@ export const messages = pgTable("messages", {
   readAt: timestamp("read_at"), // Null if unread
 });
 
+// Collection Shares schema (for sharing collection snapshots)
+export const collectionShares = pgTable("collection_shares", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id),
+  shareToken: text("share_token").notNull().unique(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  expiresAt: timestamp("expires_at").notNull(),
+  lastAccessedAt: timestamp("last_accessed_at"),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   name: true,
@@ -259,6 +269,12 @@ export const insertMessageSchema = createInsertSchema(messages).pick({
   content: true,
 });
 
+export const insertCollectionShareSchema = createInsertSchema(collectionShares).pick({
+  userId: true,
+  shareToken: true,
+  expiresAt: true,
+});
+
 // Types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
@@ -292,6 +308,9 @@ export type ConversationParticipant = typeof conversationParticipants.$inferSele
 
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 export type Message = typeof messages.$inferSelect;
+
+export type InsertCollectionShare = z.infer<typeof insertCollectionShareSchema>;
+export type CollectionShare = typeof collectionShares.$inferSelect;
 
 // Combined types for frontend use
 export type CollectionItemWithDetails = UserCollection & {
