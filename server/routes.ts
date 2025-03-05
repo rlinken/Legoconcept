@@ -19,6 +19,7 @@ import * as integrationController from './api/integrationController';
 import * as marketplaceController from './api/marketplaceController';
 import * as paymentController from './api/paymentController';
 import * as shareController from './api/shareController';
+import * as ebayMarketDataController from './api/ebayMarketDataController';
 import { z } from "zod";
 
 /**
