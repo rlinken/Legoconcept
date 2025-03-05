@@ -171,10 +171,11 @@ export default function EbayMarketData({ setNumber }: EbayMarketDataProps) {
         )}
         
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="current">Current Market</TabsTrigger>
             <TabsTrigger value="history">Price History</TabsTrigger>
             <TabsTrigger value="condition">By Condition</TabsTrigger>
+            <TabsTrigger value="recent-sales">Recent Sales</TabsTrigger>
           </TabsList>
           
           <TabsContent value="current" className="pt-4">

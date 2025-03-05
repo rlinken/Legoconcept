@@ -546,6 +546,12 @@ function generateSalesData(setNumber: string): {
   salesVolume: number;
   isFromCache: boolean;
   isGenerated: boolean;
+  dataSource: {
+    isLiveData: false;
+    isCachedData: false;
+    isGeneratedData: true;
+    timestamp: string;
+  };
 } {
   console.log('Generating eBay sales data as last resort');
   
@@ -606,6 +612,12 @@ function generateSalesData(setNumber: string): {
     averageSalePrice: totalPrice / 15,
     salesVolume: 15,
     isFromCache: false,
-    isGenerated: true
+    isGenerated: true,
+    dataSource: {
+      isLiveData: false,
+      isCachedData: false,
+      isGeneratedData: true,
+      timestamp: new Date().toISOString()
+    }
   };
 }

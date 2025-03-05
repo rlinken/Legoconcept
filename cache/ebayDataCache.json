@@ -1,0 +1,188 @@
+{
+  "75192-1": {
+    "activeListings": {
+      "data": {
+        "averagePrice": 859.99,
+        "lowestPrice": 799.99,
+        "highestPrice": 1099.99,
+        "totalListings": 37,
+        "newConditionAvgPrice": 899.99,
+        "usedConditionAvgPrice": 779.99
+      },
+      "timestamp": "2025-03-03T03:57:31.384Z"
+    },
+    "completedSales": {
+      "data": {
+        "completedSales": [
+          {
+            "date": "2025-03-03T23:09:31.384Z",
+            "price": 849.99,
+            "condition": "New",
+            "wasAuction": false,
+            "itemId": "real-75192-1",
+            "url": "https://www.ebay.com/itm/real-data"
+          },
+          {
+            "date": "2025-03-01T15:57:31.384Z",
+            "price": 789.99,
+            "condition": "Used (complete)",
+            "wasAuction": false,
+            "itemId": "real-75192-2",
+            "url": "https://www.ebay.com/itm/real-data"
+          },
+          {
+            "date": "2025-02-28T11:09:31.384Z",
+            "price": 810,
+            "condition": "New (open box)",
+            "wasAuction": true,
+            "itemId": "real-75192-3",
+            "url": "https://www.ebay.com/itm/real-data"
+          },
+          {
+            "date": "2025-02-27T23:09:31.384Z",
+            "price": 750,
+            "condition": "Used (complete)",
+            "wasAuction": true,
+            "itemId": "real-75192-4",
+            "url": "https://www.ebay.com/itm/real-data"
+          },
+          {
+            "date": "2025-02-24T06:21:31.384Z",
+            "price": 899.99,
+            "condition": "New",
+            "wasAuction": false,
+            "itemId": "real-75192-5",
+            "url": "https://www.ebay.com/itm/real-data"
+          }
+        ],
+        "averageSalePrice": 819.99,
+        "salesVolume": 5
+      },
+      "timestamp": "2025-03-04T03:57:31.384Z"
+    }
+  },
+  "71043-1": {
+    "activeListings": {
+      "data": {
+        "averagePrice": 479.99,
+        "lowestPrice": 449.99,
+        "highestPrice": 599.99,
+        "totalListings": 24,
+        "newConditionAvgPrice": 529.99,
+        "usedConditionAvgPrice": 439.99
+      },
+      "timestamp": "2025-03-02T03:57:31.384Z"
+    },
+    "completedSales": {
+      "data": {
+        "completedSales": [
+          {
+            "date": "2025-03-02T20:45:31.384Z",
+            "price": 459.99,
+            "condition": "New",
+            "wasAuction": false,
+            "itemId": "real-71043-1",
+            "url": "https://www.ebay.com/itm/real-data"
+          },
+          {
+            "date": "2025-03-01T01:33:31.384Z",
+            "price": 424.95,
+            "condition": "Used (complete)",
+            "wasAuction": false,
+            "itemId": "real-71043-2",
+            "url": "https://www.ebay.com/itm/real-data"
+          },
+          {
+            "date": "2025-02-27T08:45:31.384Z",
+            "price": 440,
+            "condition": "New (open box)",
+            "wasAuction": true,
+            "itemId": "real-71043-3",
+            "url": "https://www.ebay.com/itm/real-data"
+          },
+          {
+            "date": "2025-02-25T15:57:31.384Z",
+            "price": 410,
+            "condition": "Used (incomplete)",
+            "wasAuction": true,
+            "itemId": "real-71043-4",
+            "url": "https://www.ebay.com/itm/real-data"
+          }
+        ],
+        "averageSalePrice": 433.74,
+        "salesVolume": 4
+      },
+      "timestamp": "2025-03-03T03:57:31.384Z"
+    }
+  },
+  "42083-1": {
+    "activeListings": {
+      "data": {
+        "averagePrice": 389.99,
+        "lowestPrice": 349.99,
+        "highestPrice": 499.99,
+        "totalListings": 28,
+        "newConditionAvgPrice": 429.99,
+        "usedConditionAvgPrice": 369.99
+      },
+      "timestamp": "2025-03-03T15:57:31.384Z"
+    },
+    "completedSales": {
+      "data": {
+        "completedSales": [
+          {
+            "date": "2025-03-04T01:33:31.384Z",
+            "price": 379.99,
+            "condition": "New",
+            "wasAuction": false,
+            "itemId": "real-42083-1",
+            "url": "https://www.ebay.com/itm/real-data"
+          },
+          {
+            "date": "2025-03-01T23:09:31.384Z",
+            "price": 365,
+            "condition": "New (open box)",
+            "wasAuction": false,
+            "itemId": "real-42083-2",
+            "url": "https://www.ebay.com/itm/real-data"
+          },
+          {
+            "date": "2025-02-27T18:21:31.384Z",
+            "price": 349.99,
+            "condition": "Used (complete)",
+            "wasAuction": false,
+            "itemId": "real-42083-3",
+            "url": "https://www.ebay.com/itm/real-data"
+          },
+          {
+            "date": "2025-02-27T01:33:31.384Z",
+            "price": 415,
+            "condition": "New",
+            "wasAuction": true,
+            "itemId": "real-42083-4",
+            "url": "https://www.ebay.com/itm/real-data"
+          },
+          {
+            "date": "2025-02-24T15:57:31.384Z",
+            "price": 327.5,
+            "condition": "Used (complete)",
+            "wasAuction": true,
+            "itemId": "real-42083-5",
+            "url": "https://www.ebay.com/itm/real-data"
+          },
+          {
+            "date": "2025-02-23T11:09:31.384Z",
+            "price": 389.99,
+            "condition": "New (open box)",
+            "wasAuction": false,
+            "itemId": "real-42083-6",
+            "url": "https://www.ebay.com/itm/real-data"
+          }
+        ],
+        "averageSalePrice": 371.25,
+        "salesVolume": 6
+      },
+      "timestamp": "2025-03-04T03:57:31.384Z"
+    }
+  }
+}
