@@ -118,10 +118,25 @@ export async function getSetMarketData(req: Request, res: Response) {
       ebayApi.getHistoricalSalesData(setNumber)
     ]);
     
-    // Combine the data
+    // Determine the data source
+    const isUsingCachedData = salesData.isFromCache || false;
+    const dataTimestamp = salesData.cacheTimestamp || new Date().toISOString();
+    const isGeneratedData = (salesData as any).isGenerated || false;
+    
+    // Combine the data with source information
     const marketData = {
       currentMarket: priceData,
-      salesHistory: salesData,
+      salesHistory: {
+        completedSales: salesData.completedSales,
+        averageSalePrice: salesData.averageSalePrice,
+        salesVolume: salesData.salesVolume
+      },
+      dataSource: {
+        isLiveData: !isUsingCachedData && !isGeneratedData,
+        isCachedData: isUsingCachedData,
+        isGeneratedData: isGeneratedData,
+        timestamp: dataTimestamp
+      },
       lastUpdated: new Date().toISOString()
     };
     

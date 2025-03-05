@@ -62,6 +62,13 @@ interface MarketAnalyticsData {
     price: number;
     source?: string;
   }>;
+  // Data source information
+  dataSource?: {
+    isLiveData: boolean;
+    isCachedData: boolean;
+    isGeneratedData: boolean;
+    timestamp: string;
+  };
   lastUpdated: string;
 }
 
@@ -337,6 +344,21 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {/* Data Source Information Banner */}
+        {marketData.dataSource && (marketData.dataSource.isCachedData || marketData.dataSource.isGeneratedData) && (
+          <Alert className={`mb-4 ${marketData.dataSource.isGeneratedData ? 'bg-yellow-50 border-yellow-200' : 'bg-blue-50 border-blue-200'}`}>
+            <AlertCircle className={`h-4 w-4 ${marketData.dataSource.isGeneratedData ? 'text-yellow-600' : 'text-blue-600'}`} />
+            <AlertTitle className={marketData.dataSource.isGeneratedData ? 'text-yellow-700' : 'text-blue-700'}>
+              {marketData.dataSource.isGeneratedData ? 'Generated Data' : 'Cached Data'}
+            </AlertTitle>
+            <AlertDescription className={marketData.dataSource.isGeneratedData ? 'text-yellow-600' : 'text-blue-600'}>
+              {marketData.dataSource.isGeneratedData 
+                ? 'The eBay API is currently unavailable. Showing generated placeholder data based on typical market patterns.'
+                : `Showing cached market data from ${formatDate(marketData.dataSource.timestamp)}. Live eBay API data is temporarily unavailable.`}
+            </AlertDescription>
+          </Alert>
+        )}
+        
         <Tabs value={activeTab} onValueChange={setActiveTab}>
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="overview">Overview</TabsTrigger>
