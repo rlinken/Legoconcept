@@ -10,7 +10,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { AreaChart, LineChart, BarChart, XAxis, YAxis, Area, Line, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Legend, Bar } from 'recharts';
-import EbayMarketData from "@/components/sets/eBayMarketData";
+import MarketAnalytics from "@/components/sets/MarketAnalytics";
 
 import {
   ArrowLeft,
@@ -830,7 +830,7 @@ export default function SetDetails() {
       {/* Tabs for set details and market data */}
       <div className="bg-white rounded-lg shadow-sm mt-4 sm:mt-6">
         <Tabs defaultValue="details" className="w-full">
-          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-5 p-0 h-auto border-b rounded-none">
+          <TabsList className="grid w-full grid-cols-3 lg:grid-cols-4 p-0 h-auto border-b rounded-none">
             <TabsTrigger value="details" className="py-3 rounded-none data-[state=active]:border-b-2 border-primary">
               Details
             </TabsTrigger>
@@ -843,10 +843,7 @@ export default function SetDetails() {
               </TabsTrigger>
             )}
             <TabsTrigger value="market-data" className="py-3 rounded-none data-[state=active]:border-b-2 border-primary">
-              Market Data
-            </TabsTrigger>
-            <TabsTrigger value="ebay-data" className="py-3 rounded-none data-[state=active]:border-b-2 border-primary">
-              eBay Data
+              Market Analytics
             </TabsTrigger>
           </TabsList>
           
@@ -973,115 +970,7 @@ export default function SetDetails() {
           )}
           
           <TabsContent value="market-data" className="p-4 sm:p-6">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-              <div className="lg:col-span-2">
-                <h3 className="text-lg font-semibold mb-4">Price History</h3>
-                <div className="h-80 bg-white">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={allPricePoints} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
-                      <defs>
-                        <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.8}/>
-                          <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
-                        </linearGradient>
-                      </defs>
-                      <XAxis 
-                        dataKey="date" 
-                        tickFormatter={(date) => new Date(date).toLocaleDateString('en-US', { month: 'short', year: '2-digit' })}
-                      />
-                      <YAxis
-                        tickFormatter={(value) => `$${value}`}
-                      />
-                      <CartesianGrid strokeDasharray="3 3" />
-                      <RechartsTooltip 
-                        formatter={(value) => [`$${value}`, 'Price']}
-                        labelFormatter={(date) => new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
-                      />
-                      <Area 
-                        type="monotone" 
-                        dataKey="price" 
-                        stroke="#0ea5e9" 
-                        fillOpacity={1} 
-                        fill="url(#colorPrice)" 
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-                <div className="flex justify-end space-x-2 mt-2">
-                  <Button 
-                    variant={timeRange === "1M" ? "default" : "outline"} 
-                    size="sm"
-                    onClick={() => setTimeRange("1M")}
-                  >
-                    1M
-                  </Button>
-                  <Button 
-                    variant={timeRange === "3M" ? "default" : "outline"} 
-                    size="sm"
-                    onClick={() => setTimeRange("3M")}
-                  >
-                    3M
-                  </Button>
-                  <Button 
-                    variant={timeRange === "6M" ? "default" : "outline"} 
-                    size="sm"
-                    onClick={() => setTimeRange("6M")}
-                  >
-                    6M
-                  </Button>
-                  <Button 
-                    variant={timeRange === "1Y" ? "default" : "outline"} 
-                    size="sm"
-                    onClick={() => setTimeRange("1Y")}
-                  >
-                    1Y
-                  </Button>
-                  <Button 
-                    variant={timeRange === "ALL" ? "default" : "outline"} 
-                    size="sm"
-                    onClick={() => setTimeRange("ALL")}
-                  >
-                    ALL
-                  </Button>
-                </div>
-              </div>
-              
-              <div>
-                <h3 className="text-lg font-semibold mb-4">Market Insights</h3>
-                <div className="space-y-4">
-                  <div className="bg-neutral-50 p-4 rounded-lg">
-                    <h4 className="text-sm font-medium text-neutral-700 mb-2 flex items-center">
-                      <TrendingUp className="h-4 w-4 mr-1" /> Market Trend
-                    </h4>
-                    <p className="text-sm text-neutral-600">
-                      This set is <span className="font-medium text-green-600">trending upward</span> with a {formatGrowthPercentage(calculateGrowth())} increase over the past year.
-                    </p>
-                  </div>
-                  
-                  <div className="bg-neutral-50 p-4 rounded-lg">
-                    <h4 className="text-sm font-medium text-neutral-700 mb-2 flex items-center">
-                      <BarChart2 className="h-4 w-4 mr-1" /> Value Projection
-                    </h4>
-                    <p className="text-sm text-neutral-600">
-                      Based on current trends, this set could be worth approximately <span className="font-medium">{formatPrice(set.currentValue * 1.15)}</span> in the next 12 months.
-                    </p>
-                  </div>
-                  
-                  <div className="bg-neutral-50 p-4 rounded-lg">
-                    <h4 className="text-sm font-medium text-neutral-700 mb-2 flex items-center">
-                      <DollarSign className="h-4 w-4 mr-1" /> Price Range
-                    </h4>
-                    <p className="text-sm text-neutral-600">
-                      Most recent sales range from <span className="font-medium">{formatPrice(set.currentValue * 0.85)}</span> to <span className="font-medium">{formatPrice(set.currentValue * 1.1)}</span> depending on condition.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </TabsContent>
-          
-          <TabsContent value="ebay-data" className="p-4 sm:p-6">
-            <EbayMarketData setNumber={set.setNumber} />
+            {set && <MarketAnalytics setNumber={set.setNumber} setData={set} />}
           </TabsContent>
         </Tabs>
       </div>
