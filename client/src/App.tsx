@@ -25,6 +25,7 @@ import TransactionHistory from "@/pages/transaction-history";
 import AuthPage from "@/pages/auth-page";
 import HelpCenter from "@/pages/help";
 import InvestmentAnalytics from "@/pages/investment-analytics";
+import SharedCollection from "@/pages/shared-collection";
 
 import { Header } from "./components/layout/header";
 import { Sidebar } from "./components/layout/sidebar";

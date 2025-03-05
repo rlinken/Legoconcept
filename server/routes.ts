@@ -18,6 +18,7 @@ import * as rebrickableApi from './api/rebrickableApi';
 import * as integrationController from './api/integrationController';
 import * as marketplaceController from './api/marketplaceController';
 import * as paymentController from './api/paymentController';
+import * as shareController from './api/shareController';
 import { z } from "zod";
 
 /**
@@ -1856,6 +1857,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Internal server error" });
     }
   });
+
+  // Collection Sharing Routes
+  // POST /api/shares/:userId - Generate a share for a user's collection
+  app.post('/api/shares/:userId', shareController.generateCollectionShare);
+  
+  // GET /api/shares/:userId - Get active share for a user 
+  app.get('/api/shares/:userId', shareController.getActiveCollectionShare);
+  
+  // DELETE /api/shares/:userId - Revoke a share
+  app.delete('/api/shares/:userId', shareController.revokeCollectionShare);
+  
+  // GET /api/shares/view/:shareToken - Get a shared collection (public, no authentication required)
+  app.get('/api/shares/view/:shareToken', shareController.getSharedCollection);
 
   const httpServer = createServer(app);
 
