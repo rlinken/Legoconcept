@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { formatPrice } from "@/lib/utils";
-import { AreaChart, LineChart, BarChart, XAxis, YAxis, Area, Line, CartesianGrid, Tooltip, ResponsiveContainer, Legend, Bar } from 'recharts';
+import { AreaChart, LineChart, BarChart, XAxis, YAxis, Area, Line, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Legend, Bar } from 'recharts';
 import { useQuery } from '@tanstack/react-query';
 import { Loader2, AlertCircle, TrendingUp, BarChart2, DollarSign } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -183,7 +183,7 @@ export default function EbayMarketData({ setNumber }: EbayMarketDataProps) {
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="date" />
                   <YAxis tickFormatter={(value) => `$${value}`} />
-                  <Tooltip formatter={(value) => [`$${value}`, 'Price']} />
+                  <RechartsTooltip formatter={(value) => [`$${value}`, 'Price']} />
                   <Legend />
                   <Line type="monotone" dataKey="price" stroke="#0ea5e9" activeDot={{ r: 8 }} />
                 </LineChart>
@@ -208,7 +208,7 @@ export default function EbayMarketData({ setNumber }: EbayMarketDataProps) {
                   <CartesianGrid strokeDasharray="3 3" />
                   <XAxis dataKey="condition" />
                   <YAxis tickFormatter={(value) => `$${value}`} />
-                  <Tooltip formatter={(value) => [`$${value}`, 'Price']} />
+                  <RechartsTooltip formatter={(value) => [`$${value}`, 'Price']} />
                   <Bar dataKey="price" fill="#0ea5e9" />
                 </BarChart>
               </ResponsiveContainer>

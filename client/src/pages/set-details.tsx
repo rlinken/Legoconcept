@@ -1252,7 +1252,10 @@ export default function SetDetails() {
                       );
                       if (userListing && userListing.id) {
                         // Call API to delete the listing
-                        apiRequest("DELETE", `/api/marketplace/${userListing.id}`)
+                        apiRequest({
+                          method: "DELETE",
+                          url: `/api/marketplace/${userListing.id}`
+                        })
                           .then(() => {
                             queryClient.invalidateQueries({ queryKey: [`/api/marketplace/set/${setId}`] });
                             queryClient.invalidateQueries({ queryKey: ["/api/marketplace"] });
