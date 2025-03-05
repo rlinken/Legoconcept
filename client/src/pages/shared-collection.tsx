@@ -50,16 +50,15 @@ export default function SharedCollection() {
     data, 
     isLoading, 
     error 
-  } = useQuery<SharedCollectionResponse | null>({
+  } = useQuery({
     queryKey: ["shared-collection", shareToken],
     queryFn: async () => {
       if (!shareToken) return null;
-      const response = await apiRequest<SharedCollectionResponse>({
+      return await apiRequest<SharedCollectionResponse>({
         url: `/api/shares/view/${shareToken}`,
         method: "GET",
         on401: "returnNull",
       });
-      return response;
     }
   });
   

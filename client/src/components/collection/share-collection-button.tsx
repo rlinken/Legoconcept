@@ -57,15 +57,14 @@ export function ShareCollectionButton({
   const [activeShare, setActiveShare] = useState<ShareResponse | null>(null);
 
   // Query to check if there's an active share
-  const checkShare = useMutation<ShareResponse>({
+  const checkShare = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest<ShareResponse>({
+      return await apiRequest<ShareResponse>({
         url: `/api/shares/active/${userId}`,
         method: "GET",
       });
-      return response;
     },
-    onSuccess: (data) => {
+    onSuccess: (data: ShareResponse) => {
       if (data.active) {
         setActiveShare(data);
       } else {
@@ -78,16 +77,15 @@ export function ShareCollectionButton({
   });
 
   // Mutation to generate a new share
-  const generateShare = useMutation<ShareResponse>({
+  const generateShare = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest<ShareResponse>({
+      return await apiRequest<ShareResponse>({
         url: "/api/shares/generate",
         method: "POST",
         data: { userId },
       });
-      return response;
     },
-    onSuccess: (data) => {
+    onSuccess: (data: ShareResponse) => {
       setActiveShare(data);
       toast({
         title: "Collection shared successfully!",
@@ -104,14 +102,13 @@ export function ShareCollectionButton({
   });
 
   // Mutation to revoke an existing share
-  const revokeShare = useMutation<SuccessResponse>({
+  const revokeShare = useMutation({
     mutationFn: async () => {
-      const response = await apiRequest<SuccessResponse>({
+      return await apiRequest<SuccessResponse>({
         url: "/api/shares/revoke",
         method: "POST",
         data: { userId },
       });
-      return response;
     },
     onSuccess: () => {
       setActiveShare(null);

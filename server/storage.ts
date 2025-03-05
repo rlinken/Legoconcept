@@ -554,6 +554,56 @@ export class DatabaseStorage implements IStorage {
     return !!deleted;
   }
   
+  // Collection share methods
+  async createCollectionShare(insertShare: InsertCollectionShare): Promise<CollectionShare> {
+    const [share] = await db.insert(collectionShares)
+      .values(insertShare)
+      .returning();
+      
+    return share;
+  }
+
+  async getCollectionShare(id: number): Promise<CollectionShare | undefined> {
+    const [share] = await db.select()
+      .from(collectionShares)
+      .where(eq(collectionShares.id, id));
+      
+    return share;
+  }
+
+  async getCollectionShareByToken(token: string): Promise<CollectionShare | undefined> {
+    const [share] = await db.select()
+      .from(collectionShares)
+      .where(eq(collectionShares.token, token));
+      
+    return share;
+  }
+
+  async getActiveCollectionShare(userId: number): Promise<CollectionShare | undefined> {
+    const now = new Date();
+    const [share] = await db.select()
+      .from(collectionShares)
+      .where(
+        and(
+          eq(collectionShares.userId, userId),
+          eq(collectionShares.isActive, true)
+        )
+      )
+      .orderBy(desc(collectionShares.createdAt))
+      .limit(1);
+      
+    return share;
+  }
+
+  async updateCollectionShare(id: number, shareUpdate: Partial<CollectionShare>): Promise<CollectionShare | undefined> {
+    const [updatedShare] = await db.update(collectionShares)
+      .set(shareUpdate)
+      .where(eq(collectionShares.id, id))
+      .returning();
+      
+    return updatedShare;
+  }
+  
   // Method to initialize database with sample data if it's empty
   async initializeData() {
     // Check if we have users

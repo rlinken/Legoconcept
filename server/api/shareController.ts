@@ -28,11 +28,11 @@ export async function generateCollectionShare(req: Request, res: Response) {
     
     if (activeShare) {
       // Return the existing share info
-      const shareUrl = `${req.protocol}://${req.get('host')}/collection/share/${activeShare.token}`;
+      const shareUrl = `${req.protocol}://${req.get('host')}/collection/share/${activeShare.shareToken}`;
       
       return res.status(200).json({
         active: true,
-        token: activeShare.token,
+        token: activeShare.shareToken,
         shareUrl,
         expiresAt: activeShare.expiresAt
       });
@@ -46,10 +46,9 @@ export async function generateCollectionShare(req: Request, res: Response) {
     // Insert new share into database
     const share = await storage.createCollectionShare({
       userId: Number(userId),
-      token,
-      createdAt: new Date().toISOString(),
-      expiresAt: expiresAt.toISOString(),
-      active: true
+      shareToken: token,
+      createdAt: new Date(),
+      expiresAt: expiresAt
     });
     
     const shareUrl = `${req.protocol}://${req.get('host')}/collection/share/${token}`;
