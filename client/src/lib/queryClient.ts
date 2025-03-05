@@ -13,17 +13,24 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
-export async function apiRequest(
-  method: string,
-  url: string,
-  data?: unknown | undefined,
-): Promise<Response> {
+export async function apiRequest(options: {
+  url: string;
+  method: string;
+  data?: unknown;
+  on401?: "returnNull" | "throw";
+}): Promise<Response> {
+  const { url, method, data, on401 = "throw" } = options;
+  
   const res = await fetch(url, {
     method,
     headers: data ? { "Content-Type": "application/json" } : {},
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
+
+  if (on401 === "returnNull" && res.status === 401) {
+    return res;
+  }
 
   await throwIfResNotOk(res);
   return res;

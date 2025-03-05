@@ -1872,14 +1872,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Collection Sharing Routes
-  // POST /api/shares/:userId - Generate a share for a user's collection
-  app.post('/api/shares/:userId', shareController.generateCollectionShare);
+  // POST /api/shares/generate - Generate a share for a user's collection
+  app.post('/api/shares/generate', shareController.generateCollectionShare);
   
-  // GET /api/shares/:userId - Get active share for a user 
-  app.get('/api/shares/:userId', shareController.getActiveCollectionShare);
+  // GET /api/shares/active/:userId - Get active share for a user 
+  app.get('/api/shares/active/:userId', shareController.getActiveCollectionShare);
   
-  // DELETE /api/shares/:userId - Revoke a share
-  app.delete('/api/shares/:userId', shareController.revokeCollectionShare);
+  // POST /api/shares/revoke - Revoke a share
+  app.post('/api/shares/revoke', shareController.revokeCollectionShare);
   
   // GET /api/shares/view/:shareToken - Get a shared collection (public, no authentication required)
   app.get('/api/shares/view/:shareToken', shareController.getSharedCollection);
