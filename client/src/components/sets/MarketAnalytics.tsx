@@ -577,46 +577,65 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
                       <td className="py-2">{formatPrice(sale.price)}</td>
                       <td className="py-2">{sale.condition}</td>
                       <td className="py-2">
-                        {sale.link && sale.link !== '#' ? (
-                          sale.link.includes('demo-') ? (
+                        {sale.source === 'eBay' ? (
+                          marketData.dataSource?.isGeneratedData ? (
                             <TooltipProvider>
                               <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <Badge 
-                                    variant="outline" 
-                                    className="cursor-help hover:bg-muted/80 flex items-center gap-1"
-                                  >
-                                    {sale.source}
-                                    <ExternalLink className="h-3 w-3 ml-1" />
+                                  <Badge variant="outline" className="bg-yellow-50 text-yellow-700 border-yellow-200 hover:bg-yellow-100 cursor-help flex items-center">
+                                    <AlertCircle className="h-3 w-3 mr-1" />
+                                    Generated Data
                                   </Badge>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  <p>This is simulated data for demonstration purposes.</p>
-                                  <p className="text-xs text-muted-foreground">In production, this would link to the actual eBay listing.</p>
+                                  <p>This is generated data because the eBay API is unavailable.</p>
+                                  <p className="text-xs text-muted-foreground">The values are based on typical market patterns for this type of set.</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
+                          ) : marketData.dataSource?.isCachedData ? (
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Badge variant="outline" className="bg-blue-50 text-blue-700 border-blue-200 hover:bg-blue-100 cursor-help flex items-center">
+                                    <Clock className="h-3 w-3 mr-1" />
+                                    Cached eBay Data
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>This data is from our cached database of historical sales.</p>
+                                  <p className="text-xs text-muted-foreground">It represents real market data that was previously collected.</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
                           ) : (
-                            <a 
-                              href={sale.link} 
-                              target="_blank" 
-                              rel="noopener noreferrer" 
-                              className="hover:underline"
-                              title="View original listing on eBay"
-                            >
-                              <Badge 
-                                variant="outline" 
-                                className="cursor-pointer hover:bg-muted/80 flex items-center gap-1"
-                              >
-                                {sale.source}
-                                <ExternalLink className="h-3 w-3 ml-1" />
-                              </Badge>
-                            </a>
+                            <Badge variant="outline" className="bg-green-50 text-green-700 border-green-200 flex items-center">
+                              <TrendingUp className="h-3 w-3 mr-1" />
+                              Live eBay Data
+                            </Badge>
                           )
+                        ) : sale.source === 'BrickLink' ? (
+                          <Badge variant="outline" className="bg-purple-50 text-purple-700 border-purple-200 flex items-center">
+                            <History className="h-3 w-3 mr-1" />
+                            BrickLink Data
+                          </Badge>
                         ) : (
                           <Badge variant="outline">
                             {sale.source}
                           </Badge>
+                        )}
+                        
+                        {/* Link to original listing if available */}
+                        {sale.link && sale.link !== '#' && !marketData.dataSource?.isGeneratedData && (
+                          <a 
+                            href={sale.link} 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            className="ml-2 inline-flex text-blue-600 hover:text-blue-800"
+                            title={`View original listing on ${sale.source}`}
+                          >
+                            <ExternalLink className="h-4 w-4" />
+                          </a>
                         )}
                       </td>
                     </tr>
