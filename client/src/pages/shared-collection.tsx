@@ -25,6 +25,23 @@ import {
   Clock, 
   DollarSign 
 } from "lucide-react";
+import { User } from "@/lib/types";
+import { CollectionItemWithDetails } from "@/lib/types";
+
+interface SharedCollectionResponse {
+  collection: CollectionItemWithDetails[];
+  user: User;
+  stats: {
+    totalSets: number;
+    totalCurrentValue: number;
+    roi: number;
+  };
+  share: {
+    createdAt: string;
+    expiresAt: string;
+    token: string;
+  };
+}
 
 export default function SharedCollection() {
   const { shareToken } = useParams();
@@ -33,11 +50,11 @@ export default function SharedCollection() {
     data, 
     isLoading, 
     error 
-  } = useQuery({
+  } = useQuery<SharedCollectionResponse | null>({
     queryKey: ["shared-collection", shareToken],
     queryFn: async () => {
       if (!shareToken) return null;
-      const response = await apiRequest({
+      const response = await apiRequest<SharedCollectionResponse>({
         url: `/api/shares/view/${shareToken}`,
         method: "GET",
         on401: "returnNull",

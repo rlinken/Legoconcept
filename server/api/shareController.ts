@@ -1,10 +1,8 @@
 import { Request, Response } from "express";
+import { v4 as uuidv4 } from "uuid";
 import { storage } from "../storage";
-import crypto from "crypto";
-import { db } from "../db";
-import { collectionShares } from "@shared/schema";
-import { eq } from "drizzle-orm";
-import { CollectionItemWithDetails } from "@shared/schema";
+import { insertCollectionShareSchema } from "@shared/schema";
+import { add, format } from "date-fns";
 
 /**
  * Generate a shareable snapshot of a user collection
@@ -13,35 +11,58 @@ import { CollectionItemWithDetails } from "@shared/schema";
  */
 export async function generateCollectionShare(req: Request, res: Response) {
   try {
-    const userId = parseInt(req.params.userId);
-    if (!req.user || (req.user.id !== userId && !req.user.isAdmin)) {
-      return res.status(403).json({ error: "Not authorized to share this collection" });
+    const { userId } = req.body;
+    
+    if (!userId) {
+      return res.status(400).json({ error: "Missing required fields" });
     }
-
-    // Generate a unique share token
-    const shareToken = crypto.randomBytes(16).toString("hex");
     
-    // Remove any existing share for this user to maintain only one active share per user
-    await db.delete(collectionShares).where(eq(collectionShares.userId, userId));
+    // Check if user exists
+    const user = await storage.getUser(Number(userId));
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
     
-    // Create a new share record
-    const [share] = await db.insert(collectionShares)
-      .values({
-        userId,
-        shareToken,
-        createdAt: new Date(),
-        expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7), // 7 days expiry
-      })
-      .returning();
+    // Check if there's already an active share for this user
+    const activeShare = await storage.getActiveCollectionShare(Number(userId));
     
-    return res.json({
-      shareToken,
-      shareUrl: `${req.protocol}://${req.get('host')}/collection/share/${shareToken}`,
-      expiresAt: share.expiresAt,
+    if (activeShare) {
+      // Return the existing share info
+      const shareUrl = `${req.protocol}://${req.get('host')}/collection/share/${activeShare.token}`;
+      
+      return res.status(200).json({
+        active: true,
+        token: activeShare.token,
+        shareUrl,
+        expiresAt: activeShare.expiresAt
+      });
+    }
+    
+    // Generate a new share token
+    const token = uuidv4();
+    // Set expiration to 30 days from now
+    const expiresAt = add(new Date(), { days: 30 });
+    
+    // Insert new share into database
+    const share = await storage.createCollectionShare({
+      userId: Number(userId),
+      token,
+      createdAt: new Date().toISOString(),
+      expiresAt: expiresAt.toISOString(),
+      active: true
+    });
+    
+    const shareUrl = `${req.protocol}://${req.get('host')}/collection/share/${token}`;
+    
+    return res.status(200).json({
+      active: true,
+      token,
+      shareUrl,
+      expiresAt: expiresAt.toISOString()
     });
   } catch (error) {
     console.error("Error generating collection share:", error);
-    return res.status(500).json({ error: "Failed to generate share" });
+    return res.status(500).json({ error: "Failed to generate collection share" });
   }
 }
 
@@ -52,65 +73,75 @@ export async function generateCollectionShare(req: Request, res: Response) {
  */
 export async function getSharedCollection(req: Request, res: Response) {
   try {
-    const { shareToken } = req.params;
+    const { token } = req.params;
     
-    // Get the share record
-    const [share] = await db.select()
-      .from(collectionShares)
-      .where(eq(collectionShares.shareToken, shareToken));
-    
-    if (!share) {
-      return res.status(404).json({ error: "Share not found" });
+    if (!token) {
+      return res.status(400).json({ error: "Missing share token" });
     }
     
-    // Check if the share has expired
-    if (share.expiresAt < new Date()) {
-      return res.status(410).json({ error: "Share has expired" });
+    // Get the share by token
+    const share = await storage.getCollectionShareByToken(token);
+    
+    if (!share || !share.active) {
+      return res.status(404).json({ error: "Share not found or inactive" });
+    }
+    
+    // Check if share is expired
+    const expiryDate = new Date(share.expiresAt);
+    if (expiryDate < new Date()) {
+      // Update share to inactive
+      await storage.updateCollectionShare(share.id, { active: false });
+      return res.status(404).json({ error: "Share link expired" });
     }
     
     // Get the user's collection
-    const collection = await storage.getUserCollections(share.userId);
-    
-    // Get user info without sensitive details
     const user = await storage.getUser(share.userId);
-    
     if (!user) {
       return res.status(404).json({ error: "User not found" });
     }
     
-    // Prepare a clean user object without sensitive information
-    const { password, email, stripeAccountId, ...safeUser } = user;
+    const collection = await storage.getUserCollections(share.userId);
     
-    // Prepare the response with collection stats
-    let totalRetailValue = 0;
+    // Calculate collection stats
+    const totalSets = collection.length;
     let totalCurrentValue = 0;
+    let totalPurchaseValue = 0;
     
     collection.forEach(item => {
-      totalRetailValue += item.legoSet.retailPrice;
-      totalCurrentValue += item.legoSet.currentValue;
+      totalCurrentValue += item.legoSet.currentValue || 0;
+      totalPurchaseValue += item.purchasePrice || 0;
     });
     
-    const roi = totalRetailValue > 0 
-      ? ((totalCurrentValue - totalRetailValue) / totalRetailValue) * 100 
+    const roi = totalPurchaseValue > 0 
+      ? ((totalCurrentValue - totalPurchaseValue) / totalPurchaseValue) * 100 
       : 0;
     
-    return res.json({
-      collection,
-      user: safeUser,
-      stats: {
-        totalSets: collection.length,
-        totalRetailValue,
-        totalCurrentValue,
-        roi,
-      },
+    // Remove sensitive user data
+    const publicUser = {
+      id: user.id,
+      username: user.username,
+      name: user.name,
+      avatarUrl: user.avatarUrl,
+      bio: user.bio
+    };
+    
+    return res.status(200).json({
       share: {
+        token: share.token,
         createdAt: share.createdAt,
-        expiresAt: share.expiresAt,
+        expiresAt: share.expiresAt
+      },
+      user: publicUser,
+      collection,
+      stats: {
+        totalSets,
+        totalCurrentValue,
+        roi
       }
     });
   } catch (error) {
-    console.error("Error retrieving shared collection:", error);
-    return res.status(500).json({ error: "Failed to retrieve shared collection" });
+    console.error("Error getting shared collection:", error);
+    return res.status(500).json({ error: "Failed to get shared collection" });
   }
 }
 
@@ -121,18 +152,26 @@ export async function getSharedCollection(req: Request, res: Response) {
  */
 export async function revokeCollectionShare(req: Request, res: Response) {
   try {
-    const userId = parseInt(req.params.userId);
-    if (!req.user || (req.user.id !== userId && !req.user.isAdmin)) {
-      return res.status(403).json({ error: "Not authorized to revoke this share" });
+    const { userId } = req.body;
+    
+    if (!userId) {
+      return res.status(400).json({ error: "Missing required fields" });
     }
     
-    // Delete the share record
-    await db.delete(collectionShares).where(eq(collectionShares.userId, userId));
+    // Get active share for this user
+    const activeShare = await storage.getActiveCollectionShare(Number(userId));
     
-    return res.json({ message: "Share revoked successfully" });
+    if (!activeShare) {
+      return res.status(404).json({ error: "No active share found" });
+    }
+    
+    // Update share to inactive
+    await storage.updateCollectionShare(activeShare.id, { active: false });
+    
+    return res.status(200).json({ success: true });
   } catch (error) {
     console.error("Error revoking collection share:", error);
-    return res.status(500).json({ error: "Failed to revoke share" });
+    return res.status(500).json({ error: "Failed to revoke collection share" });
   }
 }
 
@@ -143,28 +182,37 @@ export async function revokeCollectionShare(req: Request, res: Response) {
  */
 export async function getActiveCollectionShare(req: Request, res: Response) {
   try {
-    const userId = parseInt(req.params.userId);
-    if (!req.user || (req.user.id !== userId && !req.user.isAdmin)) {
-      return res.status(403).json({ error: "Not authorized to check this share" });
+    const userId = Number(req.params.userId);
+    
+    if (!userId) {
+      return res.status(400).json({ error: "Missing user ID" });
     }
     
-    // Get the share record
-    const [share] = await db.select()
-      .from(collectionShares)
-      .where(eq(collectionShares.userId, userId));
+    // Get active share for this user
+    const activeShare = await storage.getActiveCollectionShare(userId);
     
-    if (!share || share.expiresAt < new Date()) {
-      return res.json({ active: false });
+    if (!activeShare) {
+      return res.status(200).json({ active: false });
     }
     
-    return res.json({
+    // Check if share is expired
+    const expiryDate = new Date(activeShare.expiresAt);
+    if (expiryDate < new Date()) {
+      // Update share to inactive
+      await storage.updateCollectionShare(activeShare.id, { active: false });
+      return res.status(200).json({ active: false });
+    }
+    
+    const shareUrl = `${req.protocol}://${req.get('host')}/collection/share/${activeShare.token}`;
+    
+    return res.status(200).json({
       active: true,
-      shareToken: share.shareToken,
-      shareUrl: `${req.protocol}://${req.get('host')}/collection/share/${share.shareToken}`,
-      expiresAt: share.expiresAt,
+      token: activeShare.token,
+      shareUrl,
+      expiresAt: activeShare.expiresAt
     });
   } catch (error) {
-    console.error("Error checking collection share:", error);
-    return res.status(500).json({ error: "Failed to check share status" });
+    console.error("Error checking active collection share:", error);
+    return res.status(500).json({ error: "Failed to check active collection share" });
   }
 }

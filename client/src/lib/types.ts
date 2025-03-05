@@ -1,12 +1,21 @@
 import {
-  User,
-  LegoSet,
-  UserCollection,
-  MarketListing,
-  MarketTransaction,
-  CollectionItemWithDetails,
-  MarketListingWithDetails
+  User as SchemaUser,
+  LegoSet as SchemaLegoSet,
+  UserCollection as SchemaUserCollection,
+  MarketListing as SchemaMarketListing,
+  MarketTransaction as SchemaMarketTransaction,
+  CollectionItemWithDetails as SchemaCollectionItemWithDetails,
+  MarketListingWithDetails as SchemaMarketListingWithDetails
 } from "@shared/schema";
+
+// Re-export the schema types
+export type User = SchemaUser;
+export type LegoSet = SchemaLegoSet;
+export type UserCollection = SchemaUserCollection;
+export type MarketListing = SchemaMarketListing;
+export type MarketTransaction = SchemaMarketTransaction;
+export type CollectionItemWithDetails = SchemaCollectionItemWithDetails;
+export type MarketListingWithDetails = SchemaMarketListingWithDetails;
 
 // Dashboard types
 export interface PortfolioStats {

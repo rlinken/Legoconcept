@@ -76,6 +76,14 @@ function Router() {
   return (
     <Switch>
       <Route path="/auth" component={AuthPage} />
+      {/* Public route for shared collections - no authentication required */}
+      <Route path="/collection/share/:shareToken">
+        {(params) => (
+          <div className="min-h-screen">
+            <SharedCollection />
+          </div>
+        )}
+      </Route>
       <ProtectedRoute path="/*" component={ProtectedLayout} />
     </Switch>
   );

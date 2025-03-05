@@ -1651,6 +1651,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/webhook/stripe-connect - Webhook handler for Stripe Connect events
   app.post("/api/webhook/stripe-connect", marketplaceController.handleStripeWebhook);
 
+  // Collection Sharing Routes
+  // POST /api/shares/generate - Generate a shareable collection link
+  app.post("/api/shares/generate", shareController.generateCollectionShare);
+  
+  // GET /api/shares/view/:token - View a shared collection
+  app.get("/api/shares/view/:token", shareController.getSharedCollection);
+  
+  // POST /api/shares/revoke - Revoke a collection share
+  app.post("/api/shares/revoke", shareController.revokeCollectionShare);
+  
+  // GET /api/shares/active/:userId - Check if a user has an active share
+  app.get("/api/shares/active/:userId", shareController.getActiveCollectionShare);
+
   // API Integration routes for the admin interface
   // GET /api/integrations - Get status of all API integrations
   app.get("/api/integrations", integrationController.getApiIntegrationStatus);

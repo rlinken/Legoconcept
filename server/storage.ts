@@ -7,6 +7,7 @@ import {
   watchlistItems,
   priceAlerts,
   notifications,
+  collectionShares,
   type User,
   type LegoSet,
   type UserCollection,
@@ -15,6 +16,7 @@ import {
   type WatchlistItem,
   type PriceAlert,
   type Notification,
+  type CollectionShare,
   type InsertUser,
   type InsertLegoSet,
   type InsertUserCollection,
@@ -23,6 +25,7 @@ import {
   type InsertWatchlistItem,
   type InsertPriceAlert,
   type InsertNotification,
+  type InsertCollectionShare,
   type CollectionItemWithDetails,
   type MarketListingWithDetails,
   type WatchlistItemWithDetails,
@@ -93,6 +96,13 @@ export interface IStorage {
   createNotification(notification: InsertNotification): Promise<Notification>;
   markNotificationAsRead(id: number): Promise<Notification | undefined>;
   deleteNotification(id: number): Promise<boolean>;
+  
+  // Collection share methods
+  createCollectionShare(share: InsertCollectionShare): Promise<CollectionShare>;
+  getCollectionShare(id: number): Promise<CollectionShare | undefined>;
+  getCollectionShareByToken(token: string): Promise<CollectionShare | undefined>;
+  getActiveCollectionShare(userId: number): Promise<CollectionShare | undefined>;
+  updateCollectionShare(id: number, share: Partial<CollectionShare>): Promise<CollectionShare | undefined>;
 }
 
 import { db } from './db';
