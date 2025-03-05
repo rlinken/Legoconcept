@@ -15,7 +15,7 @@ import { useQuery } from '@tanstack/react-query';
 import { 
   Loader2, AlertCircle, TrendingUp, BarChart2, 
   DollarSign, Calendar, ArrowUpRight, ArrowDownRight,
-  ShoppingBag, Clock, History
+  ShoppingBag, Clock, History, ExternalLink
 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { LegoSet } from "@shared/schema";
@@ -113,14 +113,14 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
 
     // Get the most recent sale from any source
     const combinedSales = [
-      ...(ebayData.salesHistory.completedSales || []).map(sale => ({
+      ...(ebayData.salesHistory.completedSales || []).map((sale: { date: string; price: number; condition: string; url?: string; }) => ({
         source: 'eBay',
         date: sale.date,
         price: sale.price,
         condition: sale.condition,
-        link: '#'
+        link: sale.url || '#'
       })),
-      ...(bricklinkData.completedSales || []).map(sale => ({
+      ...(bricklinkData.completedSales || []).map((sale: { date: string; price: number; condition: string; }) => ({
         source: 'BrickLink',
         date: sale.date,
         price: sale.price,
@@ -537,7 +537,27 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
                       <td className="py-2">{formatPrice(sale.price)}</td>
                       <td className="py-2">{sale.condition}</td>
                       <td className="py-2">
-                        <Badge variant="outline">{sale.source}</Badge>
+                        {sale.link && sale.link !== '#' ? (
+                          <a 
+                            href={sale.link} 
+                            target="_blank" 
+                            rel="noopener noreferrer" 
+                            className="hover:underline"
+                            title="Open original listing"
+                          >
+                            <Badge 
+                              variant="outline" 
+                              className="cursor-pointer hover:bg-muted/80 flex items-center gap-1"
+                            >
+                              {sale.source}
+                              <ExternalLink className="h-3 w-3 ml-1" />
+                            </Badge>
+                          </a>
+                        ) : (
+                          <Badge variant="outline">
+                            {sale.source}
+                          </Badge>
+                        )}
                       </td>
                     </tr>
                   ))}

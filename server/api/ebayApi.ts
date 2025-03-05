@@ -220,6 +220,8 @@ export async function getHistoricalSalesData(setNumber: string): Promise<{
     price: number;
     condition: string;
     wasAuction: boolean;
+    itemId?: string;
+    url?: string;
   }>;
   averageSalePrice: number;
   salesVolume: number;
@@ -250,11 +252,17 @@ export async function getHistoricalSalesData(setNumber: string): Promise<{
     // Randomly determine if it was an auction
     const wasAuction = Math.random() > 0.5;
     
+    // Generate a random eBay item ID and URL
+    const itemId = (100000000000 + Math.floor(Math.random() * 900000000000)).toString();
+    const listingUrl = `https://www.ebay.com/itm/${itemId}`;
+    
     simulatedCompletedSales.push({
       date: saleDate.toISOString(),
       price,
       condition,
-      wasAuction
+      wasAuction,
+      itemId,
+      url: listingUrl
     });
   }
   
