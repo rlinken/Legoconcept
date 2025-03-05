@@ -5,6 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { formatPrice, formatDate, formatGrowthPercentage } from "@/lib/utils";
 import { 
   AreaChart, LineChart, BarChart, XAxis, YAxis, Area, Line, 
@@ -538,21 +539,39 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
                       <td className="py-2">{sale.condition}</td>
                       <td className="py-2">
                         {sale.link && sale.link !== '#' ? (
-                          <a 
-                            href={sale.link} 
-                            target="_blank" 
-                            rel="noopener noreferrer" 
-                            className="hover:underline"
-                            title="Open original listing"
-                          >
-                            <Badge 
-                              variant="outline" 
-                              className="cursor-pointer hover:bg-muted/80 flex items-center gap-1"
+                          sale.link.includes('demo-') ? (
+                            <Tooltip>
+                              <TooltipTrigger asChild>
+                                <Badge 
+                                  variant="outline" 
+                                  className="cursor-help hover:bg-muted/80 flex items-center gap-1"
+                                >
+                                  {sale.source}
+                                  <ExternalLink className="h-3 w-3 ml-1" />
+                                </Badge>
+                              </TooltipTrigger>
+                              <TooltipContent>
+                                <p>In a live environment, this would link to the actual listing.</p>
+                                <p className="text-xs text-muted-foreground">Using simulated data for demo purposes</p>
+                              </TooltipContent>
+                            </Tooltip>
+                          ) : (
+                            <a 
+                              href={sale.link} 
+                              target="_blank" 
+                              rel="noopener noreferrer" 
+                              className="hover:underline"
+                              title="Open original listing"
                             >
-                              {sale.source}
-                              <ExternalLink className="h-3 w-3 ml-1" />
-                            </Badge>
-                          </a>
+                              <Badge 
+                                variant="outline" 
+                                className="cursor-pointer hover:bg-muted/80 flex items-center gap-1"
+                              >
+                                {sale.source}
+                                <ExternalLink className="h-3 w-3 ml-1" />
+                              </Badge>
+                            </a>
+                          )
                         ) : (
                           <Badge variant="outline">
                             {sale.source}

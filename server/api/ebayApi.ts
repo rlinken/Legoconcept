@@ -252,8 +252,9 @@ export async function getHistoricalSalesData(setNumber: string): Promise<{
     // Randomly determine if it was an auction
     const wasAuction = Math.random() > 0.5;
     
-    // Generate a random eBay item ID and URL
-    const itemId = (100000000000 + Math.floor(Math.random() * 900000000000)).toString();
+    // In a real implementation, these would be actual eBay item IDs and URLs
+    // For demonstration purposes, we'll use a format that indicates these are demo links
+    const itemId = `demo-${setNumber}-${i}`;
     const listingUrl = `https://www.ebay.com/itm/${itemId}`;
     
     simulatedCompletedSales.push({
