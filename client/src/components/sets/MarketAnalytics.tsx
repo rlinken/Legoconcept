@@ -5,7 +5,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { formatPrice, formatDate, formatGrowthPercentage } from "@/lib/utils";
 import { 
   AreaChart, LineChart, BarChart, XAxis, YAxis, Area, Line, 
@@ -195,10 +195,18 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
     };
 
     // Create value projections based on historical data and current trends
+    // We apply a floor of 50% of the current value to ensure prices don't go negative
+    // This is a reasonable assumption since even severely declining sets rarely lose all value
+    const createSafeProjection = (multiplier: number) => {
+      const projectedValue = combinedAvgPrice * (1 + (recentTrend / 100) * multiplier);
+      const minimumValue = combinedAvgPrice * 0.5; // 50% of the current value as a floor
+      return Math.max(projectedValue, minimumValue);
+    };
+    
     const valueProjection = {
-      threeMonth: combinedAvgPrice * (1 + (recentTrend / 100) * 0.75), // Adjust trend for time period
-      sixMonth: combinedAvgPrice * (1 + (recentTrend / 100) * 1.5),
-      oneYear: combinedAvgPrice * (1 + (recentTrend / 100) * 2.5)
+      threeMonth: createSafeProjection(0.75),
+      sixMonth: createSafeProjection(1.5),
+      oneYear: createSafeProjection(2.5)
     };
 
     // Create the final market analytics data
@@ -540,21 +548,23 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
                       <td className="py-2">
                         {sale.link && sale.link !== '#' ? (
                           sale.link.includes('demo-') ? (
-                            <Tooltip>
-                              <TooltipTrigger asChild>
-                                <Badge 
-                                  variant="outline" 
-                                  className="cursor-help hover:bg-muted/80 flex items-center gap-1"
-                                >
-                                  {sale.source}
-                                  <ExternalLink className="h-3 w-3 ml-1" />
-                                </Badge>
-                              </TooltipTrigger>
-                              <TooltipContent>
-                                <p>In a live environment, this would link to the actual listing.</p>
-                                <p className="text-xs text-muted-foreground">Using simulated data for demo purposes</p>
-                              </TooltipContent>
-                            </Tooltip>
+                            <TooltipProvider>
+                              <Tooltip>
+                                <TooltipTrigger asChild>
+                                  <Badge 
+                                    variant="outline" 
+                                    className="cursor-help hover:bg-muted/80 flex items-center gap-1"
+                                  >
+                                    {sale.source}
+                                    <ExternalLink className="h-3 w-3 ml-1" />
+                                  </Badge>
+                                </TooltipTrigger>
+                                <TooltipContent>
+                                  <p>In a live environment, this would link to the actual listing.</p>
+                                  <p className="text-xs text-muted-foreground">Using simulated data for demo purposes</p>
+                                </TooltipContent>
+                              </Tooltip>
+                            </TooltipProvider>
                           ) : (
                             <a 
                               href={sale.link} 
