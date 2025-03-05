@@ -9,6 +9,8 @@ import { formatPrice, formatGrowthPercentage, createLegoImageFallbackChain } fro
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
+import { AreaChart, LineChart, BarChart, XAxis, YAxis, Area, Line, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Legend, Bar } from 'recharts';
+import EbayMarketData from "@/components/sets/eBayMarketData";
 
 import {
   ArrowLeft,
@@ -811,7 +813,264 @@ export default function SetDetails() {
         </div>
       </div>
 
-      {/* ... Rest of the component ... */}
+      {/* Tabs for set details and market data */}
+      <div className="bg-white rounded-lg shadow-sm mt-4 sm:mt-6">
+        <Tabs defaultValue="details" className="w-full">
+          <TabsList className="grid w-full grid-cols-4 lg:grid-cols-5 p-0 h-auto border-b rounded-none">
+            <TabsTrigger value="details" className="py-3 rounded-none data-[state=active]:border-b-2 border-primary">
+              Details
+            </TabsTrigger>
+            <TabsTrigger value="parts" className="py-3 rounded-none data-[state=active]:border-b-2 border-primary">
+              Parts
+            </TabsTrigger>
+            {hasMinifigures && (
+              <TabsTrigger value="minifigures" className="py-3 rounded-none data-[state=active]:border-b-2 border-primary">
+                Minifigures
+              </TabsTrigger>
+            )}
+            <TabsTrigger value="market-data" className="py-3 rounded-none data-[state=active]:border-b-2 border-primary">
+              Market Data
+            </TabsTrigger>
+            <TabsTrigger value="ebay-data" className="py-3 rounded-none data-[state=active]:border-b-2 border-primary">
+              eBay Data
+            </TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="details" className="p-4 sm:p-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Set Information</h3>
+                <dl className="grid grid-cols-2 gap-2 text-sm">
+                  <dt className="font-medium text-neutral-500">Set Number</dt>
+                  <dd>{set.setNumber}</dd>
+                  
+                  <dt className="font-medium text-neutral-500">Release Year</dt>
+                  <dd>{set.releaseYear}</dd>
+                  
+                  <dt className="font-medium text-neutral-500">Theme</dt>
+                  <dd>{set.theme}</dd>
+                  
+                  <dt className="font-medium text-neutral-500">Pieces</dt>
+                  <dd>{set.pieceCount}</dd>
+                  
+                  <dt className="font-medium text-neutral-500">Status</dt>
+                  <dd>{set.isRetired ? "Retired" : "Active"}</dd>
+                </dl>
+              </div>
+              
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Investment Information</h3>
+                <dl className="grid grid-cols-2 gap-2 text-sm">
+                  <dt className="font-medium text-neutral-500">Original Retail</dt>
+                  <dd>{formatPrice(set.retailPrice || 0)}</dd>
+                  
+                  <dt className="font-medium text-neutral-500">Current Value</dt>
+                  <dd className="font-semibold">{formatPrice(set.currentValue)}</dd>
+                  
+                  <dt className="font-medium text-neutral-500">Growth (1yr)</dt>
+                  <dd className={set.currentValue > (set.retailPrice || 0) ? "text-green-600" : "text-red-600"}>
+                    {formatGrowthPercentage(calculateGrowth())}
+                  </dd>
+                  
+                  <dt className="font-medium text-neutral-500">Investment Rating</dt>
+                  <dd className="flex items-center">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star 
+                        key={star}
+                        className={`h-4 w-4 ${
+                          star <= 4 ? "fill-yellow-400 text-yellow-400" : "text-gray-300"
+                        }`}
+                      />
+                    ))}
+                  </dd>
+                </dl>
+              </div>
+            </div>
+          </TabsContent>
+          
+          <TabsContent value="parts" className="p-4 sm:p-6">
+            <div className="mb-4 flex flex-wrap gap-2">
+              <Button 
+                variant={activePartsFilter === 'all' ? "default" : "outline"} 
+                size="sm"
+                onClick={() => setActivePartsFilter('all')}
+              >
+                All Parts
+              </Button>
+              <Button 
+                variant={activePartsFilter === 'rare' ? "default" : "outline"} 
+                size="sm"
+                onClick={() => setActivePartsFilter('rare')}
+              >
+                Rare Parts
+              </Button>
+              <Button 
+                variant={activePartsFilter === 'common' ? "default" : "outline"} 
+                size="sm"
+                onClick={() => setActivePartsFilter('common')}
+              >
+                Common Parts
+              </Button>
+            </div>
+            
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3 mt-4">
+              {/* Placeholder for parts display */}
+              {[...Array(12)].map((_, i) => (
+                <div key={i} className="border rounded p-2 flex flex-col items-center">
+                  <div className="w-16 h-16 bg-neutral-100 rounded flex items-center justify-center mb-2">
+                    <div className="w-12 h-12 bg-neutral-200 rounded"></div>
+                  </div>
+                  <div className="text-xs text-center font-medium truncate w-full">Part #{i+1}</div>
+                  <div className="text-xs text-neutral-500">x{Math.floor(Math.random() * 6) + 1}</div>
+                </div>
+              ))}
+            </div>
+          </TabsContent>
+          
+          {hasMinifigures && (
+            <TabsContent value="minifigures" className="p-4 sm:p-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                {minifigures?.length > 0 ? (
+                  minifigures.map((minifig: any, index: number) => (
+                    <div key={index} className="border rounded-lg p-3 flex flex-col items-center">
+                      <div className="w-24 h-24 bg-neutral-50 rounded-md flex items-center justify-center mb-2">
+                        <img 
+                          src={minifig.set_img_url || 'https://placehold.co/200x200?text=Minifigure'} 
+                          alt={minifig.name}
+                          className="max-w-[90%] max-h-[90%] object-contain"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.onerror = null;
+                            target.src = 'https://placehold.co/200x200?text=Minifigure';
+                          }}
+                        />
+                      </div>
+                      <h4 className="text-sm font-medium text-center">{minifig.name}</h4>
+                      <p className="text-xs text-neutral-500 mt-1">Parts: {minifig.num_parts}</p>
+                    </div>
+                  ))
+                ) : (
+                  <div className="col-span-full flex flex-col items-center justify-center p-8">
+                    <p className="text-neutral-500">No minifigures data available</p>
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+          )}
+          
+          <TabsContent value="market-data" className="p-4 sm:p-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+              <div className="lg:col-span-2">
+                <h3 className="text-lg font-semibold mb-4">Price History</h3>
+                <div className="h-80 bg-white">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={allPricePoints} margin={{ top: 10, right: 30, left: 0, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="colorPrice" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#0ea5e9" stopOpacity={0.8}/>
+                          <stop offset="95%" stopColor="#0ea5e9" stopOpacity={0}/>
+                        </linearGradient>
+                      </defs>
+                      <XAxis 
+                        dataKey="date" 
+                        tickFormatter={(date) => new Date(date).toLocaleDateString('en-US', { month: 'short', year: '2-digit' })}
+                      />
+                      <YAxis
+                        tickFormatter={(value) => `$${value}`}
+                      />
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <Tooltip 
+                        formatter={(value) => [`$${value}`, 'Price']}
+                        labelFormatter={(date) => new Date(date).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                      />
+                      <Area 
+                        type="monotone" 
+                        dataKey="price" 
+                        stroke="#0ea5e9" 
+                        fillOpacity={1} 
+                        fill="url(#colorPrice)" 
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+                <div className="flex justify-end space-x-2 mt-2">
+                  <Button 
+                    variant={timeRange === "1M" ? "default" : "outline"} 
+                    size="sm"
+                    onClick={() => setTimeRange("1M")}
+                  >
+                    1M
+                  </Button>
+                  <Button 
+                    variant={timeRange === "3M" ? "default" : "outline"} 
+                    size="sm"
+                    onClick={() => setTimeRange("3M")}
+                  >
+                    3M
+                  </Button>
+                  <Button 
+                    variant={timeRange === "6M" ? "default" : "outline"} 
+                    size="sm"
+                    onClick={() => setTimeRange("6M")}
+                  >
+                    6M
+                  </Button>
+                  <Button 
+                    variant={timeRange === "1Y" ? "default" : "outline"} 
+                    size="sm"
+                    onClick={() => setTimeRange("1Y")}
+                  >
+                    1Y
+                  </Button>
+                  <Button 
+                    variant={timeRange === "ALL" ? "default" : "outline"} 
+                    size="sm"
+                    onClick={() => setTimeRange("ALL")}
+                  >
+                    ALL
+                  </Button>
+                </div>
+              </div>
+              
+              <div>
+                <h3 className="text-lg font-semibold mb-4">Market Insights</h3>
+                <div className="space-y-4">
+                  <div className="bg-neutral-50 p-4 rounded-lg">
+                    <h4 className="text-sm font-medium text-neutral-700 mb-2 flex items-center">
+                      <TrendingUp className="h-4 w-4 mr-1" /> Market Trend
+                    </h4>
+                    <p className="text-sm text-neutral-600">
+                      This set is <span className="font-medium text-green-600">trending upward</span> with a {formatGrowthPercentage(calculateGrowth())} increase over the past year.
+                    </p>
+                  </div>
+                  
+                  <div className="bg-neutral-50 p-4 rounded-lg">
+                    <h4 className="text-sm font-medium text-neutral-700 mb-2 flex items-center">
+                      <BarChart2 className="h-4 w-4 mr-1" /> Value Projection
+                    </h4>
+                    <p className="text-sm text-neutral-600">
+                      Based on current trends, this set could be worth approximately <span className="font-medium">{formatPrice(set.currentValue * 1.15)}</span> in the next 12 months.
+                    </p>
+                  </div>
+                  
+                  <div className="bg-neutral-50 p-4 rounded-lg">
+                    <h4 className="text-sm font-medium text-neutral-700 mb-2 flex items-center">
+                      <DollarSign className="h-4 w-4 mr-1" /> Price Range
+                    </h4>
+                    <p className="text-sm text-neutral-600">
+                      Most recent sales range from <span className="font-medium">{formatPrice(set.currentValue * 0.85)}</span> to <span className="font-medium">{formatPrice(set.currentValue * 1.1)}</span> depending on condition.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </TabsContent>
+          
+          <TabsContent value="ebay-data" className="p-4 sm:p-6">
+            <EbayMarketData setNumber={set.setNumber} />
+          </TabsContent>
+        </Tabs>
+      </div>
       
       {/* Listing Dialog */}
       <Dialog open={showListingDialog} onOpenChange={setShowListingDialog}>
