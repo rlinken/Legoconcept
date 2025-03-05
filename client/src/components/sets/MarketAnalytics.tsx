@@ -560,8 +560,8 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
                                   </Badge>
                                 </TooltipTrigger>
                                 <TooltipContent>
-                                  <p>In a live environment, this would link to the actual listing.</p>
-                                  <p className="text-xs text-muted-foreground">Using simulated data for demo purposes</p>
+                                  <p>This is simulated data for demonstration purposes.</p>
+                                  <p className="text-xs text-muted-foreground">In production, this would link to the actual eBay listing.</p>
                                 </TooltipContent>
                               </Tooltip>
                             </TooltipProvider>
@@ -571,7 +571,7 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
                               target="_blank" 
                               rel="noopener noreferrer" 
                               className="hover:underline"
-                              title="Open original listing"
+                              title="View original listing on eBay"
                             >
                               <Badge 
                                 variant="outline" 
