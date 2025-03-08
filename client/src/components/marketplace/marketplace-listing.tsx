@@ -214,24 +214,30 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
           ) : (
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Button 
-                className="bg-primary text-white hover:bg-primary/90 flex items-center justify-center py-2 px-4 h-10"
+                className={cn(
+                  "bg-primary text-white hover:bg-primary/90 flex items-center justify-center h-10",
+                  isMobile ? "px-2 text-xs" : "px-4 text-sm"
+                )}
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowBuyDialog(true);
                 }}
               >
-                <ShoppingCart className="h-4 w-4 mr-2" />
-                Buy Now
+                <ShoppingCart className={cn("h-4 w-4", isMobile ? "mr-1" : "mr-2")} />
+                {isMobile ? "Buy" : "Buy Now"}
               </Button>
               <Button 
-                className="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 h-10"
+                className={cn(
+                  "bg-green-600 hover:bg-green-700 text-white font-medium h-10",
+                  isMobile ? "px-2 text-xs" : "px-4 text-sm"
+                )}
                 onClick={(e) => {
                   e.stopPropagation();
                   setShowBidDialog(true);
                 }}
               >
-                <Tag className="h-4 w-4 mr-2" />
-                Place Bid
+                <Tag className={cn("h-4 w-4", isMobile ? "mr-1" : "mr-2")} />
+                {isMobile ? "Bid" : "Place Bid"}
               </Button>
             </div>
           )}
@@ -539,7 +545,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
               }}
             >
               <Tag className={cn("h-4 w-4", isMobile ? "mr-1" : "mr-2")} />
-              {isMobile ? "Place Bid" : "Place Bid"}
+              {isMobile ? "Submit" : "Place Bid"}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -648,7 +654,7 @@ export function MarketplaceListing({ listing }: MarketplaceListingProps) {
                     setShowBuyDialog(true);
                   }}
                 >
-                  Buy Now
+                  {isMobile ? "Buy" : "Buy Now"}
                 </Button>
               </div>
             )}
