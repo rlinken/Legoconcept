@@ -1,4 +1,4 @@
-const BricklinkApi = require('bricklink-api');
+import { Client } from 'bricklink-api';
 
 // Credentials from BrickLink API page
 const credentials = {
@@ -8,7 +8,7 @@ const credentials = {
   tokenSecret: '1D7A91D230F74BA8A93ADE74EB0E5D40'
 };
 
-const bricklink = new BricklinkApi(credentials);
+const bricklink = new Client(credentials);
 
 async function testBricklinkConnection() {
   console.log('Testing BrickLink API Connection...');
