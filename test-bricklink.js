@@ -2,10 +2,10 @@
  * Test script for BrickLink API integration
  */
 
-import * as dotenv from 'dotenv';
+import 'dotenv/config';
+import { fileURLToPath } from 'url';
+import { dirname } from 'path';
 import { testBrickLinkConnection, getPriceGuide, getSetDetails } from './server/api/brickLinkApi.js';
-
-dotenv.config();
 
 async function testConnection() {
   try {

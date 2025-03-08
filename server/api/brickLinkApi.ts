@@ -178,15 +178,19 @@ async function apiRequest<T>(endpoint: string, params: Record<string, any> = {},
   }
 
   const url = `${API_BASE_URL}${endpoint}`;
+  
+  // For OAuth 1.0a, we need to include the params in the signature
   const requestData = {
     url,
     method,
+    data: method === 'POST' ? params : {},
+    query: method === 'GET' ? params : {}
   };
 
   // Get authorization header
   const authorization = oauth.authorize(requestData, {
-    key: TOKEN_VALUE,
-    secret: TOKEN_SECRET,
+    key: TOKEN_VALUE || '',
+    secret: TOKEN_SECRET || '',
   });
 
   // Convert authorization to headers
@@ -198,7 +202,8 @@ async function apiRequest<T>(endpoint: string, params: Record<string, any> = {},
     const response = await axios({
       url,
       method,
-      params,
+      params: method === 'GET' ? params : undefined,
+      data: method === 'POST' ? params : undefined,
       headers: {
         ...headers,
         'Accept': 'application/json',
@@ -379,7 +384,13 @@ export async function searchSets(query: string, limit: number = 20): Promise<Bri
     }
     
     // Use the catalog items search endpoint
-    const results = await apiRequest<any[]>(
+    const results = await apiRequest<Array<{
+      no: string;
+      name: string;
+      year_released?: number;
+      image_url?: string;
+      category_id: number;
+    }>>(
       '/items',
       { 
         type: 'SET', 
