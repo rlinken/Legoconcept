@@ -1,4 +1,4 @@
-import { createContext, ReactNode, useContext, useEffect } from "react";
+import * as React from "react";
 import {
   useQuery,
   useMutation,
@@ -7,6 +7,9 @@ import {
 import { insertUserSchema, User as SelectUser, InsertUser } from "@shared/schema";
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
+
+// Define login data type (subset of InsertUser)
+type LoginData = Pick<InsertUser, "username" | "password">;
 
 // Define AuthContext type
 type AuthContextType = {
@@ -18,14 +21,11 @@ type AuthContextType = {
   registerMutation: UseMutationResult<SelectUser, Error, InsertUser>;
 };
 
-// Define login data type (subset of InsertUser)
-type LoginData = Pick<InsertUser, "username" | "password">;
-
 // Create the context
-export const AuthContext = createContext<AuthContextType | null>(null);
+export const AuthContext = React.createContext<AuthContextType | null>(null);
 
 // Auth provider component
-export function AuthProvider({ children }: { children: ReactNode }) {
+export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
 
   // Query for current user
@@ -38,17 +38,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryFn: getQueryFn({ on401: "returnNull" }),
   });
 
-  // Login mutation with improved error handling
+  // Login mutation
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
-      // Clear previous user data to ensure clean state
+      // Clear previous user data
       queryClient.setQueryData(["/api/user"], null);
       
       try {
+        console.log("Attempting login for:", credentials.username);
         const res = await apiRequest("POST", "/api/login", credentials);
         const userData = await res.json();
         
-        // Validate user data
         if (!userData || !userData.id) {
           throw new Error("Invalid response from server");
         }
@@ -60,8 +60,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     },
     onSuccess: (user: SelectUser) => {
-      // Update the user in the query cache
       queryClient.setQueryData(["/api/user"], user);
+      console.log("Login successful for:", user.username);
       
       toast({
         title: "Login successful",
@@ -69,7 +69,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     },
     onError: (error: Error) => {
-      // Clear any stale user data
       queryClient.setQueryData(["/api/user"], null);
       
       toast({
@@ -78,33 +77,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         variant: "destructive",
       });
       
-      console.error("Login mutation error:", error.message);
+      console.error("Login error:", error.message);
     },
   });
 
-  // Register mutation with improved error handling
+  // Register mutation
   const registerMutation = useMutation({
     mutationFn: async (credentials: InsertUser) => {
       try {
-        console.log("Submitting registration for:", credentials.username);
+        console.log("Registering new user:", credentials.username);
         const res = await apiRequest("POST", "/api/register", credentials);
         const userData = await res.json();
         
-        // Validate user data
         if (!userData || !userData.id) {
-          throw new Error("Invalid response from server during registration");
+          throw new Error("Invalid response from server");
         }
         
         return userData;
       } catch (error) {
-        console.error("Registration request failed:", error);
+        console.error("Registration failed:", error);
         throw error;
       }
     },
     onSuccess: (user: SelectUser) => {
-      // Update the user in the query cache
       queryClient.setQueryData(["/api/user"], user);
-      console.log("Registration successful for:", user.username);
       
       toast({
         title: "Registration successful",
@@ -112,8 +108,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     },
     onError: (error: Error) => {
-      console.error("Registration mutation error:", error.message);
-      
       toast({
         title: "Registration failed",
         description: error.message,
@@ -122,26 +116,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
   });
 
-  // Logout mutation with improved error handling
+  // Logout mutation
   const logoutMutation = useMutation({
     mutationFn: async () => {
       try {
         console.log("Logging out user");
         await apiRequest("POST", "/api/logout");
       } catch (error) {
-        // Always clear local state even if server logout fails
         console.error("Logout request failed:", error);
-        
-        // Force local logout even if server-side logout fails
+        // Force local logout even if server logout fails
         queryClient.setQueryData(["/api/user"], null);
         throw error;
       }
     },
     onSuccess: () => {
-      // Clear user data from cache
       queryClient.setQueryData(["/api/user"], null);
-      
-      // Invalidate all user-related queries
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
       
       toast({
@@ -150,27 +139,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
     },
     onError: (error: Error) => {
-      // Still clear user data even on error
+      // Ensure user is logged out locally even if server logout fails
       queryClient.setQueryData(["/api/user"], null);
       
       toast({
         title: "Logout warning",
-        description: "You were logged out, but there was an error communicating with the server.",
+        description: "You were logged out locally, but there was an error on the server.",
         variant: "destructive",
       });
-      
-      console.error("Logout mutation error:", error.message);
     },
   });
   
-  // Auto-logout on session expiration
-  useEffect(() => {
+  // Handle session expiration
+  React.useEffect(() => {
     if (error && (
       error.message.includes("Not authenticated") || 
       error.message.includes("401") || 
       error.message.includes("Session expired")
     )) {
-      console.log("Session expired, performing auto-logout");
+      console.log("Session expired, auto-logout");
       queryClient.setQueryData(["/api/user"], null);
       
       toast({
@@ -199,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 // Hook to use the auth context
 export function useAuth() {
-  const context = useContext(AuthContext);
+  const context = React.useContext(AuthContext);
   if (!context) {
     throw new Error("useAuth must be used within an AuthProvider");
   }

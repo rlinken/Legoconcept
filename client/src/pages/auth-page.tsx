@@ -88,55 +88,128 @@ export default function AuthPage() {
     return <Redirect to="/" />;
   }
 
-  // Login form submission handler with improved error handling
+  // Login form submission handler with improved error handling and UX
   const onLoginSubmit = (data: LoginFormValues) => {
+    // Clear any previous errors
     setFormError(null);
-    console.log("Login attempt with username:", data.username);
+    loginForm.clearErrors();
+    
+    // Normalize the username (trim whitespace)
+    const normalizedData = {
+      ...data,
+      username: data.username.trim()
+    };
+    
+    console.log("Login attempt with username:", normalizedData.username);
     
     // Add helpful information for test users
-    if (data.username === 'test' && data.password !== 'test123') {
+    if (normalizedData.username.toLowerCase() === 'test' && normalizedData.password !== 'test123') {
       console.log("Incorrect test user password - should be 'test123'");
     }
     
-    loginMutation.mutate(data, {
+    loginMutation.mutate(normalizedData, {
       onSuccess: (userData) => {
         console.log("Login successful:", userData.username);
+        
+        // Clear form after successful login
+        loginForm.reset();
       },
       onError: (error) => {
         console.error("Login error:", error.message);
-        setFormError(error.message);
         
-        // Add helpful error message for common issues
+        // Handle specific error cases with user-friendly messages
         if (error.message.includes("Invalid username or password")) {
-          if (data.username === 'test') {
-            setFormError("Invalid password for test user. Try using 'test123'");
+          if (normalizedData.username.toLowerCase() === 'test') {
+            setFormError("Invalid password for test user. The correct password is 'test123'");
           } else {
-            setFormError("Invalid username or password. For testing, try username: 'test' with password: 'test123'");
+            setFormError("Invalid username or password. Try using our test account: username 'test' with password 'test123'");
           }
+        } else if (error.message.includes("required")) {
+          // Field validation errors
+          setFormError("Please fill in all required fields");
+        } else if (error.message.includes("server")) {
+          // Server connection issues
+          setFormError("Connection error. Please try again in a moment.");
+        } else {
+          // Default error case
+          setFormError(error.message);
         }
       }
     });
   };
 
-  // Register form submission handler
+  // Register form submission handler with improved error handling
   const onRegisterSubmit = (data: RegisterFormValues) => {
+    // Clear any previous errors
     setFormError(null);
+    registerForm.clearErrors();
+    
+    // Normalize form data
+    const normalizedData = {
+      ...data,
+      username: data.username.trim(),
+      email: data.email.trim(),
+      name: data.name.trim()
+    };
+    
+    // Validation before submission
+    if (normalizedData.password !== normalizedData.confirmPassword) {
+      registerForm.setError("confirmPassword", {
+        type: "manual",
+        message: "Passwords do not match"
+      });
+      return;
+    }
+    
+    if (normalizedData.password.length < 6) {
+      registerForm.setError("password", {
+        type: "manual",
+        message: "Password must be at least 6 characters"
+      });
+      return;
+    }
+    
+    console.log("Registration attempt for:", normalizedData.username);
+    
     // Extract the confirmPassword field before submitting
-    const { confirmPassword, ...registrationData } = data;
+    const { confirmPassword, ...registrationData } = normalizedData;
+    
     registerMutation.mutate(registrationData, {
       onSuccess: (user) => {
+        console.log("Registration successful for:", user.username);
+        
         // Set a session storage flag to indicate this is a new user
         // This will be used to automatically show the profile setup dialog
         sessionStorage.setItem('newUser', 'true');
         
+        // Clear form
+        registerForm.reset();
+        
         // The auth context will automatically redirect to "/" after successful registration
       },
       onError: (error) => {
-        // If username already exists, set the error on the username field
+        console.error("Registration error:", error.message);
+        
+        // Handle specific error cases
         if (error.message.includes("Username already exists")) {
           registerForm.setError("username", {
             type: "manual",
             message: "Username already exists, please choose another one"
+          });
+        } else if (error.message.includes("Username must be between")) {
+          registerForm.setError("username", {
+            type: "manual",
+            message: "Username must be between 3 and 30 characters"
+          });
+        } else if (error.message.includes("Password must be")) {
+          registerForm.setError("password", {
+            type: "manual",
+            message: "Password must be at least 6 characters"
+          });
+        } else if (error.message.includes("Email")) {
+          registerForm.setError("email", {
+            type: "manual",
+            message: "Please enter a valid email address"
           });
         } else {
           // Only set form error for errors that aren't field-specific

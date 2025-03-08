@@ -31,7 +31,7 @@ async function comparePasswords(supplied: string, stored: string) {
 }
 
 export function setupAuth(app: Express) {
-  // Session configuration
+  // Session configuration with improved security and reliability
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || "brickvest-secret-key",
     resave: false,
@@ -41,7 +41,10 @@ export function setupAuth(app: Express) {
       secure: process.env.NODE_ENV === "production",
       maxAge: 1000 * 60 * 60 * 24 * 7, // 1 week
       httpOnly: true,
-    }
+      sameSite: "lax", // Adds CSRF protection
+    },
+    name: "bricktrax_sid", // Custom session name for better security
+    rolling: true, // Resets cookie expiration on each request
   };
 
   app.set("trust proxy", 1);
@@ -49,41 +52,107 @@ export function setupAuth(app: Express) {
   app.use(passport.initialize());
   app.use(passport.session());
 
-  // Configure Passport local strategy
+  // Configure Passport local strategy with enhanced logging
   passport.use(
     new LocalStrategy(async (username, password, done) => {
       try {
-        const user = await storage.getUserByUsername(username);
-        if (!user || !(await comparePasswords(password, user.password))) {
+        console.log(`Authentication attempt for user: ${username}`);
+        
+        // Check if username is provided and normalize it
+        if (!username || typeof username !== 'string') {
+          console.log("Invalid username format provided");
           return done(null, false, { message: "Invalid username or password" });
-        } else {
-          return done(null, user);
         }
+        
+        const normalizedUsername = username.trim().toLowerCase();
+        if (!normalizedUsername) {
+          console.log("Empty username provided");
+          return done(null, false, { message: "Username is required" });
+        }
+        
+        // Get user and verify credentials
+        const user = await storage.getUserByUsername(normalizedUsername);
+        
+        if (!user) {
+          console.log(`User not found: ${normalizedUsername}`);
+          return done(null, false, { message: "Invalid username or password" });
+        }
+        
+        const isPasswordValid = await comparePasswords(password, user.password);
+        if (!isPasswordValid) {
+          console.log(`Invalid password for user: ${normalizedUsername}`);
+          return done(null, false, { message: "Invalid username or password" });
+        }
+        
+        console.log(`Authentication successful for user: ${normalizedUsername}`);
+        return done(null, user);
       } catch (err) {
+        console.error("Authentication error:", err);
         return done(err);
       }
     }),
   );
 
-  // Serialize/deserialize user for session
-  passport.serializeUser((user, done) => done(null, user.id));
+  // Serialize/deserialize user for session with better error handling
+  passport.serializeUser((user, done) => {
+    console.log(`Serializing user: ${user.username} (ID: ${user.id})`);
+    done(null, user.id);
+  });
+  
   passport.deserializeUser(async (id: number, done) => {
     try {
+      console.log(`Deserializing user ID: ${id}`);
       const user = await storage.getUser(id);
+      
+      if (!user) {
+        console.log(`User with ID ${id} not found during deserialization`);
+        return done(null, false);
+      }
+      
       done(null, user);
     } catch (err) {
+      console.error(`Error deserializing user ID ${id}:`, err);
       done(err);
     }
   });
 
-  // Register user route
+  // Register user route with enhanced validation
   app.post("/api/register", async (req, res, next) => {
     try {
+      console.log("Registration attempt:", { 
+        username: req.body.username, 
+        email: req.body.email, 
+        name: req.body.name 
+      });
+      
+      // Basic validation
+      if (!req.body.username || !req.body.password) {
+        return res.status(400).json({
+          error: "Username and password are required"
+        });
+      }
+      
+      // Username format validation
+      const username = req.body.username.trim();
+      if (username.length < 3 || username.length > 30) {
+        return res.status(400).json({
+          error: "Username must be between 3 and 30 characters"
+        });
+      }
+
       // Check if user already exists
-      const existingUser = await storage.getUserByUsername(req.body.username);
+      const existingUser = await storage.getUserByUsername(username);
       if (existingUser) {
+        console.log(`Registration failed: Username ${username} already exists`);
         return res.status(400).json({
           error: "Username already exists"
+        });
+      }
+
+      // Password strength validation
+      if (req.body.password.length < 6) {
+        return res.status(400).json({
+          error: "Password must be at least 6 characters long"
         });
       }
 
@@ -91,30 +160,56 @@ export function setupAuth(app: Express) {
       const hashedPassword = await hashPassword(req.body.password);
       const user = await storage.createUser({
         ...req.body,
+        username: username,
         password: hashedPassword,
       });
 
+      console.log(`User registered successfully: ${username} (ID: ${user.id})`);
+
       // Log the user in automatically
       req.login(user, (err) => {
-        if (err) return next(err);
+        if (err) {
+          console.error("Error logging in after registration:", err);
+          return next(err);
+        }
         
         // Remove sensitive info before sending response
         const { password, ...userWithoutPassword } = user;
         res.status(201).json(userWithoutPassword);
       });
     } catch (error) {
+      console.error("Registration error:", error);
       next(error);
     }
   });
 
-  // Login route
+  // Login route with enhanced error handling
   app.post("/api/login", (req, res, next) => {
+    console.log("Login attempt for:", req.body.username);
+    
+    // Basic validation
+    if (!req.body.username || !req.body.password) {
+      return res.status(400).json({ error: "Username and password are required" });
+    }
+    
     passport.authenticate("local", (err: any, user: Express.User | false, info: { message: string } | undefined) => {
-      if (err) return next(err);
-      if (!user) return res.status(401).json({ error: info?.message || "Invalid credentials" });
+      if (err) {
+        console.error("Login authentication error:", err);
+        return next(err);
+      }
+      
+      if (!user) {
+        console.log(`Login failed for ${req.body.username}: ${info?.message || "Invalid credentials"}`);
+        return res.status(401).json({ error: info?.message || "Invalid credentials" });
+      }
       
       req.login(user, (loginErr) => {
-        if (loginErr) return next(loginErr);
+        if (loginErr) {
+          console.error("Session creation error:", loginErr);
+          return next(loginErr);
+        }
+        
+        console.log(`User logged in successfully: ${user.username} (ID: ${user.id})`);
         
         // Remove sensitive info before sending response
         const { password, ...userWithoutPassword } = user;
@@ -123,20 +218,64 @@ export function setupAuth(app: Express) {
     })(req, res, next);
   });
 
-  // Logout route
+  // Logout route with improved response handling
   app.post("/api/logout", (req, res, next) => {
+    if (!req.isAuthenticated()) {
+      return res.status(200).json({ message: "Not logged in" });
+    }
+    
+    const username = req.user.username;
+    const userId = req.user.id;
+    
     req.logout((err) => {
-      if (err) return next(err);
-      res.status(200).json({ message: "Logged out successfully" });
+      if (err) {
+        console.error("Logout error:", err);
+        return next(err);
+      }
+      
+      // Regenerate the session to prevent session fixation
+      req.session.regenerate((regenerateErr) => {
+        if (regenerateErr) {
+          console.error("Session regeneration error:", regenerateErr);
+          return next(regenerateErr);
+        }
+        
+        console.log(`User logged out successfully: ${username} (ID: ${userId})`);
+        res.status(200).json({ message: "Logged out successfully" });
+      });
     });
   });
 
-  // Current user route
+  // Current user route with improved error details
   app.get("/api/user", (req, res) => {
-    if (!req.isAuthenticated()) return res.status(401).json({ error: "Not authenticated" });
+    if (!req.isAuthenticated()) {
+      console.log("Unauthorized user request");
+      return res.status(401).json({ error: "Not authenticated" });
+    }
     
-    // Remove sensitive info before sending response
-    const { password, ...userWithoutPassword } = req.user;
-    res.json(userWithoutPassword);
+    try {
+      console.log(`Current user request: ${req.user.username} (ID: ${req.user.id})`);
+      
+      // Remove sensitive info before sending response
+      const { password, ...userWithoutPassword } = req.user;
+      res.json(userWithoutPassword);
+    } catch (error) {
+      console.error("Error in /api/user route:", error);
+      res.status(500).json({ error: "Internal server error" });
+    }
+  });
+  
+  // Session check route for health monitoring
+  app.get("/api/auth/status", (req, res) => {
+    res.json({
+      authenticated: req.isAuthenticated(),
+      sessionID: req.sessionID,
+      session: req.session ? {
+        cookie: req.session.cookie,
+        // Include basic session health info without accessing non-existent properties
+        active: !!req.session.id,
+        expiry: req.session.cookie?.expires,
+      } : null
+    });
   });
 }
