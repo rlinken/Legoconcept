@@ -104,7 +104,7 @@ async function apiRequest<T>(endpoint: string, params: Record<string, any> = {},
     const response = await axios.get(`${API_BASE_URL}${endpoint}`, {
       params,
       headers: {
-        'Authorization': `Bearer ${API_KEY}`,  // Add Bearer token format
+        'x-apikey': API_KEY, // Using x-apikey header format as specified in the docs
         'Accept': 'application/json'
       },
       // Add longer timeout for API calls

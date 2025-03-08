@@ -24,7 +24,7 @@ async function testConnection() {
     // Try a simple endpoint to check if the API key works
     const response = await axios.get(`${API_BASE_URL}/sets/75192`, {
       headers: {
-        'Authorization': `Bearer ${API_KEY}`,
+        'x-apikey': API_KEY, // Using x-apikey header format as specified in the docs
         'Accept': 'application/json'
       },
       params: {
