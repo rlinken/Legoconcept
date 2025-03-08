@@ -255,52 +255,168 @@ function ensureCacheDir() {
   }
 }
 
+// In-memory cache for better performance
+let memoryCache: EbayDataCache | null = null;
+
+// Cache expiration time in hours
+const CACHE_EXPIRATION_HOURS = 24;
+
+/**
+ * Checks if a cache entry is expired
+ * @param timestamp The timestamp to check
+ * @returns true if the cache is expired, false otherwise
+ */
+function isCacheExpired(timestamp: string): boolean {
+  const cacheDate = new Date(timestamp);
+  const now = new Date();
+  const hoursDiff = (now.getTime() - cacheDate.getTime()) / (1000 * 60 * 60);
+  return hoursDiff > CACHE_EXPIRATION_HOURS;
+}
+
+/**
+ * Validates cache structure and fixes any issues
+ * @param cache The cache object to validate
+ * @returns A validated cache object
+ */
+function validateCache(cache: any): EbayDataCache {
+  if (!cache || typeof cache !== 'object') {
+    console.warn('Invalid cache structure, initializing new cache');
+    return { activeListings: {}, completedSales: {} };
+  }
+  
+  // Ensure the cache has all required properties
+  if (!cache.activeListings) cache.activeListings = {};
+  if (!cache.completedSales) cache.completedSales = {};
+  
+  // Validate timestamps for all entries
+  const now = new Date().toISOString();
+  
+  for (const setNumber in cache.activeListings) {
+    if (!cache.activeListings[setNumber].timestamp) {
+      cache.activeListings[setNumber].timestamp = now;
+    }
+  }
+  
+  for (const setNumber in cache.completedSales) {
+    if (!cache.completedSales[setNumber].timestamp) {
+      cache.completedSales[setNumber].timestamp = now;
+    }
+  }
+  
+  return cache;
+}
+
 /**
  * Loads the cache from disk or creates a new one
  */
 function loadCache(): EbayDataCache {
+  // Return memory cache if available for better performance
+  if (memoryCache) return memoryCache;
+  
   ensureCacheDir();
   
   try {
     if (fs.existsSync(CACHE_FILE)) {
       const cacheData = fs.readFileSync(CACHE_FILE, 'utf8');
-      return JSON.parse(cacheData);
+      // Parse and validate the cache
+      const parsedCache = validateCache(JSON.parse(cacheData));
+      memoryCache = parsedCache;
+      return parsedCache;
     }
   } catch (error) {
     console.error('Error loading eBay cache:', error);
   }
   
   // If no cache file exists or error occurs, use our pre-populated data
+  memoryCache = cachedRealData;
   return cachedRealData;
 }
 
+// Debounce save operations to reduce disk I/O
+let saveTimeout: NodeJS.Timeout | null = null;
+
 /**
- * Saves the cache to disk
+ * Saves the cache to disk with retries
  */
 function saveCache(cache: EbayDataCache) {
-  ensureCacheDir();
+  // Update memory cache immediately
+  memoryCache = cache;
   
-  try {
-    fs.writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 2));
-  } catch (error) {
-    console.error('Error saving eBay cache:', error);
-  }
+  // Debounce file writes to reduce disk I/O
+  if (saveTimeout) clearTimeout(saveTimeout);
+  
+  saveTimeout = setTimeout(() => {
+    const maxRetries = 3;
+    let retryCount = 0;
+    
+    const attemptSave = () => {
+      try {
+        ensureCacheDir();
+        fs.writeFileSync(CACHE_FILE, JSON.stringify(cache, null, 2));
+      } catch (error) {
+        console.error(`Error saving eBay cache (attempt ${retryCount + 1}):`, error);
+        
+        if (retryCount < maxRetries) {
+          retryCount++;
+          console.log(`Retrying save in ${retryCount} seconds...`);
+          setTimeout(attemptSave, retryCount * 1000);
+        } else {
+          console.error('Failed to save cache after multiple attempts');
+          
+          // Create backup file with timestamp to prevent data loss
+          try {
+            const backupPath = `${CACHE_DIR}/ebay-cache-backup-${Date.now()}.json`;
+            fs.writeFileSync(backupPath, JSON.stringify(cache, null, 2));
+            console.log(`Created backup cache at ${backupPath}`);
+          } catch (backupError) {
+            console.error('Failed to create backup cache:', backupError);
+          }
+        }
+      }
+    };
+    
+    attemptSave();
+  }, 2000); // Wait 2 seconds between saves
 }
 
 /**
- * Gets active listings data from cache
+ * Gets active listings data from cache, respecting expiration
  */
 export function getActiveListingsFromCache(setNumber: string) {
   const cache = loadCache();
-  return cache.activeListings[setNumber] || null;
+  const cacheEntry = cache.activeListings[setNumber];
+  
+  if (!cacheEntry) {
+    return null;
+  }
+  
+  // Check if cache is expired
+  if (isCacheExpired(cacheEntry.timestamp)) {
+    console.log(`Cache for ${setNumber} active listings is expired`);
+    return null;
+  }
+  
+  return cacheEntry;
 }
 
 /**
- * Gets completed sales data from cache
+ * Gets completed sales data from cache, respecting expiration
  */
 export function getCompletedSalesFromCache(setNumber: string) {
   const cache = loadCache();
-  return cache.completedSales[setNumber] || null;
+  const cacheEntry = cache.completedSales[setNumber];
+  
+  if (!cacheEntry) {
+    return null;
+  }
+  
+  // Check if cache is expired
+  if (isCacheExpired(cacheEntry.timestamp)) {
+    console.log(`Cache for ${setNumber} completed sales is expired`);
+    return null;
+  }
+  
+  return cacheEntry;
 }
 
 /**

@@ -96,9 +96,50 @@ let tokenCache = {
  * @returns The valid OAuth token
  */
 async function getValidToken(): Promise<string> {
-  // For demo purposes, we're just using the existing token
-  // In production, this would check if the token is expired and refresh it if needed
-  return tokenCache.token;
+  const token = process.env.EBAY_OAUTH_TOKEN;
+  
+  if (!token) {
+    console.error('No eBay OAuth token found in environment variables');
+    throw new Error('eBay OAuth token not configured');
+  }
+  
+  // Check if token is expired
+  if (Date.now() > tokenCache.expiresAt) {
+    console.log('eBay token is expired, attempting to refresh...');
+    
+    try {
+      return await refreshEbayToken();
+    } catch (error) {
+      console.error('Error refreshing eBay token:', error);
+      throw new Error('Failed to refresh eBay token. Please provide a new token.');
+    }
+  }
+  
+  return token;
+}
+
+/**
+ * Refreshes the eBay OAuth token
+ * In a real environment, this would use the eBay OAuth API
+ * @returns A new valid OAuth token
+ */
+async function refreshEbayToken(): Promise<string> {
+  // In a real implementation, this would make an API call to refresh the token
+  // For now, we'll check if a new token is in the environment variables
+  
+  const newToken = process.env.EBAY_OAUTH_TOKEN;
+  
+  if (!newToken) {
+    throw new Error('No eBay OAuth token available for refresh');
+  }
+  
+  // Update the token cache with the new token and expiration
+  tokenCache = {
+    token: newToken,
+    expiresAt: Date.now() + 7200000 // 2 hours
+  };
+  
+  return newToken;
 }
 
 /**
@@ -106,14 +147,14 @@ async function getValidToken(): Promise<string> {
  * @param query The search query (e.g., "lego 75192-1")
  * @param limit Maximum number of results to return (default: 10)
  * @param offset Offset for pagination (default: 0)
- * @returns Promise with the search results
+ * @returns Promise with the search results and error details if applicable
  */
-export async function searchEbayItems(query: string, limit: number = 10, offset: number = 0): Promise<EbaySearchResponse> {
+export async function searchEbayItems(query: string, limit: number = 10, offset: number = 0): Promise<EbaySearchResponse & { error?: { code: number, message: string, source: string } }> {
   try {
     const token = await getValidToken();
     
-    // Create category filter for LEGO (can be more specific in production)
-    const legoCategory = '183448'; // eBay's category ID for LEGO
+    // Get the configurable category ID from environment or use default
+    const legoCategory = process.env.EBAY_LEGO_CATEGORY || '183448'; // eBay's category ID for LEGO
     
     // Format the API endpoint URL with query parameters
     const url = `https://api.ebay.com/buy/browse/v1/item_summary/search?q=${encodeURIComponent(query)}&category_ids=${legoCategory}&limit=${limit}&offset=${offset}`;
@@ -129,14 +170,40 @@ export async function searchEbayItems(query: string, limit: number = 10, offset:
     
     // Parse and validate the response
     const parsedResponse = ebaySearchResponseSchema.parse(response.data);
-    return parsedResponse;
+    return {
+      ...parsedResponse,
+      // Include the data source for transparency
+      dataSource: {
+        source: 'eBay Browse API',
+        endpoint: 'item_summary/search',
+        timestamp: new Date().toISOString()
+      }
+    };
   } catch (error) {
     console.error('Error searching eBay:', error);
-    if (axios.isAxiosError(error) && error.response) {
-      console.error('eBay API response error:', error.response.data);
-    }
-    // Return empty response on error
-    return { itemSummaries: [] };
+    
+    // Create structured error response
+    const errorResponse: EbaySearchResponse & { 
+      error?: { 
+        code: number, 
+        message: string,
+        source: string
+      } 
+    } = { 
+      itemSummaries: [],
+      error: {
+        code: axios.isAxiosError(error) && error.response ? error.response.status : 500,
+        message: axios.isAxiosError(error) && error.response && error.response.data
+          ? JSON.stringify(error.response.data) 
+          : (error instanceof Error ? error.message : 'Unknown error'),
+        source: 'eBay API'
+      }
+    };
+    
+    // Log the structured error for debugging
+    console.error('Structured eBay API error:', errorResponse.error);
+    
+    return errorResponse;
   }
 }
 
