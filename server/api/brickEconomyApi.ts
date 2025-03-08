@@ -99,12 +99,22 @@ async function apiRequest<T>(endpoint: string, params: Record<string, any> = {},
   }
   
   try {
+    console.log(`Making Brick Economy API request to ${endpoint} with params:`, params);
+    
     const response = await axios.get(`${API_BASE_URL}${endpoint}`, {
       params,
       headers: {
-        'Authorization': API_KEY,
+        'Authorization': `Bearer ${API_KEY}`,  // Add Bearer token format
         'Accept': 'application/json'
-      }
+      },
+      // Add longer timeout for API calls
+      timeout: 10000
+    });
+    
+    console.log(`Brick Economy API response for ${endpoint}:`, {
+      status: response.status,
+      hasData: !!response.data,
+      dataSize: JSON.stringify(response.data).length
     });
     
     // Cache the response if cacheKey is provided
@@ -116,12 +126,24 @@ async function apiRequest<T>(endpoint: string, params: Record<string, any> = {},
     return response.data as T;
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      console.error(`Brick Economy API error (${endpoint}):`, error.response?.status, error.response?.data);
+      console.error(`Brick Economy API error (${endpoint}):`, {
+        status: error.response?.status,
+        statusText: error.response?.statusText,
+        data: error.response?.data,
+        message: error.message
+      });
       
       // Check if it's a rate limit error
       if (error.response?.status === 429) {
         throw new Error('Brick Economy API rate limit exceeded. Please try again later.');
       }
+      
+      // Add specific error for authentication issues
+      if (error.response?.status === 401 || error.response?.status === 403) {
+        throw new Error('Brick Economy API authentication failed. Please check your API key.');
+      }
+    } else {
+      console.error(`Brick Economy API unknown error (${endpoint}):`, error);
     }
     
     throw error;
@@ -135,17 +157,69 @@ async function apiRequest<T>(endpoint: string, params: Record<string, any> = {},
  */
 export async function getSetMarketData(setNumber: string): Promise<BrickEconomySetData | null> {
   try {
+    console.log(`Fetching Brick Economy market data for set ${setNumber}`);
+    
     // Normalize set number format (strip variant if present)
     const baseSetNumber = setNumber.split('-')[0];
+    console.log(`Using normalized set number: ${baseSetNumber}`);
     
-    // Try to get data from the API
+    // Check cache first
+    const cacheFilePath = getCacheFilePath(baseSetNumber, `/sets/${baseSetNumber}`);
+    const cachedData = getFromCache(cacheFilePath);
+    
+    if (cachedData) {
+      console.log(`Using cached Brick Economy data for set ${baseSetNumber}`);
+      
+      // Log cached data summary
+      console.log('Cached data summary:', {
+        hasMarketData: !!cachedData.marketData,
+        hasDetails: !!cachedData.details,
+        setNumber: cachedData.number,
+        name: cachedData.name,
+        currentValue: cachedData.marketData?.currentValue
+      });
+      
+      // Process this cached data
+      if (cachedData && cachedData.marketData) {
+        const transformedData: BrickEconomySetData = {
+          setNumber: cachedData.number || baseSetNumber,
+          name: cachedData.name || `Set ${baseSetNumber}`,
+          currentValue: Number(cachedData.marketData.currentValue) || 0,
+          retailPrice: cachedData.details?.retailPrice ? Number(cachedData.details.retailPrice) : null,
+          minMarketPrice: cachedData.marketData.minPrice ? Number(cachedData.marketData.minPrice) : null,
+          maxMarketPrice: cachedData.marketData.maxPrice ? Number(cachedData.marketData.maxPrice) : null,
+          lastUpdated: cachedData.marketData.lastUpdated || new Date().toISOString(),
+          salesVelocity: cachedData.marketData.salesVelocity ? Number(cachedData.marketData.salesVelocity) : null,
+          isRetired: !!cachedData.details?.retired,
+          releaseYear: cachedData.details?.year ? Number(cachedData.details.year) : null,
+          valueChangePercent30Days: cachedData.marketData.valueChange30Days ? Number(cachedData.marketData.valueChange30Days) : null,
+          valueChangePercent90Days: cachedData.marketData.valueChange90Days ? Number(cachedData.marketData.valueChange90Days) : null,
+          retailValue: cachedData.details?.retailPrice ? Number(cachedData.details.retailPrice) : null,
+          partCount: cachedData.details?.pieces ? Number(cachedData.details.pieces) : null,
+          theme: cachedData.details?.theme || null
+        };
+        
+        console.log(`Returning cached Brick Economy data for set ${baseSetNumber}:`, transformedData);
+        
+        return brickEconomySetSchema.parse(transformedData);
+      }
+    }
+    
+    // Try to get fresh data from the API
     const data = await apiRequest<any>(
       `/sets/${baseSetNumber}`,
       { include: 'marketData,details' },
       baseSetNumber
     );
     
+    console.log(`Received API response for set ${baseSetNumber}:`, {
+      hasData: !!data,
+      hasMarketData: data && !!data.marketData,
+      hasDetails: data && !!data.details
+    });
+    
     if (!data || !data.marketData) {
+      console.log(`No valid market data found for set ${baseSetNumber}`);
       return null;
     }
     
@@ -167,6 +241,8 @@ export async function getSetMarketData(setNumber: string): Promise<BrickEconomyS
       partCount: data.details?.pieces ? Number(data.details.pieces) : null,
       theme: data.details?.theme || null
     };
+    
+    console.log(`Transformed Brick Economy data for set ${baseSetNumber}:`, transformedData);
     
     return brickEconomySetSchema.parse(transformedData);
   } catch (error) {

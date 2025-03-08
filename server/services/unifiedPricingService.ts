@@ -71,28 +71,44 @@ export interface InvestmentMetrics {
  */
 export async function getUnifiedPriceData(setNumber: string): Promise<PriceData> {
   // Prioritize Brick Economy by trying it first directly instead of in parallel
+  console.log(`[UnifiedPricingService] Getting price data for set ${setNumber}`);
+  
   try {
     // Try Brick Economy API first (primary source)
+    console.log(`[UnifiedPricingService] Trying Brick Economy API for set ${setNumber}`);
     const brickEconomyData = await brickEconomyApi.getSetMarketData(setNumber);
+    
+    console.log(`[UnifiedPricingService] Brick Economy response:`, {
+      hasData: !!brickEconomyData,
+      currentValue: brickEconomyData?.currentValue,
+      retailPrice: brickEconomyData?.retailPrice
+    });
     
     // If we have valid Brick Economy data, return it immediately
     if (brickEconomyData && brickEconomyData.currentValue > 0) {
-      console.log(`Got Brick Economy data for set ${setNumber}`);
-      return {
+      console.log(`[UnifiedPricingService] Using Brick Economy data for set ${setNumber} with value: ${brickEconomyData.currentValue}`);
+      
+      // Log the full transformed object
+      const result = {
         currentValue: brickEconomyData.currentValue,
         retailPrice: brickEconomyData.retailPrice || 0,
-        minMarketPrice: brickEconomyData.minMarketPrice,
-        maxMarketPrice: brickEconomyData.maxMarketPrice,
+        minMarketPrice: brickEconomyData.minMarketPrice || undefined,
+        maxMarketPrice: brickEconomyData.maxMarketPrice || undefined,
         lastUpdated: brickEconomyData.lastUpdated || new Date().toISOString(),
         source: 'brick-economy',
         confidence: DataConfidence.HIGH,
-        changePercent30Days: brickEconomyData.valueChangePercent30Days,
-        changePercent90Days: brickEconomyData.valueChangePercent90Days,
-        salesVelocity: brickEconomyData.salesVelocity
+        changePercent30Days: brickEconomyData.valueChangePercent30Days || undefined,
+        changePercent90Days: brickEconomyData.valueChangePercent90Days || undefined,
+        salesVelocity: brickEconomyData.salesVelocity || undefined
       };
+      
+      console.log(`[UnifiedPricingService] Returning Brick Economy data:`, result);
+      return result;
+    } else {
+      console.log(`[UnifiedPricingService] No valid Brick Economy data available for set ${setNumber}, falling back to other sources`);
     }
   } catch (error) {
-    console.error(`Error fetching Brick Economy data for set ${setNumber}:`, error);
+    console.error(`[UnifiedPricingService] Error fetching Brick Economy data for set ${setNumber}:`, error);
     // Continue to fallback sources
   }
   
