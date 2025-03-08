@@ -8,6 +8,10 @@ import { AuthProvider } from "@/hooks/use-auth";
 import { OnboardingProvider } from "./context/OnboardingContext";
 import { ProtectedRoute } from "@/lib/protected-route";
 import { StripeProvider } from "@/components/marketplace/stripe-provider";
+import { lazy, Suspense } from "react";
+
+// Lazy load the LoadingDemo component for better performance
+const LoadingDemo = lazy(() => import("@/pages/loading-demo"));
 
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
@@ -66,6 +70,13 @@ function ProtectedLayout() {
         <Route path="/admin" component={Admin} />
         <Route path="/profile" component={ProfilePage} />
         <Route path="/help" component={HelpCenter} />
+        <Route path="/loading-demo">
+          {() => (
+            <Suspense fallback={<div className="p-12 text-center">Loading demo...</div>}>
+              <LoadingDemo />
+            </Suspense>
+          )}
+        </Route>
         <Route component={NotFound} />
       </Switch>
     </MainLayout>
