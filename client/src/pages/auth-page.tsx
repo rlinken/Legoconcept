@@ -16,6 +16,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Loader2, Lock, User, Building2 } from "lucide-react";
+import { LegoLoadingAnimation } from "@/components/lego-loading-animation";
 
 // Login form schema
 const loginSchema = z.object({
@@ -48,6 +49,7 @@ export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   const [formError, setFormError] = useState<string | null>(null);
+  const [authSuccess, setAuthSuccess] = useState<boolean>(false);
 
   // Login form configuration with test user pre-filled
   const loginForm = useForm<LoginFormValues>({
@@ -110,6 +112,9 @@ export default function AuthPage() {
     loginMutation.mutate(normalizedData, {
       onSuccess: (userData) => {
         console.log("Login successful:", userData.username);
+        
+        // Show success animation
+        setAuthSuccess(true);
         
         // Clear form after successful login
         loginForm.reset();
@@ -177,6 +182,9 @@ export default function AuthPage() {
     registerMutation.mutate(registrationData, {
       onSuccess: (user) => {
         console.log("Registration successful for:", user.username);
+        
+        // Show success animation
+        setAuthSuccess(true);
         
         // Set a session storage flag to indicate this is a new user
         // This will be used to automatically show the profile setup dialog
@@ -301,10 +309,14 @@ export default function AuthPage() {
                       className="w-full bg-primary hover:bg-primary/90 text-white font-medium py-2 h-11"
                       disabled={loginMutation.isPending}
                     >
-                      {loginMutation.isPending && (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      {loginMutation.isPending ? (
+                        <div className="w-full flex justify-center items-center space-x-2">
+                          <LegoLoadingAnimation size="sm" />
+                          <span>Connecting...</span>
+                        </div>
+                      ) : (
+                        "Sign In"
                       )}
-                      Sign In
                     </Button>
                   </form>
                 </Form>
@@ -440,10 +452,14 @@ export default function AuthPage() {
                       className="w-full bg-primary hover:bg-primary/90 text-white font-medium py-2 h-11"
                       disabled={registerMutation.isPending}
                     >
-                      {registerMutation.isPending && (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      {registerMutation.isPending ? (
+                        <div className="w-full flex justify-center items-center space-x-2">
+                          <LegoLoadingAnimation size="sm" />
+                          <span>Building your account...</span>
+                        </div>
+                      ) : (
+                        "Create Account"
                       )}
-                      Create Account
                     </Button>
                   </form>
                 </Form>
