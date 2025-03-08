@@ -21,12 +21,33 @@ export async function apiRequest(
 ): Promise<Response> {
   const on401 = options?.on401 || "throw";
   
+  // Add debug logging for authentication requests
+  if (url.includes('/api/login') || url.includes('/api/register')) {
+    console.log(`Making ${method} request to ${url}`);
+  }
+  
   const res = await fetch(url, {
     method,
-    headers: data ? { "Content-Type": "application/json" } : {},
+    headers: {
+      "Content-Type": "application/json",
+      "Accept": "application/json"
+    },
     body: data ? JSON.stringify(data) : undefined,
     credentials: "include",
   });
+
+  // Add response debugging for auth routes
+  if (url.includes('/api/login') || url.includes('/api/register')) {
+    console.log(`Auth response status: ${res.status}`);
+    if (!res.ok) {
+      const contentType = res.headers.get('content-type');
+      if (contentType && contentType.includes('application/json')) {
+        const clonedRes = res.clone();
+        const errorData = await clonedRes.json();
+        console.error('Auth error response:', errorData);
+      }
+    }
+  }
 
   if (on401 === "returnNull" && res.status === 401) {
     return res;
@@ -42,9 +63,25 @@ export const getQueryFn: <T>(options: {
 }) => QueryFunction<T> =
   ({ on401: unauthorizedBehavior }) =>
   async ({ queryKey }) => {
-    const res = await fetch(queryKey[0] as string, {
+    const url = queryKey[0] as string;
+    
+    // Add debug logging for user data requests
+    if (url.includes('/api/user')) {
+      console.log(`Making GET request to ${url}`);
+    }
+    
+    const res = await fetch(url, {
+      method: 'GET',
+      headers: {
+        "Accept": "application/json"
+      },
       credentials: "include",
     });
+    
+    // Add response debugging for user routes
+    if (url.includes('/api/user')) {
+      console.log(`User data response status: ${res.status}`);
+    }
 
     if (unauthorizedBehavior === "returnNull" && res.status === 401) {
       return null;

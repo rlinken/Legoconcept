@@ -49,12 +49,12 @@ export default function AuthPage() {
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Login form configuration
+  // Login form configuration with test user pre-filled
   const loginForm = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: "",
-      password: "",
+      username: "test", // Pre-fill with test user credentials for easier testing
+      password: "test123",
     },
   });
 
@@ -88,12 +88,32 @@ export default function AuthPage() {
     return <Redirect to="/" />;
   }
 
-  // Login form submission handler
+  // Login form submission handler with improved error handling
   const onLoginSubmit = (data: LoginFormValues) => {
     setFormError(null);
+    console.log("Login attempt with username:", data.username);
+    
+    // Add helpful information for test users
+    if (data.username === 'test' && data.password !== 'test123') {
+      console.log("Incorrect test user password - should be 'test123'");
+    }
+    
     loginMutation.mutate(data, {
+      onSuccess: (userData) => {
+        console.log("Login successful:", userData.username);
+      },
       onError: (error) => {
+        console.error("Login error:", error.message);
         setFormError(error.message);
+        
+        // Add helpful error message for common issues
+        if (error.message.includes("Invalid username or password")) {
+          if (data.username === 'test') {
+            setFormError("Invalid password for test user. Try using 'test123'");
+          } else {
+            setFormError("Invalid username or password. For testing, try username: 'test' with password: 'test123'");
+          }
+        }
       }
     });
   };
