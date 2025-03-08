@@ -5,6 +5,7 @@
 
 import { Request, Response } from 'express';
 import * as unifiedPricingService from '../services/unifiedPricingService';
+import * as brickEconomyApi from './brickEconomyApi';
 import { storage } from '../storage';
 
 /**
@@ -20,14 +21,30 @@ export async function getSetPriceData(req: Request, res: Response) {
       return res.status(400).json({ error: 'Set number is required' });
     }
     
+    console.log(`[PricingController] Getting price data for set ${setNumber}`);
+    
+    // First verify if Brick Economy API is responsive
+    const testResult = await brickEconomyApi.testBrickEconomyConnection();
+    console.log(`[PricingController] Brick Economy API test result:`, {
+      success: testResult.success,
+      message: testResult.message,
+      sampleData: testResult.sampleData ? 'Available' : 'None'
+    });
+    
+    // Get the unified price data
     const priceData = await unifiedPricingService.getUnifiedPriceData(setNumber);
+    console.log(`[PricingController] Unified price data for set ${setNumber}:`, {
+      currentValue: priceData.currentValue,
+      source: priceData.source,
+      confidence: priceData.confidence
+    });
     
     res.json({
       setNumber,
       ...priceData
     });
   } catch (error) {
-    console.error('Error getting set price data:', error);
+    console.error('[PricingController] Error getting set price data:', error);
     res.status(500).json({ error: 'Failed to get price data' });
   }
 }

@@ -2,12 +2,11 @@
  * Test script for Brick Economy API integration
  */
 
-require('dotenv').config();
-
-const axios = require('axios');
+import 'dotenv/config';
+import axios from 'axios';
 
 // Constants
-const API_BASE_URL = 'https://api.brickeconomy.com/v1';
+const API_BASE_URL = 'https://www.brickeconomy.com/api/v1';
 const API_KEY = process.env.BRICK_ECONOMY_API_KEY;
 
 // Test the API connection
