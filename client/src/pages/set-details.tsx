@@ -318,37 +318,16 @@ export default function SetDetails() {
     }
   });
 
-  // Simulated price points if real data isn't available
-  const [simulatedPricePoints, setSimulatedPricePoints] = useState<PricePoint[]>([]);
+  // No more simulated price points - using real data from Brick Economy API only
+  const [noDataAvailable, setNoDataAvailable] = useState<boolean>(false);
 
   useEffect(() => {
-    if (set && priceHistory.length === 0) {
-      // Create simulated price points for demo purposes
-      const basePrice = set.retailPrice;
-      const lastYear = new Date();
-      lastYear.setFullYear(lastYear.getFullYear() - 1);
-      
-      const simulatedPoints: PricePoint[] = [];
-      
-      // Generate 12 monthly price points
-      for (let i = 0; i < 12; i++) {
-        const date = new Date(lastYear);
-        date.setMonth(lastYear.getMonth() + i);
-        
-        // Increase price by random amount (0.5% to 3%)
-        const randomIncrease = basePrice * (0.5 + Math.random() * 2.5) / 100;
-        const previousPrice = i > 0 ? simulatedPoints[i-1].price : basePrice;
-        const newPrice = previousPrice + randomIncrease;
-        
-        simulatedPoints.push({
-          price: newPrice,
-          source: Math.random() > 0.5 ? "BrickLink" : "eBay",
-          date: date.toISOString().split('T')[0],
-          url: "#"
-        });
-      }
-      
-      setSimulatedPricePoints(simulatedPoints);
+    // If we have real price history data, great!
+    if (priceHistory.length > 0) {
+      setNoDataAvailable(false);
+    } else if (set) {
+      // If we don't have price history but we have a set, mark as no data available
+      setNoDataAvailable(true);
     }
   }, [set, priceHistory]);
   
@@ -395,8 +374,8 @@ export default function SetDetails() {
     }
   }, [watchlistStatus, isInWatchlist]);
 
-  // Combined price points (real or simulated)
-  const allPricePoints = priceHistory.length > 0 ? priceHistory : simulatedPricePoints;
+  // Use real price history data only
+  const allPricePoints = priceHistory;
 
   // Calculate price growth percentage
   const calculateGrowth = () => {

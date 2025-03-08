@@ -1093,9 +1093,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get("/api/price-history/:setNumber", async (req, res) => {
     try {
       const setNumber = req.params.setNumber;
-      // This is a stub that would be replaced with real price history data
-      // In a real implementation, we'd call the price tracking API
-      const priceHistory: { date: string; price: number; source: string }[] = [];
+      if (!setNumber) {
+        return res.status(400).json({ message: "Set number is required" });
+      }
+      
+      console.log(`Fetching price history for set ${setNumber}`);
+      
+      // Get price history from Brick Economy API
+      const priceHistoryData = await brickEconomyApi.getSetPriceHistory(setNumber);
+      
+      if (!priceHistoryData) {
+        console.log(`No price history found for set ${setNumber}`);
+        return res.json([]);
+      }
+      
+      // Transform the data to add the source
+      const priceHistory = priceHistoryData.map((point: any) => ({
+        ...point,
+        source: 'brickeconomy'
+      }));
+      
+      console.log(`Found ${priceHistory.length} price history points for set ${setNumber}`);
       res.json(priceHistory);
     } catch (error) {
       console.error("Error getting price history:", error);
