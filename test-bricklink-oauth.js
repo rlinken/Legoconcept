@@ -16,13 +16,49 @@ const CONSUMER_SECRET = process.env.BRICKLINK_CONSUMER_SECRET;
 const TOKEN_VALUE = process.env.BRICKLINK_TOKEN_VALUE;
 const TOKEN_SECRET = process.env.BRICKLINK_TOKEN_SECRET;
 
+// Print the first few characters of each credential (for debugging)
+console.log('CONSUMER_KEY starts with:', CONSUMER_KEY ? CONSUMER_KEY.substring(0, 4) + '...' : 'undefined');
+console.log('CONSUMER_SECRET starts with:', CONSUMER_SECRET ? CONSUMER_SECRET.substring(0, 4) + '...' : 'undefined');
+console.log('TOKEN_VALUE starts with:', TOKEN_VALUE ? TOKEN_VALUE.substring(0, 4) + '...' : 'undefined');
+console.log('TOKEN_SECRET starts with:', TOKEN_SECRET ? TOKEN_SECRET.substring(0, 4) + '...' : 'undefined');
+
 console.log('Credentials loaded:');
 console.log('Consumer Key exists:', !!CONSUMER_KEY);
 console.log('Consumer Secret exists:', !!CONSUMER_SECRET);  
 console.log('Token Value exists:', !!TOKEN_VALUE);
 console.log('Token Secret exists:', !!TOKEN_SECRET);
 
-// Initialize OAuth 1.0a
+// Custom OAuth implementation specifically for BrickLink
+function generateOAuthSignature(method, url, params, consumerSecret, tokenSecret) {
+  // Step 1: Create parameter string
+  const sortedParams = Object.keys(params).sort().map(key => {
+    return `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`;
+  }).join('&');
+  
+  // Step 2: Create signature base string
+  const baseString = [
+    method.toUpperCase(),
+    encodeURIComponent(url),
+    encodeURIComponent(sortedParams)
+  ].join('&');
+  
+  console.log('Base string:', baseString);
+  
+  // Step 3: Create signing key
+  const signingKey = `${encodeURIComponent(consumerSecret)}&${encodeURIComponent(tokenSecret)}`;
+  console.log('Signing key:', signingKey);
+  
+  // Step 4: Calculate signature
+  const signature = crypto
+    .createHmac('sha1', signingKey)
+    .update(baseString)
+    .digest('base64');
+    
+  console.log('Generated signature:', signature);
+  return signature;
+}
+
+// Initialize standard OAuth 1.0a
 const oauth = new OAuth({
   consumer: {
     key: CONSUMER_KEY || '',
@@ -38,37 +74,53 @@ const oauth = new OAuth({
 });
 
 async function testOAuth() {
-  const url = 'https://api.bricklink.com/api/store/v1/items/SET/75192';
+  // Parse the URL to ensure proper signature calculation
+  const baseUrl = 'https://api.bricklink.com/api/store/v1/items/SET/75192';
   const method = 'GET';
   
-  // For OAuth 1.0a, we create a request object
-  const requestData = {
-    url,
-    method,
+  // Current timestamp and nonce
+  const timestamp = Math.floor(Date.now() / 1000);
+  const nonce = crypto.randomBytes(16).toString('hex');
+  
+  // Create OAuth parameters
+  const oauthParams = {
+    oauth_consumer_key: CONSUMER_KEY || '',
+    oauth_token: TOKEN_VALUE || '',
+    oauth_signature_method: 'HMAC-SHA1',
+    oauth_timestamp: timestamp.toString(),
+    oauth_nonce: nonce,
+    oauth_version: '1.0'
   };
   
-  // Get the OAuth authorization header
-  const authorization = oauth.authorize(requestData, {
-    key: TOKEN_VALUE || '',
-    secret: TOKEN_SECRET || '',
-  });
+  // Generate signature using our custom function
+  const signature = generateOAuthSignature(
+    method, 
+    baseUrl, 
+    oauthParams, 
+    CONSUMER_SECRET || '', 
+    TOKEN_SECRET || ''
+  );
   
-  // Log the signature components for debugging
-  console.log('Authorization components:');
-  console.log(authorization);
+  // Add signature to parameters
+  oauthParams.oauth_signature = signature;
   
-  // Convert to headers
-  const headers = oauth.toHeader(authorization);
+  // Create authorization header string
+  const authHeaderParts = Object.keys(oauthParams).map(key => {
+    return `${encodeURIComponent(key)}="${encodeURIComponent(oauthParams[key])}"`;
+  }).join(', ');
+  
+  const authHeader = `OAuth ${authHeaderParts}`;
+  
   console.log('Authorization header:');
-  console.log(headers);
+  console.log(authHeader);
   
   try {
     console.log('Making request to BrickLink API...');
     const response = await axios({
-      url,
+      url: baseUrl, // Use the same URL that was used for signature generation
       method,
       headers: {
-        ...headers,
+        'Authorization': authHeader,
         'Accept': 'application/json',
       },
       timeout: 10000,
