@@ -9,7 +9,8 @@ import {
   Heart, 
   Bell,
   HelpCircle,
-  TrendingUp
+  TrendingUp,
+  Search
 } from "lucide-react";
 
 interface NavItemProps {
@@ -92,6 +93,14 @@ export function Sidebar() {
             className="alerts-nav"
           >
             Price Alerts
+          </NavItem>
+          <NavItem 
+            href="/search" 
+            icon={<Search className="text-xl" />} 
+            active={location === "/search"}
+            className="search-nav"
+          >
+            Search Sets
           </NavItem>
           <NavItem 
             href="/transactions" 

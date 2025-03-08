@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
-import { LayoutDashboard, Layers, Store, BarChart2, Bell, Heart, MessageSquare, Plus, Menu, TrendingUp } from "lucide-react";
+import { LayoutDashboard, Layers, Store, BarChart2, Bell, Heart, MessageSquare, Plus, Menu, TrendingUp, Search } from "lucide-react";
 import { useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";

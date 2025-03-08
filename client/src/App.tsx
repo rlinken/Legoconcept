@@ -30,6 +30,7 @@ import AuthPage from "@/pages/auth-page";
 import HelpCenter from "@/pages/help";
 import InvestmentAnalytics from "@/pages/investment-analytics";
 import SharedCollection from "@/pages/shared-collection";
+import SearchPage from "@/pages/search";
 
 import { Header } from "./components/layout/header";
 import { Sidebar } from "./components/layout/sidebar";
@@ -65,6 +66,7 @@ function ProtectedLayout() {
         <Route path="/messaging" component={MessagingPage} />
         <Route path="/transactions" component={TransactionHistory} />
         <Route path="/investment-analytics" component={InvestmentAnalytics} />
+        <Route path="/search" component={SearchPage} />
         <Route path="/set/:id" component={SetDetails} />
         <Route path="/seller/:id" component={SellerProfile} />
         <Route path="/admin" component={Admin} />
