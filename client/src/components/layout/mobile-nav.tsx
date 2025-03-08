@@ -84,10 +84,10 @@ export function MobileNav() {
       active: location === "/marketplace",
     },
     {
-      href: "/watchlist",
-      icon: <Heart className="h-5 w-5" />,
-      label: "Watchlist",
-      active: location === "/watchlist",
+      href: "/search",
+      icon: <Search className="h-5 w-5" />,
+      label: "Search",
+      active: location === "/search",
     },
   ];
   
