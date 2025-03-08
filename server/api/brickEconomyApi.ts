@@ -9,7 +9,7 @@ import path from 'path';
 import { z } from 'zod';
 
 // Constants
-const API_BASE_URL = 'https://api.brickeconomy.io/v1'; // Updated to correct domain
+const API_BASE_URL = 'https://api.brickeconomy.com/v1'; // Updated to correct domain
 const API_KEY = process.env.BRICK_ECONOMY_API_KEY;
 const CACHE_DIR = path.join(process.cwd(), 'cache', 'brick-economy');
 const CACHE_EXPIRATION_HOURS = 24; // Cache data for 24 hours
