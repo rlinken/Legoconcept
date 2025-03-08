@@ -1,4 +1,4 @@
-import { LegoSearch } from '../components/lego-search';
+import { UnifiedSearch } from '../components/search/unified-search';
 
 export default function SearchPage() {
   return (
@@ -7,7 +7,7 @@ export default function SearchPage() {
       <p className="mb-6 text-muted-foreground">
         Search for LEGO sets by name, theme, or set number to find current market values and collect them.
       </p>
-      <LegoSearch />
+      <UnifiedSearch variant="fullpage" />
     </div>
   );
 }

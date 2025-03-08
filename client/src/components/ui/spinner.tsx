@@ -1,25 +1,20 @@
-import { cn } from "@/lib/utils";
+import React from 'react';
+import { Loader2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 interface SpinnerProps {
+  size?: 'sm' | 'md' | 'lg';
   className?: string;
-  size?: "sm" | "md" | "lg";
 }
 
-export function Spinner({ className, size = "md" }: SpinnerProps) {
+export function Spinner({ size = 'md', className }: SpinnerProps) {
   const sizeClasses = {
-    sm: "w-4 h-4 border-2",
-    md: "w-6 h-6 border-2",
-    lg: "w-8 h-8 border-3",
+    sm: 'h-4 w-4',
+    md: 'h-5 w-5',
+    lg: 'h-8 w-8'
   };
 
   return (
-    <div
-      className={cn(
-        "animate-spin rounded-full border-solid border-t-transparent",
-        sizeClasses[size],
-        "border-red-600",
-        className
-      )}
-    />
+    <Loader2 className={cn(`animate-spin ${sizeClasses[size]}`, className)} />
   );
 }

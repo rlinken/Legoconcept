@@ -3,7 +3,7 @@ import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { MessageSquare, ChevronDown, User, Settings, LogOut, Loader2, HelpCircle, Shield } from "lucide-react";
-import { GlobalSearch } from "@/components/search/global-search";
+import { UnifiedSearch } from "@/components/search/unified-search";
 import { NotificationCenter } from "@/components/notifications/notification-center";
 import { useAuth } from "@/hooks/use-auth";
 import { Link } from "wouter";
@@ -65,7 +65,7 @@ export function Header() {
         </div>
         
         <div className="flex-1 max-w-xl mx-2 md:mx-4 hidden md:block global-search">
-          <GlobalSearch />
+          <UnifiedSearch variant="dropdown" />
         </div>
         
         <div className="flex items-center space-x-1 md:space-x-4">
@@ -138,7 +138,7 @@ export function Header() {
       
       {/* Mobile search - shown only on mobile, full width under header */}
       <div className="w-full px-3 py-2 border-t border-b border-neutral-200 md:hidden bg-white z-40">
-        <GlobalSearch />
+        <UnifiedSearch variant="dropdown" />
       </div>
       
       {/* Profile Dialog */}
