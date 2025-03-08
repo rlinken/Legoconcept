@@ -264,7 +264,7 @@ export default function AuthPage() {
                               <User className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground/60" />
                               <Input 
                                 placeholder="Enter your username" 
-                                className="pl-10" 
+                                className="pl-10 border-gray-300 focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200" 
                                 {...field} 
                               />
                             </div>
@@ -286,7 +286,7 @@ export default function AuthPage() {
                               <Input 
                                 type="password" 
                                 placeholder="Enter your password" 
-                                className="pl-10" 
+                                className="pl-10 border-gray-300 focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200" 
                                 {...field} 
                               />
                             </div>
@@ -298,7 +298,7 @@ export default function AuthPage() {
 
                     <Button
                       type="submit"
-                      className="w-full"
+                      className="w-full bg-primary hover:bg-primary/90 text-white font-medium py-2 h-11"
                       disabled={loginMutation.isPending}
                     >
                       {loginMutation.isPending && (
@@ -334,7 +334,7 @@ export default function AuthPage() {
                               <User className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground/60" />
                               <Input 
                                 placeholder="Enter your full name" 
-                                className="pl-10" 
+                                className="pl-10 border-gray-300 focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200" 
                                 {...field} 
                               />
                             </div>
@@ -355,7 +355,7 @@ export default function AuthPage() {
                               <User className="absolute left-3 top-2.5 h-5 w-5 text-muted-foreground/60" />
                               <Input 
                                 placeholder="Choose a username" 
-                                className="pl-10" 
+                                className="pl-10 border-gray-300 focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200" 
                                 onChange={(e) => {
                                   resetFormError();
                                   field.onChange(e);
@@ -382,6 +382,7 @@ export default function AuthPage() {
                             <Input 
                               type="email" 
                               placeholder="Enter your email" 
+                              className="border-gray-300 focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200"
                               {...field} 
                             />
                           </FormControl>
@@ -402,7 +403,7 @@ export default function AuthPage() {
                               <Input 
                                 type="password" 
                                 placeholder="Create a password" 
-                                className="pl-10" 
+                                className="pl-10 border-gray-300 focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200" 
                                 {...field} 
                               />
                             </div>
@@ -424,7 +425,7 @@ export default function AuthPage() {
                               <Input 
                                 type="password" 
                                 placeholder="Confirm your password" 
-                                className="pl-10" 
+                                className="pl-10 border-gray-300 focus:border-primary focus:ring-1 focus:ring-primary transition-all duration-200" 
                                 {...field} 
                               />
                             </div>
@@ -436,7 +437,7 @@ export default function AuthPage() {
 
                     <Button
                       type="submit"
-                      className="w-full"
+                      className="w-full bg-primary hover:bg-primary/90 text-white font-medium py-2 h-11"
                       disabled={registerMutation.isPending}
                     >
                       {registerMutation.isPending && (
