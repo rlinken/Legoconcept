@@ -7,7 +7,7 @@ import * as brickEconomyApi from '../api/brickEconomyApi';
 import * as ebayApi from '../api/ebayApi';
 import * as externalApis from '../api/externalApis';
 import * as rebrickableApi from '../api/rebrickableApi';
-import { LegoSet } from '@/shared/schema';
+import { LegoSet } from '../../shared/schema';
 import { storage } from '../storage';
 
 /**

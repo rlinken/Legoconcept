@@ -4,77 +4,78 @@
  */
 
 import axios from 'axios';
+import fs from 'fs';
+import path from 'path';
 import { z } from 'zod';
-import * as fs from 'fs';
-import * as path from 'path';
 
-// API Configuration
+// Constants
+const API_BASE_URL = 'https://api.brickeconomy.com/v1';
 const API_KEY = process.env.BRICK_ECONOMY_API_KEY;
-const BASE_URL = 'https://www.brickeconomy.com/api/';
 const CACHE_DIR = path.join(process.cwd(), 'cache', 'brick-economy');
-const CACHE_EXPIRATION = 24 * 60 * 60 * 1000; // 24 hours in milliseconds
+const CACHE_EXPIRATION_HOURS = 24; // Cache data for 24 hours
 
-// Ensure cache directory exists
-if (!fs.existsSync(CACHE_DIR)) {
-  fs.mkdirSync(CACHE_DIR, { recursive: true });
-}
-
-// Schema for Brick Economy set data
+// Schema for validating Brick Economy API responses
 const brickEconomySetSchema = z.object({
   setNumber: z.string(),
   name: z.string(),
-  theme: z.string().optional(),
-  releaseYear: z.number().optional(),
-  pieceCount: z.number().optional(),
-  retailPrice: z.number().optional(),
   currentValue: z.number(),
-  minMarketPrice: z.number().optional(),
-  maxMarketPrice: z.number().optional(),
-  valueChangePercent30Days: z.number().optional(),
-  valueChangePercent90Days: z.number().optional(),
-  valueChangePercent12Months: z.number().optional(),
-  isRetired: z.boolean().optional(),
+  retailPrice: z.number().optional().nullable(),
+  minMarketPrice: z.number().optional().nullable(),
+  maxMarketPrice: z.number().optional().nullable(),
   lastUpdated: z.string().optional(),
-  salesVelocity: z.number().optional(),
+  salesVelocity: z.number().optional().nullable(),
+  isRetired: z.boolean().optional(),
+  releaseYear: z.number().optional(),
+  valueChangePercent30Days: z.number().optional().nullable(),
+  valueChangePercent90Days: z.number().optional().nullable(),
+  retailValue: z.number().optional().nullable(),
+  partCount: z.number().optional().nullable(),
+  theme: z.string().optional().nullable()
 });
 
-// Type for Brick Economy set data
 type BrickEconomySetData = z.infer<typeof brickEconomySetSchema>;
 
-// Cache helper functions
+// Helper functions for caching
 function getCacheFilePath(setNumber: string, endpoint: string): string {
-  const sanitizedSetNumber = setNumber.replace(/\//g, '-');
-  return path.join(CACHE_DIR, `${sanitizedSetNumber}_${endpoint}.json`);
+  if (!fs.existsSync(CACHE_DIR)) {
+    fs.mkdirSync(CACHE_DIR, { recursive: true });
+  }
+  return path.join(CACHE_DIR, `${setNumber}_${endpoint}.json`);
 }
 
 function isCacheExpired(filepath: string): boolean {
-  if (!fs.existsSync(filepath)) {
+  try {
+    if (!fs.existsSync(filepath)) return true;
+    
+    const stats = fs.statSync(filepath);
+    const fileAge = (Date.now() - stats.mtimeMs) / (1000 * 60 * 60); // Age in hours
+    return fileAge > CACHE_EXPIRATION_HOURS;
+  } catch (err) {
+    console.error('Error checking cache expiration:', err);
     return true;
   }
-  
-  const stats = fs.statSync(filepath);
-  const ageInMs = Date.now() - stats.mtimeMs;
-  return ageInMs > CACHE_EXPIRATION;
 }
 
 function saveToCache(filepath: string, data: any): void {
   try {
     fs.writeFileSync(filepath, JSON.stringify(data, null, 2));
   } catch (err) {
-    console.error('Failed to write to cache:', err);
+    console.error('Error saving to cache:', err);
   }
 }
 
 function getFromCache(filepath: string): any | null {
   try {
-    if (fs.existsSync(filepath) && !isCacheExpired(filepath)) {
-      const data = fs.readFileSync(filepath, 'utf8');
-      return JSON.parse(data);
+    if (!fs.existsSync(filepath) || isCacheExpired(filepath)) {
+      return null;
     }
+    
+    const data = fs.readFileSync(filepath, 'utf8');
+    return JSON.parse(data);
   } catch (err) {
-    console.error('Failed to read from cache:', err);
+    console.error('Error reading from cache:', err);
+    return null;
   }
-  return null;
 }
 
 /**
@@ -84,42 +85,45 @@ function getFromCache(filepath: string): any | null {
  * @returns Promise with response data
  */
 async function apiRequest<T>(endpoint: string, params: Record<string, any> = {}, cacheKey?: string): Promise<T> {
+  if (!API_KEY) {
+    throw new Error('Brick Economy API key is not configured');
+  }
+  
   // Check cache if cacheKey is provided
   if (cacheKey) {
-    const cachePath = getCacheFilePath(cacheKey, endpoint);
-    const cachedData = getFromCache(cachePath);
+    const cacheFilePath = getCacheFilePath(cacheKey, endpoint);
+    const cachedData = getFromCache(cacheFilePath);
     if (cachedData) {
-      console.log(`[brick-economy] Cache hit for ${endpoint} with key ${cacheKey}`);
-      return cachedData;
+      return cachedData as T;
     }
   }
-
+  
   try {
-    const url = `${BASE_URL}${endpoint}`;
-    const response = await axios.get(url, {
+    const response = await axios.get(`${API_BASE_URL}${endpoint}`, {
       params,
       headers: {
-        'X-API-Key': API_KEY,
+        'Authorization': `Bearer ${API_KEY}`,
         'Accept': 'application/json'
       }
     });
-
+    
     // Cache the response if cacheKey is provided
     if (cacheKey) {
-      const cachePath = getCacheFilePath(cacheKey, endpoint);
-      saveToCache(cachePath, response.data);
+      const cacheFilePath = getCacheFilePath(cacheKey, endpoint);
+      saveToCache(cacheFilePath, response.data);
     }
-
+    
     return response.data as T;
   } catch (error) {
     if (axios.isAxiosError(error)) {
-      console.error(`[brick-economy] API request failed: ${error.message}`);
-      if (error.response) {
-        console.error(`[brick-economy] Status: ${error.response.status}, Data:`, error.response.data);
+      console.error(`Brick Economy API error (${endpoint}):`, error.response?.status, error.response?.data);
+      
+      // Check if it's a rate limit error
+      if (error.response?.status === 429) {
+        throw new Error('Brick Economy API rate limit exceeded. Please try again later.');
       }
-    } else {
-      console.error(`[brick-economy] Unexpected error:`, error);
     }
+    
     throw error;
   }
 }
@@ -131,34 +135,42 @@ async function apiRequest<T>(endpoint: string, params: Record<string, any> = {},
  */
 export async function getSetMarketData(setNumber: string): Promise<BrickEconomySetData | null> {
   try {
-    // Extract the base set number without suffix
+    // Normalize set number format (strip variant if present)
     const baseSetNumber = setNumber.split('-')[0];
     
-    // Make API request with caching
-    const data = await apiRequest<any>(`sets/${baseSetNumber}`, {}, setNumber);
+    // Try to get data from the API
+    const data = await apiRequest<any>(
+      `/sets/${baseSetNumber}`,
+      { include: 'marketData,details' },
+      baseSetNumber
+    );
     
-    // Transform API response to our schema
+    if (!data || !data.marketData) {
+      return null;
+    }
+    
+    // Transform the API response to our schema
     const transformedData: BrickEconomySetData = {
-      setNumber: data.setNumber || setNumber,
-      name: data.name || '',
-      theme: data.theme || '',
-      releaseYear: data.releaseYear || 0,
-      pieceCount: data.pieceCount || 0,
-      retailPrice: data.retailPrice || 0,
-      currentValue: data.currentValue || 0,
-      minMarketPrice: data.minMarketPrice || 0,
-      maxMarketPrice: data.maxMarketPrice || 0,
-      valueChangePercent30Days: data.valueChangePercent30Days || 0,
-      valueChangePercent90Days: data.valueChangePercent90Days || 0,
-      valueChangePercent12Months: data.valueChangePercent12Months || 0, 
-      isRetired: data.isRetired || false,
-      lastUpdated: data.lastUpdated || new Date().toISOString(),
-      salesVelocity: data.salesVelocity || 0
+      setNumber: data.number || baseSetNumber,
+      name: data.name || `Set ${baseSetNumber}`,
+      currentValue: Number(data.marketData.currentValue) || 0,
+      retailPrice: data.details?.retailPrice ? Number(data.details.retailPrice) : null,
+      minMarketPrice: data.marketData.minPrice ? Number(data.marketData.minPrice) : null,
+      maxMarketPrice: data.marketData.maxPrice ? Number(data.marketData.maxPrice) : null,
+      lastUpdated: data.marketData.lastUpdated || new Date().toISOString(),
+      salesVelocity: data.marketData.salesVelocity ? Number(data.marketData.salesVelocity) : null,
+      isRetired: !!data.details?.retired,
+      releaseYear: data.details?.year ? Number(data.details.year) : null,
+      valueChangePercent30Days: data.marketData.valueChange30Days ? Number(data.marketData.valueChange30Days) : null,
+      valueChangePercent90Days: data.marketData.valueChange90Days ? Number(data.marketData.valueChange90Days) : null,
+      retailValue: data.details?.retailPrice ? Number(data.details.retailPrice) : null,
+      partCount: data.details?.pieces ? Number(data.details.pieces) : null,
+      theme: data.details?.theme || null
     };
     
-    return transformedData;
+    return brickEconomySetSchema.parse(transformedData);
   } catch (error) {
-    console.error(`[brick-economy] Failed to get market data for set ${setNumber}:`, error);
+    console.error(`Error fetching market data for set ${setNumber}:`, error);
     return null;
   }
 }
@@ -170,15 +182,27 @@ export async function getSetMarketData(setNumber: string): Promise<BrickEconomyS
  */
 export async function getSetPriceHistory(setNumber: string): Promise<any | null> {
   try {
-    // Extract the base set number without suffix
+    // Normalize set number format
     const baseSetNumber = setNumber.split('-')[0];
     
-    // Make API request with caching
-    const data = await apiRequest<any>(`sets/${baseSetNumber}/pricehistory`, {}, `${setNumber}_history`);
+    // Get price history from API
+    const data = await apiRequest<any>(
+      `/sets/${baseSetNumber}/priceHistory`,
+      { period: '1year' },
+      `${baseSetNumber}_history`
+    );
     
-    return data;
+    if (!data || !Array.isArray(data)) {
+      return null;
+    }
+    
+    // Transform to a standardized format
+    return data.map((point: any) => ({
+      date: point.date,
+      price: Number(point.value) || 0
+    }));
   } catch (error) {
-    console.error(`[brick-economy] Failed to get price history for set ${setNumber}:`, error);
+    console.error(`Error fetching price history for set ${setNumber}:`, error);
     return null;
   }
 }
@@ -190,27 +214,41 @@ export async function getSetPriceHistory(setNumber: string): Promise<any | null>
 export async function testBrickEconomyConnection(): Promise<{
   success: boolean;
   message: string;
-  data?: any;
+  sampleData?: any;
 }> {
-  try {
-    // Try to get data for a popular set as a connectivity test
-    const testSetNumber = '75192';
-    const data = await apiRequest<any>(`sets/${testSetNumber}`, {}, 'connection_test');
-    
+  if (!API_KEY) {
     return {
-      success: true,
-      message: 'Successfully connected to Brick Economy API',
-      data
+      success: false,
+      message: 'Brick Economy API key is not configured'
     };
+  }
+  
+  try {
+    // Use a popular set for testing
+    const testSetNumber = '75192'; // UCS Millennium Falcon
+    const data = await getSetMarketData(testSetNumber);
+    
+    if (data) {
+      return {
+        success: true,
+        message: 'Successfully connected to Brick Economy API',
+        sampleData: {
+          setNumber: data.setNumber,
+          name: data.name,
+          currentValue: data.currentValue
+        }
+      };
+    } else {
+      return {
+        success: false,
+        message: 'Connected to API but received no data'
+      };
+    }
   } catch (error) {
     let message = 'Failed to connect to Brick Economy API';
     
-    if (axios.isAxiosError(error)) {
-      if (error.response?.status === 401) {
-        message = 'Authentication failed. Please check your API key.';
-      } else if (error.response?.status === 429) {
-        message = 'Rate limit exceeded. Please try again later.';
-      }
+    if (error instanceof Error) {
+      message += `: ${error.message}`;
     }
     
     return {
@@ -228,31 +266,34 @@ export async function testBrickEconomyConnection(): Promise<{
  */
 export async function searchSets(query: string, limit: number = 20): Promise<BrickEconomySetData[]> {
   try {
-    // Make API request without caching for searches
-    const data = await apiRequest<any[]>('sets/search', { q: query, limit });
+    if (!query) {
+      return [];
+    }
     
-    // Transform and validate each result
-    const transformedData = data.map(item => ({
-      setNumber: item.setNumber || '',
-      name: item.name || '',
-      theme: item.theme || '',
-      releaseYear: item.releaseYear || 0,
-      pieceCount: item.pieceCount || 0,
-      retailPrice: item.retailPrice || 0,
-      currentValue: item.currentValue || 0,
-      minMarketPrice: item.minMarketPrice || 0,
-      maxMarketPrice: item.maxMarketPrice || 0,
-      valueChangePercent30Days: item.valueChangePercent30Days || 0,
-      valueChangePercent90Days: item.valueChangePercent90Days || 0,
-      valueChangePercent12Months: item.valueChangePercent12Months || 0,
-      isRetired: item.isRetired || false,
-      lastUpdated: item.lastUpdated || new Date().toISOString(),
-      salesVelocity: item.salesVelocity || 0
-    }));
+    const data = await apiRequest<any>(
+      '/sets/search',
+      { query, limit }
+    );
     
-    return transformedData;
+    if (!data || !Array.isArray(data.results)) {
+      return [];
+    }
+    
+    // Transform results to our schema
+    return data.results
+      .slice(0, limit)
+      .map(item => ({
+        setNumber: item.number,
+        name: item.name,
+        currentValue: Number(item.marketValue) || 0,
+        retailPrice: item.retailPrice ? Number(item.retailPrice) : null,
+        lastUpdated: new Date().toISOString(),
+        releaseYear: item.year ? Number(item.year) : null,
+        theme: item.theme || null
+      }))
+      .filter(item => item.setNumber && item.name); // Filter out incomplete items
   } catch (error) {
-    console.error(`[brick-economy] Failed to search for sets with query ${query}:`, error);
+    console.error('Error searching sets on Brick Economy:', error);
     return [];
   }
 }
@@ -264,15 +305,33 @@ export async function searchSets(query: string, limit: number = 20): Promise<Bri
  */
 export async function getInvestmentMetrics(setNumber: string): Promise<any | null> {
   try {
-    // Extract the base set number without suffix
+    // Normalize set number format
     const baseSetNumber = setNumber.split('-')[0];
     
-    // Make API request with caching
-    const data = await apiRequest<any>(`sets/${baseSetNumber}/investment`, {}, `${setNumber}_investment`);
+    // This endpoint would be replaced with the actual investment metrics endpoint
+    // when it becomes available in the Brick Economy API
+    const data = await apiRequest<any>(
+      `/sets/${baseSetNumber}/investment`,
+      {},
+      `${baseSetNumber}_investment`
+    );
     
-    return data;
+    if (!data) {
+      return null;
+    }
+    
+    return {
+      estimatedROI: data.estimatedROI || 0,
+      salesRank: data.salesRank || 0,
+      demandIndex: data.demandIndex || 0,
+      retirementRisk: data.retirementRisk || 0,
+      investmentRating: data.investmentRating || 'Unknown',
+      priceVolatility: data.priceVolatility || 0,
+      recommendedAction: data.recommendedAction || 'hold',
+      similarSetsPerformance: Array.isArray(data.similarSets) ? data.similarSets : []
+    };
   } catch (error) {
-    console.error(`[brick-economy] Failed to get investment metrics for set ${setNumber}:`, error);
+    console.error(`Error fetching investment metrics for set ${setNumber}:`, error);
     return null;
   }
 }
