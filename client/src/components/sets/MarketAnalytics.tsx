@@ -16,10 +16,12 @@ import { useQuery } from '@tanstack/react-query';
 import { 
   Loader2, AlertCircle, TrendingUp, BarChart2, 
   DollarSign, Calendar, ArrowUpRight, ArrowDownRight,
-  ShoppingBag, Clock, History, ExternalLink
+  ShoppingBag, Clock, History, ExternalLink, RefreshCw,
+  Info
 } from 'lucide-react';
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { LegoSet } from "@shared/schema";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 interface MarketAnalyticsProps {
   setNumber: string;
@@ -82,7 +84,7 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
   const [timeRange, setTimeRange] = useState('6M');
 
   // Fetch eBay market data
-  const { data: ebayData, isLoading: isLoadingEbay } = useQuery({
+  const { data: ebayData, isLoading: isLoadingEbay, error, refetch } = useQuery({
     queryKey: ['/api/ebay/sets', setNumber, 'market'],
     queryFn: async () => {
       const response = await fetch(`/api/ebay/sets/${setNumber}/market`);
@@ -93,6 +95,10 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
     },
     staleTime: 1000 * 60 * 15, // 15 minutes
   });
+  
+  const fetchMarketData = () => {
+    refetch();
+  };
 
   // Simulated BrickLink data - in a real app, this would come from a separate API endpoint
   const bricklinkData = {
@@ -325,7 +331,35 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
     );
   }
 
-  // Error or no data state
+  // Error state with details and retry button
+  if (error) {
+    return (
+      <Card className="w-full">
+        <CardContent className="pt-6">
+          <Alert variant="destructive">
+            <AlertCircle className="h-4 w-4" />
+            <AlertTitle>Error Loading Market Data</AlertTitle>
+            <AlertDescription>
+              <div className="space-y-2">
+                <p>{error instanceof Error ? error.message : 'An unexpected error occurred'}</p>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  onClick={() => fetchMarketData()}
+                  className="mt-2"
+                >
+                  <RefreshCw className="h-4 w-4 mr-2" />
+                  Try Again
+                </Button>
+              </div>
+            </AlertDescription>
+          </Alert>
+        </CardContent>
+      </Card>
+    );
+  }
+  
+  // No data state
   if (!marketData) {
     return (
       <Card className="w-full">
@@ -334,7 +368,19 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>No Data Available</AlertTitle>
             <AlertDescription>
-              No market data is available for this set.
+              <p>No market data is available for this set.</p>
+              <p className="text-sm text-muted-foreground mt-2">
+                This could be due to the set being very new or rare. Check back later for updates.
+              </p>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                onClick={() => fetchMarketData()}
+                className="mt-2"
+              >
+                <RefreshCw className="h-4 w-4 mr-2" />
+                Refresh Data
+              </Button>
             </AlertDescription>
           </Alert>
         </CardContent>

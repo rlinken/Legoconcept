@@ -40,7 +40,17 @@ const ebaySearchResponseSchema = z.object({
   total: z.number().optional(),
   warning: z.string().optional(),
   offset: z.number().optional(),
-  limit: z.number().optional()
+  limit: z.number().optional(),
+  dataSource: z.object({
+    source: z.string(),
+    endpoint: z.string(),
+    timestamp: z.string()
+  }).optional(),
+  error: z.object({
+    code: z.number(),
+    message: z.string(),
+    source: z.string()
+  }).optional()
 });
 
 // Zod schema for eBay Finding API response (completed listings)
