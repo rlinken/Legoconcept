@@ -707,9 +707,18 @@ export default function SetDetails() {
                         <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
                         <span className="text-xs sm:text-sm">{isMobile ? "Buy" : "Buy Now"}</span>
                       </Button>
-                      <Button className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium border-0" size="sm">
+                      <Button 
+                        className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium border-0" 
+                        size="sm"
+                        onClick={() => {
+                          toast({
+                            title: "Bidding Coming Soon",
+                            description: "This feature will be available soon!",
+                          });
+                        }}
+                      >
                         <Tag className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
-                        <span className="text-xs sm:text-sm">Bid</span>
+                        <span className="text-xs sm:text-sm">{isMobile ? "Bid" : "Place Bid"}</span>
                       </Button>
                       
                       {/* Watchlist button as an icon only */}
