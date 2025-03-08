@@ -206,40 +206,41 @@ export async function getSetMarketData(setNumber: string): Promise<BrickEconomyS
     }
     
     // Try to get fresh data from the API
-    const data = await apiRequest<any>(
+    const response = await apiRequest<any>(
       `/set/${baseSetNumber}`,
-      { include: 'marketData,details' },
+      {},
       baseSetNumber
     );
     
     console.log(`Received API response for set ${baseSetNumber}:`, {
-      hasData: !!data,
-      hasMarketData: data && !!data.marketData,
-      hasDetails: data && !!data.details
+      hasData: !!response,
+      hasResponseData: response && !!response.data
     });
     
-    if (!data || !data.marketData) {
-      console.log(`No valid market data found for set ${baseSetNumber}`);
+    if (!response || !response.data) {
+      console.log(`No valid data found for set ${baseSetNumber}`);
       return null;
     }
     
-    // Transform the API response to our schema
+    const apiData = response.data;
+    
+    // Transform the API response to our schema based on the new structure
     const transformedData: BrickEconomySetData = {
-      setNumber: data.number || baseSetNumber,
-      name: data.name || `Set ${baseSetNumber}`,
-      currentValue: Number(data.marketData.currentValue) || 0,
-      retailPrice: data.details?.retailPrice ? Number(data.details.retailPrice) : null,
-      minMarketPrice: data.marketData.minPrice ? Number(data.marketData.minPrice) : null,
-      maxMarketPrice: data.marketData.maxPrice ? Number(data.marketData.maxPrice) : null,
-      lastUpdated: data.marketData.lastUpdated || new Date().toISOString(),
-      salesVelocity: data.marketData.salesVelocity ? Number(data.marketData.salesVelocity) : null,
-      isRetired: !!data.details?.retired,
-      releaseYear: data.details?.year ? Number(data.details.year) : null,
-      valueChangePercent30Days: data.marketData.valueChange30Days ? Number(data.marketData.valueChange30Days) : null,
-      valueChangePercent90Days: data.marketData.valueChange90Days ? Number(data.marketData.valueChange90Days) : null,
-      retailValue: data.details?.retailPrice ? Number(data.details.retailPrice) : null,
-      partCount: data.details?.pieces ? Number(data.details.pieces) : null,
-      theme: data.details?.theme || null
+      setNumber: apiData.set_number || baseSetNumber,
+      name: apiData.name || `Set ${baseSetNumber}`,
+      currentValue: Number(apiData.current_value_new) || 0,
+      retailPrice: apiData.retail_price_us ? Number(apiData.retail_price_us) : undefined,
+      minMarketPrice: undefined, // Not provided in this API response
+      maxMarketPrice: undefined, // Not provided in this API response
+      lastUpdated: new Date().toISOString(), // Not provided in API, use current date
+      salesVelocity: undefined, // Not provided in this API response
+      isRetired: apiData.released_date ? new Date(apiData.released_date).getFullYear() < new Date().getFullYear() - 2 : false,
+      releaseYear: apiData.year ? Number(apiData.year) : undefined,
+      valueChangePercent30Days: undefined, // Not provided in this API response
+      valueChangePercent90Days: undefined, // Not provided in this API response
+      retailValue: apiData.retail_price_us ? Number(apiData.retail_price_us) : undefined,
+      partCount: apiData.pieces_count ? Number(apiData.pieces_count) : undefined,
+      theme: apiData.theme || null
     };
     
     console.log(`Transformed Brick Economy data for set ${baseSetNumber}:`, transformedData);
@@ -262,20 +263,20 @@ export async function getSetPriceHistory(setNumber: string): Promise<any | null>
     const baseSetNumber = setNumber.split('-')[0];
     
     // Get price history from API
-    const data = await apiRequest<any>(
+    const response = await apiRequest<any>(
       `/set/${baseSetNumber}/price-history`,
       { period: '1year' },
       `${baseSetNumber}_history`
     );
     
-    if (!data || !Array.isArray(data)) {
+    if (!response || !response.data || !Array.isArray(response.data)) {
       return null;
     }
     
     // Transform to a standardized format
-    return data.map((point: any) => ({
+    return response.data.map((point: any) => ({
       date: point.date,
-      price: Number(point.value) || 0
+      price: Number(point.price) || 0
     }));
   } catch (error) {
     console.error(`Error fetching price history for set ${setNumber}:`, error);
@@ -346,28 +347,28 @@ export async function searchSets(query: string, limit: number = 20): Promise<Bri
       return [];
     }
     
-    const data = await apiRequest<any>(
+    const response = await apiRequest<any>(
       '/search/sets',
       { query, limit }
     );
     
-    if (!data || !Array.isArray(data.results)) {
+    if (!response || !response.data || !Array.isArray(response.data)) {
       return [];
     }
     
     // Transform results to our schema
-    return data.results
+    return response.data
       .slice(0, limit)
-      .map(item => ({
-        setNumber: item.number,
+      .map((item: any) => ({
+        setNumber: item.set_number,
         name: item.name,
-        currentValue: Number(item.marketValue) || 0,
-        retailPrice: item.retailPrice ? Number(item.retailPrice) : null,
+        currentValue: Number(item.current_value_new) || 0,
+        retailPrice: item.retail_price_us ? Number(item.retail_price_us) : undefined,
         lastUpdated: new Date().toISOString(),
-        releaseYear: item.year ? Number(item.year) : null,
+        releaseYear: item.year ? Number(item.year) : undefined,
         theme: item.theme || null
       }))
-      .filter(item => item.setNumber && item.name); // Filter out incomplete items
+      .filter((item: any) => item.setNumber && item.name); // Filter out incomplete items
   } catch (error) {
     console.error('Error searching sets on Brick Economy:', error);
     return [];
@@ -386,25 +387,49 @@ export async function getInvestmentMetrics(setNumber: string): Promise<any | nul
     
     // This endpoint would be replaced with the actual investment metrics endpoint
     // when it becomes available in the Brick Economy API
-    const data = await apiRequest<any>(
+    const response = await apiRequest<any>(
       `/set/${baseSetNumber}/investment`,
       {},
       `${baseSetNumber}_investment`
     );
     
-    if (!data) {
+    if (!response || !response.data) {
       return null;
     }
     
+    const data = response.data;
+    
+    // Calculate ROI based on current value vs retail price
+    const currentValue = data.current_value_new || 0;
+    const retailPrice = data.retail_price_us || 0;
+    const estimatedROI = retailPrice > 0 ? ((currentValue - retailPrice) / retailPrice) * 100 : 0;
+    
+    // Use forecast values to determine recommended action
+    const twoYearForecast = data.forecast_value_new_2_years || currentValue;
+    const fiveYearForecast = data.forecast_value_new_5_years || currentValue;
+    const shortTermGrowth = retailPrice > 0 ? ((twoYearForecast - currentValue) / currentValue) * 100 : 0;
+    const longTermGrowth = retailPrice > 0 ? ((fiveYearForecast - currentValue) / currentValue) * 100 : 0;
+    
+    let recommendedAction = 'hold';
+    if (longTermGrowth > 20) {
+      recommendedAction = 'buy';
+    } else if (longTermGrowth < 5) {
+      recommendedAction = 'sell';
+    }
+    
     return {
-      estimatedROI: data.estimatedROI || 0,
-      salesRank: data.salesRank || 0,
-      demandIndex: data.demandIndex || 0,
-      retirementRisk: data.retirementRisk || 0,
-      investmentRating: data.investmentRating || 'Unknown',
-      priceVolatility: data.priceVolatility || 0,
-      recommendedAction: data.recommendedAction || 'hold',
-      similarSetsPerformance: Array.isArray(data.similarSets) ? data.similarSets : []
+      estimatedROI: estimatedROI || 0,
+      salesRank: 0, // Not provided in API
+      demandIndex: 0, // Not provided in API
+      retirementRisk: 0, // Not provided in API
+      investmentRating: longTermGrowth > 15 ? 'Excellent' : longTermGrowth > 10 ? 'Good' : longTermGrowth > 5 ? 'Fair' : 'Poor',
+      priceVolatility: 0, // Not provided in API
+      recommendedAction,
+      twoYearForecast,
+      fiveYearForecast,
+      shortTermGrowth,
+      longTermGrowth,
+      similarSetsPerformance: [] // Not provided in API
     };
   } catch (error) {
     console.error(`Error fetching investment metrics for set ${setNumber}:`, error);

@@ -22,13 +22,10 @@ async function testConnection() {
 
   try {
     // Try a simple endpoint to check if the API key works
-    const response = await axios.get(`${API_BASE_URL}/sets/75192`, {
+    const response = await axios.get(`${API_BASE_URL}/set/75192`, {
       headers: {
         'x-apikey': API_KEY, // Using x-apikey header format as specified in the docs
         'Accept': 'application/json'
-      },
-      params: {
-        include: 'marketData,details'
       },
       timeout: 10000
     });
