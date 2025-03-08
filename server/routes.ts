@@ -15,6 +15,7 @@ import {
 } from "@shared/schema";
 import * as legoSetApiController from './api/legoSetApiController';
 import * as rebrickableApi from './api/rebrickableApi';
+import * as brickEconomyApi from './api/brickEconomyApi';
 import * as integrationController from './api/integrationController';
 import * as marketplaceController from './api/marketplaceController';
 import * as paymentController from './api/paymentController';
