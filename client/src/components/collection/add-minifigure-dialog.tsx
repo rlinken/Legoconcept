@@ -91,44 +91,23 @@ export function AddMinifigureDialog({ open, onOpenChange, onSuccess }: AddMinifi
     }
   });
 
-  // Search for minifigures
+  // Search for minifigures using the actual API endpoint
   const searchMinifigures = useMutation({
     mutationFn: async (query: string) => {
-      // In a real implementation, this would hit an API endpoint
       setSearching(true);
-      // Simulate API delay
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Mock data to simulate search results
-      return [
-        {
-          id: "fig-001",
-          setNumber: "sw0001",
-          name: "Darth Vader",
-          numParts: 5,
-          imageUrl: "https://img.bricklink.com/ItemImage/MN/0/sw0001.png",
-          setUrl: ""
-        },
-        {
-          id: "fig-002",
-          setNumber: "sw0188",
-          name: "Stormtrooper",
-          numParts: 4,
-          imageUrl: "https://img.bricklink.com/ItemImage/MN/0/sw0188.png",
-          setUrl: ""
-        },
-        {
-          id: "fig-003",
-          setNumber: "hp116",
-          name: "Harry Potter",
-          numParts: 4,
-          imageUrl: "https://img.bricklink.com/ItemImage/MN/0/hp116.png",
-          setUrl: ""
+      try {
+        const response = await fetch(`/api/minifigures/search?q=${encodeURIComponent(query)}`);
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.message || 'Failed to search minifigures');
         }
-      ].filter(fig => 
-        fig.name.toLowerCase().includes(query.toLowerCase()) || 
-        fig.setNumber.toLowerCase().includes(query.toLowerCase())
-      );
+        
+        return await response.json();
+      } catch (error) {
+        console.error('Error searching minifigures:', error);
+        throw error;
+      }
     },
     onSuccess: (data) => {
       setSearchResults(data);

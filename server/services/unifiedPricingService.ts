@@ -70,13 +70,31 @@ export interface InvestmentMetrics {
  * @returns Combined price data with metadata
  */
 export async function getUnifiedPriceData(setNumber: string): Promise<PriceData> {
-  const promises = [
-    brickEconomyApi.getSetMarketData(setNumber).catch(() => null),
-    ebayApi.getEbayPriceData(setNumber).catch(() => null),
-    externalApis.getBrickLinkPriceData(setNumber).catch(() => null),
-  ];
-
-  const [brickEconomyData, ebayData, brickLinkData] = await Promise.all(promises);
+  // Prioritize Brick Economy by trying it first directly instead of in parallel
+  try {
+    // Try Brick Economy API first (primary source)
+    const brickEconomyData = await brickEconomyApi.getSetMarketData(setNumber);
+    
+    // If we have valid Brick Economy data, return it immediately
+    if (brickEconomyData && brickEconomyData.currentValue > 0) {
+      console.log(`Got Brick Economy data for set ${setNumber}`);
+      return {
+        currentValue: brickEconomyData.currentValue,
+        retailPrice: brickEconomyData.retailPrice || 0,
+        minMarketPrice: brickEconomyData.minMarketPrice,
+        maxMarketPrice: brickEconomyData.maxMarketPrice,
+        lastUpdated: brickEconomyData.lastUpdated || new Date().toISOString(),
+        source: 'brick-economy',
+        confidence: DataConfidence.HIGH,
+        changePercent30Days: brickEconomyData.valueChangePercent30Days,
+        changePercent90Days: brickEconomyData.valueChangePercent90Days,
+        salesVelocity: brickEconomyData.salesVelocity
+      };
+    }
+  } catch (error) {
+    console.error(`Error fetching Brick Economy data for set ${setNumber}:`, error);
+    // Continue to fallback sources
+  }
   
   // Start with a default data structure
   const defaultData: PriceData = {
@@ -87,24 +105,23 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
     confidence: DataConfidence.LOW
   };
 
-  // If we have Brick Economy data (our primary source), use it
-  if (brickEconomyData) {
-    return {
-      currentValue: brickEconomyData.currentValue,
-      retailPrice: brickEconomyData.retailPrice || 0,
-      minMarketPrice: brickEconomyData.minMarketPrice,
-      maxMarketPrice: brickEconomyData.maxMarketPrice,
-      lastUpdated: brickEconomyData.lastUpdated || new Date().toISOString(),
-      source: 'brick-economy',
-      confidence: DataConfidence.HIGH,
-      changePercent30Days: brickEconomyData.valueChangePercent30Days,
-      changePercent90Days: brickEconomyData.valueChangePercent90Days,
-      salesVelocity: brickEconomyData.salesVelocity
-    };
-  }
+  // Try secondary sources in parallel
+  const promises = [
+    ebayApi.getEbayPriceData(setNumber).catch((err) => {
+      console.error(`Error fetching eBay data for set ${setNumber}:`, err);
+      return null;
+    }),
+    externalApis.getBrickLinkPriceData(setNumber).catch((err) => {
+      console.error(`Error fetching BrickLink data for set ${setNumber}:`, err);
+      return null;
+    }),
+  ];
 
+  const [ebayData, brickLinkData] = await Promise.all(promises);
+  
   // Fallback to eBay data
   if (ebayData && ebayData.averagePrice > 0) {
+    console.log(`Using eBay data for set ${setNumber}`);
     return {
       currentValue: ebayData.averagePrice,
       retailPrice: ebayData.currentRetailPrice || 0,
@@ -118,6 +135,7 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
 
   // Third option: BrickLink data
   if (brickLinkData && brickLinkData.newAvg > 0) {
+    console.log(`Using BrickLink data for set ${setNumber}`);
     return {
       currentValue: brickLinkData.newAvg,
       retailPrice: brickLinkData.currentRetailPrice || 0,

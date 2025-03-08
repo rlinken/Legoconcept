@@ -1717,6 +1717,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // GET /api/minifigures/search - Search for minifigures by query term
+  app.get("/api/minifigures/search", async (req, res) => {
+    try {
+      const query = req.query.q as string;
+      if (!query || query.length < 3) {
+        return res.status(400).json({ message: "Search query must be at least 3 characters" });
+      }
+
+      try {
+        // Use the Rebrickable API to search for minifigures
+        const response = await fetch(
+          `https://rebrickable.com/api/v3/lego/minifigs/?search=${encodeURIComponent(query)}&page_size=20`,
+          {
+            headers: {
+              "Authorization": `key ${process.env.REBRICKABLE_API_KEY || ""}`,
+              "Accept": "application/json"
+            }
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Rebrickable API error: ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        // Transform the minifigures to a more frontend-friendly format
+        const minifigures = data.results.map((minifig: any) => ({
+          id: minifig.set_num,
+          name: minifig.name,
+          setNumber: minifig.set_num,
+          numParts: minifig.num_parts || 0,
+          imageUrl: minifig.set_img_url,
+          setUrl: minifig.set_url
+        }));
+        
+        res.json(minifigures);
+      } catch (error) {
+        console.error(`Error searching for minifigures with query ${query}:`, error);
+        res.status(500).json({ message: "Failed to search minifigures from external API" });
+      }
+    } catch (error) {
+      console.error("Error searching minifigures:", error);
+      res.status(500).json({ message: "Failed to search minifigures" });
+    }
+  });
+
   // POST /api/minifigure-collections/refresh-data - Refresh minifigure collection data from external APIs
   app.post("/api/minifigure-collections/refresh-data", async (req, res) => {
     try {
