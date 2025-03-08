@@ -1,0 +1,92 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "41732-1",
+    "name": "Downtown Flower and Design Stores",
+    "theme": "Friends",
+    "subtheme": "Heartlake City",
+    "year": 2023,
+    "pieces_count": 2010,
+    "minifigs_count": 9,
+    "minifigs": [
+      "frnd567",
+      "frnd568",
+      "frnd569",
+      "frnd570",
+      "frnd571",
+      "frnd572",
+      "frnd573",
+      "frnd574",
+      "frnd575"
+    ],
+    "availability": "retail",
+    "retail_price_us": 159.99,
+    "retail_price_uk": 139.99,
+    "retail_price_ca": 219.99,
+    "retail_price_eu": 159.99,
+    "retail_price_au": 249.99,
+    "ean": "5702017415185",
+    "upc": "673419374293",
+    "released_date": "2023-01-01",
+    "retired_date": "2023-11-25",
+    "current_value_new": 159.99,
+    "current_value_used": 129,
+    "current_value_used_low": 94,
+    "current_value_used_high": 154.8,
+    "forecast_value_new_2_years": 163.56,
+    "forecast_value_new_5_years": 168.91,
+    "rolling_growth_lastyear": 2.22,
+    "rolling_growth_12months": 4.09,
+    "price_events_new": [
+      {
+        "date": "2025-03-01",
+        "value": 159.99
+      },
+      {
+        "date": "2025-02-15",
+        "value": 156.46
+      },
+      {
+        "date": "2025-02-03",
+        "value": 161.46
+      },
+      {
+        "date": "2025-01-15",
+        "value": 156.58
+      },
+      {
+        "date": "2025-01-01",
+        "value": 165
+      },
+      {
+        "date": "2024-12-14",
+        "value": 162.95
+      },
+      {
+        "date": "2024-12-01",
+        "value": 146.02
+      },
+      {
+        "date": "2024-11-15",
+        "value": 144.6
+      },
+      {
+        "date": "2024-11-01",
+        "value": 144.56
+      },
+      {
+        "date": "2024-10-14",
+        "value": 162.48
+      },
+      {
+        "date": "2024-09-26",
+        "value": 157.64
+      },
+      {
+        "date": "2024-09-14",
+        "value": 157.43
+      }
+    ],
+    "currency": "USD"
+  }
+}
