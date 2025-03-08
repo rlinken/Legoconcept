@@ -207,7 +207,7 @@ export async function getSetMarketData(setNumber: string): Promise<BrickEconomyS
     
     // Try to get fresh data from the API
     const data = await apiRequest<any>(
-      `/sets/${baseSetNumber}`,
+      `/set/${baseSetNumber}`,
       { include: 'marketData,details' },
       baseSetNumber
     );
@@ -263,7 +263,7 @@ export async function getSetPriceHistory(setNumber: string): Promise<any | null>
     
     // Get price history from API
     const data = await apiRequest<any>(
-      `/sets/${baseSetNumber}/priceHistory`,
+      `/set/${baseSetNumber}/price-history`,
       { period: '1year' },
       `${baseSetNumber}_history`
     );
@@ -347,7 +347,7 @@ export async function searchSets(query: string, limit: number = 20): Promise<Bri
     }
     
     const data = await apiRequest<any>(
-      '/sets/search',
+      '/search/sets',
       { query, limit }
     );
     
@@ -387,7 +387,7 @@ export async function getInvestmentMetrics(setNumber: string): Promise<any | nul
     // This endpoint would be replaced with the actual investment metrics endpoint
     // when it becomes available in the Brick Economy API
     const data = await apiRequest<any>(
-      `/sets/${baseSetNumber}/investment`,
+      `/set/${baseSetNumber}/investment`,
       {},
       `${baseSetNumber}_investment`
     );
