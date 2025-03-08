@@ -218,6 +218,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes and middleware
   setupAuth(app);
   
+  // Lego search API endpoint using Brick Economy
+  app.get('/api/lego/search', async (req, res) => {
+    try {
+      const { query } = req.query;
+      
+      if (!query || typeof query !== 'string') {
+        return res.status(400).json({ error: 'Search query is required' });
+      }
+      
+      // Use the Brick Economy API searchSets function
+      const results = await brickEconomyApi.searchSets(query, 20);
+      
+      res.json(results);
+    } catch (error) {
+      console.error(`Error in lego search:`, error);
+      res.status(500).json({ error: 'Failed to search for LEGO sets' });
+    }
+  });
+  
   // PATCH /api/user/:id - Update user profile
   app.patch('/api/user/:id', async (req, res) => {
     if (!req.isAuthenticated()) {
