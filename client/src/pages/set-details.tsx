@@ -12,6 +12,7 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { AreaChart, LineChart, BarChart, XAxis, YAxis, Area, Line, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Legend, Bar } from 'recharts';
 import MarketAnalytics from "@/components/sets/MarketAnalytics";
+import { LegoLoadingAnimation } from "@/components/lego-loading-animation";
 
 import {
   ArrowLeft,
@@ -1266,49 +1267,19 @@ function SetDetailsLoading() {
           Back to Collection
         </Button>
       </div>
-
-      <div className="bg-white rounded-lg shadow-sm mb-6">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6">
-          <div className="flex items-center justify-center p-6">
-            <Skeleton className="w-full h-80 rounded-lg" />
-          </div>
-
-          <div className="flex flex-col">
-            <Skeleton className="h-8 w-3/4 mb-4" />
-
-            <div className="flex flex-wrap items-center gap-2 mb-3">
-              <Skeleton className="h-6 w-24" />
-              <Skeleton className="h-6 w-24" />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 mb-6">
-              <div className="flex flex-col">
-                <Skeleton className="h-4 w-24 mb-2" />
-                <Skeleton className="h-6 w-20" />
-              </div>
-              <div className="flex flex-col">
-                <Skeleton className="h-4 w-24 mb-2" />
-                <Skeleton className="h-6 w-20" />
-              </div>
-              <div className="flex flex-col">
-                <Skeleton className="h-4 w-24 mb-2" />
-                <Skeleton className="h-6 w-20" />
-              </div>
-              <div className="flex flex-col">
-                <Skeleton className="h-4 w-24 mb-2" />
-                <Skeleton className="h-6 w-20" />
-              </div>
-            </div>
-
-            <div className="flex space-x-4 mt-auto">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-            </div>
-          </div>
+      
+      <div className="bg-white rounded-lg shadow-sm mb-6 py-12">
+        <div className="flex flex-col items-center justify-center">
+          <LegoLoadingAnimation 
+            size="lg"
+            text="Assembling set details..."
+          />
+          <p className="text-neutral-500 mt-8 text-center max-w-md">
+            Loading LEGO set information, pricing data, and marketplace listings.
+          </p>
         </div>
       </div>
-
-      {/* Tabs skeleton */}
+      
       <div className="bg-white rounded-lg shadow-sm">
         <div className="border-b px-6 py-3 flex space-x-6">
           <Skeleton className="h-6 w-20" />
@@ -1318,10 +1289,11 @@ function SetDetailsLoading() {
           <Skeleton className="h-6 w-20" />
         </div>
         <div className="p-6">
-          <Skeleton className="h-64 w-full mb-6" />
-          <div className="grid md:grid-cols-3 gap-6">
-            <Skeleton className="h-40 w-full col-span-2" />
-            <Skeleton className="h-40 w-full" />
+          <div className="flex items-center justify-center py-12">
+            <LegoLoadingAnimation 
+              size="md"
+              text="Loading set components..."
+            />
           </div>
         </div>
       </div>
