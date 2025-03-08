@@ -410,53 +410,93 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Search local database first
       const sets = await storage.searchLegoSets(query);
       
-      // If we don't have many results, augment with Rebrickable API
-      let rebrickableSets: any[] = [];
-      if (sets.length < 5) {
-        try {
-          const rebrickableResults = await rebrickableApi.searchSets(query);
-          rebrickableSets = await Promise.all(rebrickableResults.results.slice(0, 15).map(async (set: rebrickableApi.RebrickableSet) => {
-            const existingSet = await storage.getLegoSetByNumber(set.set_num);
-            if (existingSet) {
-              // If we already have this set, skip it to avoid duplicates
-              return null;
-            }
+      // Search from multiple sources in parallel
+      const [rebrickableResults, brickEconomyResults] = await Promise.all([
+        // Try to get results from Rebrickable API
+        sets.length < 5 ? (async () => {
+          try {
+            const apiResults = await rebrickableApi.searchSets(query);
+            return Promise.all(apiResults.results.slice(0, 15).map(async (set: rebrickableApi.RebrickableSet) => {
+              const existingSet = await storage.getLegoSetByNumber(set.set_num);
+              if (existingSet) {
+                // If we already have this set, skip it to avoid duplicates
+                return null;
+              }
+              
+              const theme = await rebrickableApi.getThemeById(set.theme_id);
+              const themeName = theme?.name || 'Other';
+              const isRetired = new Date().getFullYear() - set.year > 2;
+              
+              return {
+                id: 0, // Placeholder
+                setNumber: set.set_num,
+                name: set.name,
+                theme: themeName,
+                releaseYear: set.year || new Date().getFullYear(),
+                pieceCount: set.num_parts || 0,
+                retailPrice: estimateRetailPrice(set.num_parts || 0),
+                currentValue: estimateCurrentValue(set.num_parts || 0, set.year || new Date().getFullYear(), isRetired, 'New', { isSealed: true }),
+                imageUrl: set.set_img_url || `https://img.bricklink.com/ItemImage/SN/0/${set.set_num.split('-')[0]}.png`,
+                isRetired: isRetired,
+                source: 'rebrickable' // Mark as external
+              };
+            }));
+          } catch (error) {
+            console.error('Error searching Rebrickable API:', error);
+            return [];
+          }
+        })() : Promise.resolve([]),
+        
+        // Try to get results from Brick Economy API
+        sets.length < 5 ? (async () => {
+          try {
+            // Using our custom Brick Economy API
+            const apiResults = await brickEconomyApi.searchSets(query, 15);
             
-            const theme = await rebrickableApi.getThemeById(set.theme_id);
-            const themeName = theme?.name || 'Other';
-            const isRetired = new Date().getFullYear() - set.year > 2;
-            
-            return {
+            // Map the results to match our schema
+            return apiResults.map(set => ({
               id: 0, // Placeholder
-              setNumber: set.set_num,
+              setNumber: set.setNumber,
               name: set.name,
-              theme: themeName,
-              releaseYear: set.year || new Date().getFullYear(),
-              pieceCount: set.num_parts || 0,
-              retailPrice: estimateRetailPrice(set.num_parts || 0),
-              currentValue: estimateCurrentValue(set.num_parts || 0, set.year || new Date().getFullYear(), isRetired, 'New', { isSealed: true }),
-              imageUrl: set.set_img_url || `https://img.bricklink.com/ItemImage/SN/0/${set.set_num.split('-')[0]}.png`,
-              isRetired: isRetired,
-              source: 'rebrickable' // Mark as external
-            };
-          }));
-        } catch (error) {
-          console.error('Error searching Rebrickable API:', error);
-        }
-      }
+              theme: set.theme || 'Unknown',
+              releaseYear: set.releaseYear || new Date().getFullYear(),
+              pieceCount: set.partCount || 0,
+              retailPrice: set.retailPrice || estimateRetailPrice(set.partCount || 0),
+              currentValue: set.currentValue || 0,
+              imageUrl: `https://img.bricklink.com/ItemImage/SN/0/${set.setNumber.split('-')[0]}.png`,
+              isRetired: set.isRetired || false,
+              source: 'brickeconomy' // Mark as external
+            }));
+          } catch (error) {
+            console.error('Error searching Brick Economy API:', error);
+            return [];
+          }
+        })() : Promise.resolve([])
+      ]);
       
       // Combine results, filter out null values (duplicates)
       const allSets = [
         ...sets.map(set => ({ ...set, source: 'local' })),
-        ...rebrickableSets.filter(set => set !== null) 
+        ...rebrickableResults.filter(set => set !== null),
+        ...brickEconomyResults.filter(set => set !== null)
       ];
       
-      // No need for additional filtering here as the rebrickableApi module now handles 
-  // the filtering of merchandise vs. building sets
-      const filteredSets = allSets;
+      // Remove duplicate sets based on set number
+      const uniqueSets = allSets.reduce((acc: any[], set) => {
+        const existingSet = acc.find(s => s.setNumber === set.setNumber);
+        if (!existingSet) {
+          acc.push(set);
+        } else if (existingSet.source === 'rebrickable' && set.source === 'brickeconomy') {
+          // Prefer Brick Economy data for pricing but keep Rebrickable data for other fields
+          existingSet.currentValue = set.currentValue;
+          existingSet.retailPrice = set.retailPrice || existingSet.retailPrice;
+          existingSet.isRetired = set.isRetired || existingSet.isRetired;
+        }
+        return acc;
+      }, []);
       
       // Sort by relevance (exact matches first, building sets next, then by piece count)
-      const sortedResults = filteredSets.sort((a, b) => {
+      const sortedResults = uniqueSets.sort((a, b) => {
         // Exact matches first
         const aExact = a.name.toLowerCase() === query.toLowerCase() || a.setNumber === query;
         const bExact = b.name.toLowerCase() === query.toLowerCase() || b.setNumber === query;
@@ -470,8 +510,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Star Wars sets first (if searching for Star Wars)
         if (query.toLowerCase().includes('star wars')) {
-          const aIsStarWars = a.theme.toLowerCase().includes('star wars');
-          const bIsStarWars = b.theme.toLowerCase().includes('star wars');
+          const aIsStarWars = a.theme?.toLowerCase().includes('star wars');
+          const bIsStarWars = b.theme?.toLowerCase().includes('star wars');
           
           if (aIsStarWars && !bIsStarWars) return -1;
           if (!aIsStarWars && bIsStarWars) return 1;
