@@ -1,0 +1,132 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "75318-1",
+    "name": "The Child",
+    "theme": "Star Wars",
+    "subtheme": "The Mandalorian",
+    "year": 2020,
+    "pieces_count": 1073,
+    "minifigs_count": 1,
+    "minifigs": [
+      "sw1113"
+    ],
+    "availability": "retail",
+    "retail_price_us": 89.99,
+    "retail_price_uk": 79.99,
+    "retail_price_ca": 109.99,
+    "retail_price_eu": 89.99,
+    "retail_price_au": 129.99,
+    "ean": "5702016928570",
+    "upc": "673419342131",
+    "released_date": "2020-09-23",
+    "retired_date": "2023-12-31",
+    "current_value_new": 80.78,
+    "current_value_used": 39.95,
+    "current_value_used_low": 35.82,
+    "current_value_used_high": 47.94,
+    "forecast_value_new_2_years": 87.16,
+    "forecast_value_new_5_years": 96.58,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 80.78
+      },
+      {
+        "date": "2025-02-15",
+        "value": 79.96
+      },
+      {
+        "date": "2025-02-03",
+        "value": 77.55
+      },
+      {
+        "date": "2025-01-15",
+        "value": 76.16
+      },
+      {
+        "date": "2025-01-01",
+        "value": 79.96
+      },
+      {
+        "date": "2024-12-15",
+        "value": 83.43
+      },
+      {
+        "date": "2024-12-02",
+        "value": 86.17
+      },
+      {
+        "date": "2024-11-15",
+        "value": 82.95
+      },
+      {
+        "date": "2024-11-01",
+        "value": 82.5
+      },
+      {
+        "date": "2024-10-14",
+        "value": 81.93
+      },
+      {
+        "date": "2024-09-27",
+        "value": 82.97
+      },
+      {
+        "date": "2024-09-15",
+        "value": 83.08
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-10-15",
+        "value": 39.95
+      },
+      {
+        "date": "2024-09-28",
+        "value": 40.26
+      },
+      {
+        "date": "2024-09-16",
+        "value": 41.94
+      },
+      {
+        "date": "2024-09-02",
+        "value": 43.24
+      },
+      {
+        "date": "2024-08-17",
+        "value": 42.08
+      },
+      {
+        "date": "2024-08-03",
+        "value": 42.26
+      },
+      {
+        "date": "2024-07-17",
+        "value": 44.37
+      },
+      {
+        "date": "2024-07-04",
+        "value": 46.46
+      },
+      {
+        "date": "2024-06-19",
+        "value": 47.64
+      },
+      {
+        "date": "2024-06-02",
+        "value": 47.69
+      },
+      {
+        "date": "2024-05-03",
+        "value": 46.84
+      },
+      {
+        "date": "2024-04-27",
+        "value": 47.17
+      }
+    ],
+    "currency": "USD"
+  }
+}

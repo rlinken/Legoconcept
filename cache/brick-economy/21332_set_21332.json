@@ -1,0 +1,77 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "21332-1",
+    "name": "The Globe",
+    "theme": "Ideas",
+    "year": 2022,
+    "pieces_count": 2585,
+    "availability": "retaillimited",
+    "retail_price_us": 229.99,
+    "retail_price_uk": 199.99,
+    "retail_price_ca": 289.99,
+    "retail_price_eu": 229.99,
+    "retail_price_au": 319.99,
+    "ean": "5702017153742",
+    "upc": "673419357623",
+    "released_date": "2022-02-01",
+    "retired_date": "2024-11-24",
+    "current_value_new": 320,
+    "current_value_used": 265.6,
+    "current_value_used_low": 260.55,
+    "current_value_used_high": 295.61,
+    "forecast_value_new_2_years": 362.96,
+    "forecast_value_new_5_years": 426.39,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 320
+      },
+      {
+        "date": "2025-02-15",
+        "value": 327.85
+      },
+      {
+        "date": "2025-02-03",
+        "value": 270.13
+      },
+      {
+        "date": "2025-01-15",
+        "value": 302.04
+      },
+      {
+        "date": "2025-01-01",
+        "value": 288.33
+      },
+      {
+        "date": "2024-12-15",
+        "value": 275.04
+      },
+      {
+        "date": "2024-11-15",
+        "value": 210
+      },
+      {
+        "date": "2024-11-01",
+        "value": 218.11
+      },
+      {
+        "date": "2024-10-14",
+        "value": 224.43
+      },
+      {
+        "date": "2024-09-14",
+        "value": 241.5
+      },
+      {
+        "date": "2024-08-30",
+        "value": 231.58
+      },
+      {
+        "date": "2024-08-15",
+        "value": 220.85
+      }
+    ],
+    "currency": "USD"
+  }
+}

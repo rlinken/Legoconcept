@@ -1,0 +1,135 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "75181-1",
+    "name": "Y-wing Starfighter",
+    "theme": "Star Wars",
+    "subtheme": "Ultimate Collector Series",
+    "year": 2018,
+    "pieces_count": 1967,
+    "minifigs_count": 2,
+    "minifigs": [
+      "sw0932",
+      "sw0933"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 199.99,
+    "retail_price_uk": 169.99,
+    "retail_price_ca": 249.99,
+    "retail_price_eu": 199.99,
+    "retail_price_au": 299.99,
+    "ean": "5702016109665",
+    "upc": "673419306331",
+    "released_date": "2018-05-05",
+    "retired_date": "2019-11-24",
+    "current_value_new": 498,
+    "current_value_used": 363.2,
+    "current_value_used_low": 339.83,
+    "current_value_used_high": 435.84,
+    "forecast_value_new_2_years": 589.77,
+    "forecast_value_new_5_years": 694.95,
+    "rolling_growth_lastyear": 4.25,
+    "rolling_growth_12months": 0.93,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 498
+      },
+      {
+        "date": "2025-02-15",
+        "value": 482.11
+      },
+      {
+        "date": "2025-02-03",
+        "value": 449.84
+      },
+      {
+        "date": "2025-01-15",
+        "value": 430.86
+      },
+      {
+        "date": "2025-01-01",
+        "value": 435.84
+      },
+      {
+        "date": "2024-12-15",
+        "value": 451.63
+      },
+      {
+        "date": "2024-12-02",
+        "value": 447.99
+      },
+      {
+        "date": "2024-11-16",
+        "value": 437.9
+      },
+      {
+        "date": "2024-11-02",
+        "value": 438.86
+      },
+      {
+        "date": "2024-10-14",
+        "value": 443.63
+      },
+      {
+        "date": "2024-09-15",
+        "value": 442.58
+      },
+      {
+        "date": "2024-08-31",
+        "value": 448.42
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-09-28",
+        "value": 363.2
+      },
+      {
+        "date": "2024-09-16",
+        "value": 361.86
+      },
+      {
+        "date": "2024-09-02",
+        "value": 360
+      },
+      {
+        "date": "2024-08-17",
+        "value": 360.14
+      },
+      {
+        "date": "2024-08-03",
+        "value": 360.3
+      },
+      {
+        "date": "2024-07-17",
+        "value": 365.67
+      },
+      {
+        "date": "2024-07-04",
+        "value": 366.18
+      },
+      {
+        "date": "2024-06-03",
+        "value": 366.72
+      },
+      {
+        "date": "2024-05-17",
+        "value": 365.23
+      },
+      {
+        "date": "2024-05-03",
+        "value": 364.33
+      },
+      {
+        "date": "2024-04-27",
+        "value": 366.13
+      },
+      {
+        "date": "2024-03-28",
+        "value": 365.86
+      }
+    ],
+    "currency": "USD"
+  }
+}

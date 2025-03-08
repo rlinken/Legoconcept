@@ -1,0 +1,136 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "21325-1",
+    "name": "Medieval Blacksmith",
+    "theme": "Ideas",
+    "year": 2021,
+    "pieces_count": 2164,
+    "minifigs_count": 4,
+    "minifigs": [
+      "idea082",
+      "idea083",
+      "idea084",
+      "idea085"
+    ],
+    "availability": "retaillimited",
+    "retail_price_us": 179.99,
+    "retail_price_uk": 159.99,
+    "retail_price_ca": 229.99,
+    "retail_price_eu": 179.99,
+    "retail_price_au": 279.99,
+    "ean": "5702016911985",
+    "upc": "673419339377",
+    "released_date": "2021-02-02",
+    "retired_date": "2023-12-20",
+    "current_value_new": 189.99,
+    "current_value_used": 185.11,
+    "current_value_used_low": 166.76,
+    "current_value_used_high": 222.13,
+    "forecast_value_new_2_years": 214.12,
+    "forecast_value_new_5_years": 249.74,
+    "rolling_growth_lastyear": 3.13,
+    "rolling_growth_12months": 2.12,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 189.99
+      },
+      {
+        "date": "2025-02-15",
+        "value": 187.59
+      },
+      {
+        "date": "2025-02-03",
+        "value": 189.62
+      },
+      {
+        "date": "2025-01-15",
+        "value": 189.6
+      },
+      {
+        "date": "2025-01-01",
+        "value": 187.45
+      },
+      {
+        "date": "2024-12-15",
+        "value": 188.24
+      },
+      {
+        "date": "2024-12-02",
+        "value": 199
+      },
+      {
+        "date": "2024-11-15",
+        "value": 191.91
+      },
+      {
+        "date": "2024-11-01",
+        "value": 189.91
+      },
+      {
+        "date": "2024-10-14",
+        "value": 189.99
+      },
+      {
+        "date": "2024-09-27",
+        "value": 189.96
+      },
+      {
+        "date": "2024-09-14",
+        "value": 189.99
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-10-15",
+        "value": 185.11
+      },
+      {
+        "date": "2024-09-28",
+        "value": 183.79
+      },
+      {
+        "date": "2024-09-16",
+        "value": 180.14
+      },
+      {
+        "date": "2024-09-02",
+        "value": 182.93
+      },
+      {
+        "date": "2024-08-17",
+        "value": 183.74
+      },
+      {
+        "date": "2024-07-04",
+        "value": 178.81
+      },
+      {
+        "date": "2024-06-19",
+        "value": 169.97
+      },
+      {
+        "date": "2024-06-02",
+        "value": 174.39
+      },
+      {
+        "date": "2024-05-17",
+        "value": 172.56
+      },
+      {
+        "date": "2024-05-03",
+        "value": 170.78
+      },
+      {
+        "date": "2024-04-27",
+        "value": 174.08
+      },
+      {
+        "date": "2024-02-29",
+        "value": 185.82
+      }
+    ],
+    "currency": "USD"
+  }
+}

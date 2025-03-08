@@ -1,0 +1,92 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "76389-1",
+    "name": "Hogwarts Chamber of Secrets",
+    "theme": "Harry Potter",
+    "subtheme": "Chamber of Secrets",
+    "year": 2021,
+    "pieces_count": 1176,
+    "minifigs_count": 10,
+    "minifigs": [
+      "hp303",
+      "hp304",
+      "hp305",
+      "hp306",
+      "hp307",
+      "hp308",
+      "hp309",
+      "hp310",
+      "hp311",
+      "hp312",
+      "hp314"
+    ],
+    "availability": "retail",
+    "retail_price_us": 149.99,
+    "retail_price_uk": 129.99,
+    "retail_price_ca": 199.99,
+    "retail_price_eu": 149.99,
+    "retail_price_au": 229.99,
+    "ean": "5702016913583",
+    "upc": "673419347273",
+    "released_date": "2021-06-01",
+    "retired_date": "2024-12-10",
+    "current_value_new": 159.99,
+    "current_value_used": 132.79,
+    "current_value_used_low": 130.27,
+    "current_value_used_high": 147.8,
+    "forecast_value_new_2_years": 177.57,
+    "forecast_value_new_5_years": 203.52,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 159.99
+      },
+      {
+        "date": "2025-02-15",
+        "value": 169.71
+      },
+      {
+        "date": "2025-02-03",
+        "value": 166.9
+      },
+      {
+        "date": "2025-01-24",
+        "value": 150.06
+      },
+      {
+        "date": "2025-01-01",
+        "value": 150
+      },
+      {
+        "date": "2024-12-01",
+        "value": 135.85
+      },
+      {
+        "date": "2024-11-15",
+        "value": 124.98
+      },
+      {
+        "date": "2024-11-01",
+        "value": 125
+      },
+      {
+        "date": "2024-10-14",
+        "value": 126.53
+      },
+      {
+        "date": "2024-09-27",
+        "value": 122
+      },
+      {
+        "date": "2024-09-14",
+        "value": 121.77
+      },
+      {
+        "date": "2024-08-30",
+        "value": 122
+      }
+    ],
+    "currency": "USD"
+  }
+}

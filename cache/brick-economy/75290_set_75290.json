@@ -1,0 +1,100 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "75290-1",
+    "name": "Mos Eisley Cantina",
+    "theme": "Star Wars",
+    "subtheme": "Master Builder Series",
+    "year": 2020,
+    "pieces_count": 3187,
+    "minifigs_count": 21,
+    "minifigs": [
+      "sw0532",
+      "sw0554",
+      "sw0700",
+      "sw0771",
+      "sw0778",
+      "sw0893",
+      "sw0897",
+      "sw0898",
+      "sw1046",
+      "sw1085",
+      "sw1124",
+      "sw1125",
+      "sw1126",
+      "sw1127",
+      "sw1128",
+      "sw1129",
+      "sw1130",
+      "sw1131",
+      "sw1132"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 399.99,
+    "retail_price_uk": 344.99,
+    "retail_price_ca": 499.99,
+    "retail_price_eu": 399.99,
+    "retail_price_au": 599.99,
+    "ean": "5702016663495",
+    "upc": "673419321433",
+    "released_date": "2020-09-16",
+    "retired_date": "2024-10-15",
+    "current_value_new": 428.88,
+    "current_value_used": 355.97,
+    "current_value_used_low": 339.14,
+    "current_value_used_high": 384.78,
+    "forecast_value_new_2_years": 533.2,
+    "forecast_value_new_5_years": 644.16,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 428.88
+      },
+      {
+        "date": "2025-02-15",
+        "value": 425.59
+      },
+      {
+        "date": "2025-02-03",
+        "value": 417.2
+      },
+      {
+        "date": "2025-01-15",
+        "value": 408.17
+      },
+      {
+        "date": "2025-01-01",
+        "value": 409.23
+      },
+      {
+        "date": "2024-12-15",
+        "value": 416.52
+      },
+      {
+        "date": "2024-11-15",
+        "value": 407.29
+      },
+      {
+        "date": "2024-11-01",
+        "value": 399.99
+      },
+      {
+        "date": "2024-10-14",
+        "value": 394.6
+      },
+      {
+        "date": "2024-09-27",
+        "value": 399.97
+      },
+      {
+        "date": "2024-09-15",
+        "value": 399.95
+      },
+      {
+        "date": "2024-08-31",
+        "value": 399.98
+      }
+    ],
+    "currency": "USD"
+  }
+}

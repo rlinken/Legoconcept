@@ -1,0 +1,19 @@
+[
+  {
+    "setNumber": "21325-1",
+    "name": "Medieval Blacksmith",
+    "currentValue": 189.99,
+    "retailPrice": 179.99,
+    "minMarketPrice": null,
+    "maxMarketPrice": null,
+    "lastUpdated": "2025-03-08T08:07:26.131Z",
+    "salesVelocity": null,
+    "isRetired": true,
+    "releaseYear": 2021,
+    "valueChangePercent30Days": null,
+    "valueChangePercent90Days": null,
+    "retailValue": 179.99,
+    "partCount": 2164,
+    "theme": "Ideas"
+  }
+]

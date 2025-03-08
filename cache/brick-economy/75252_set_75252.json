@@ -1,0 +1,135 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "75252-1",
+    "name": "Imperial Star Destroyer",
+    "theme": "Star Wars",
+    "subtheme": "Ultimate Collector Series",
+    "year": 2019,
+    "pieces_count": 4784,
+    "minifigs_count": 2,
+    "minifigs": [
+      "sw1043",
+      "sw1044"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 699.99,
+    "retail_price_uk": 649.99,
+    "retail_price_ca": 849.99,
+    "retail_price_eu": 699.99,
+    "retail_price_au": 1099.99,
+    "ean": "5702016371116",
+    "upc": "673419304245",
+    "released_date": "2019-10-01",
+    "retired_date": "2022-12-17",
+    "current_value_new": 1162.79,
+    "current_value_used": 799,
+    "current_value_used_low": 732.8,
+    "current_value_used_high": 958.8,
+    "forecast_value_new_2_years": 1273.96,
+    "forecast_value_new_5_years": 1565.14,
+    "rolling_growth_lastyear": 3.61,
+    "rolling_growth_12months": 3.24,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 1162.79
+      },
+      {
+        "date": "2025-02-15",
+        "value": 1155.57
+      },
+      {
+        "date": "2025-02-03",
+        "value": 1035.36
+      },
+      {
+        "date": "2025-01-15",
+        "value": 987.14
+      },
+      {
+        "date": "2025-01-01",
+        "value": 990.38
+      },
+      {
+        "date": "2024-12-15",
+        "value": 1006.6
+      },
+      {
+        "date": "2024-12-02",
+        "value": 991.13
+      },
+      {
+        "date": "2024-11-16",
+        "value": 1007.12
+      },
+      {
+        "date": "2024-11-02",
+        "value": 1011.69
+      },
+      {
+        "date": "2024-10-14",
+        "value": 1009.15
+      },
+      {
+        "date": "2024-09-27",
+        "value": 1027.61
+      },
+      {
+        "date": "2024-08-31",
+        "value": 1045.97
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-10-16",
+        "value": 799
+      },
+      {
+        "date": "2024-09-28",
+        "value": 799.46
+      },
+      {
+        "date": "2024-09-02",
+        "value": 794.2
+      },
+      {
+        "date": "2024-08-17",
+        "value": 799
+      },
+      {
+        "date": "2024-08-03",
+        "value": 783.53
+      },
+      {
+        "date": "2024-07-17",
+        "value": 799
+      },
+      {
+        "date": "2024-07-04",
+        "value": 815
+      },
+      {
+        "date": "2024-06-19",
+        "value": 847.6
+      },
+      {
+        "date": "2024-06-02",
+        "value": 849.97
+      },
+      {
+        "date": "2024-04-13",
+        "value": 850
+      },
+      {
+        "date": "2024-03-28",
+        "value": 849.97
+      },
+      {
+        "date": "2024-03-11",
+        "value": 849.95
+      }
+    ],
+    "currency": "USD"
+  }
+}

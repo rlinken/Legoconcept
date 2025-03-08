@@ -1,0 +1,140 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "75292-1",
+    "name": "The Razor Crest",
+    "theme": "Star Wars",
+    "subtheme": "The Mandalorian",
+    "year": 2020,
+    "pieces_count": 1023,
+    "minifigs_count": 5,
+    "minifigs": [
+      "sw1057",
+      "sw1113",
+      "sw1114",
+      "sw1115",
+      "sw1116",
+      "sw1122s",
+      "sw1123s"
+    ],
+    "availability": "retail",
+    "retail_price_us": 139.99,
+    "retail_price_uk": 119.99,
+    "retail_price_ca": 179.99,
+    "retail_price_eu": 139.99,
+    "retail_price_au": 199.99,
+    "ean": "5702016683325",
+    "upc": "673419334648",
+    "released_date": "2020-09-01",
+    "retired_date": "2023-11-20",
+    "current_value_new": 143.56,
+    "current_value_used": 106.72,
+    "current_value_used_low": 94.51,
+    "current_value_used_high": 128.07,
+    "forecast_value_new_2_years": 156.07,
+    "forecast_value_new_5_years": 174.53,
+    "rolling_growth_lastyear": 2.1,
+    "rolling_growth_12months": 2.6,
+    "price_events_new": [
+      {
+        "date": "2025-02-15",
+        "value": 143.56
+      },
+      {
+        "date": "2025-02-03",
+        "value": 129.99
+      },
+      {
+        "date": "2025-01-15",
+        "value": 130
+      },
+      {
+        "date": "2025-01-01",
+        "value": 131.06
+      },
+      {
+        "date": "2024-12-15",
+        "value": 136.06
+      },
+      {
+        "date": "2024-12-02",
+        "value": 126.07
+      },
+      {
+        "date": "2024-11-16",
+        "value": 121.07
+      },
+      {
+        "date": "2024-11-02",
+        "value": 121.55
+      },
+      {
+        "date": "2024-10-14",
+        "value": 131.04
+      },
+      {
+        "date": "2024-09-27",
+        "value": 128.42
+      },
+      {
+        "date": "2024-09-15",
+        "value": 132.12
+      },
+      {
+        "date": "2024-08-31",
+        "value": 140.64
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-10-16",
+        "value": 106.72
+      },
+      {
+        "date": "2024-09-16",
+        "value": 111
+      },
+      {
+        "date": "2024-09-02",
+        "value": 115.08
+      },
+      {
+        "date": "2024-08-17",
+        "value": 114.14
+      },
+      {
+        "date": "2024-08-03",
+        "value": 114.01
+      },
+      {
+        "date": "2024-07-17",
+        "value": 112.17
+      },
+      {
+        "date": "2024-07-04",
+        "value": 107.33
+      },
+      {
+        "date": "2024-06-19",
+        "value": 111.13
+      },
+      {
+        "date": "2024-06-02",
+        "value": 113.31
+      },
+      {
+        "date": "2024-05-17",
+        "value": 117
+      },
+      {
+        "date": "2024-05-03",
+        "value": 123.28
+      },
+      {
+        "date": "2024-04-27",
+        "value": 135.07
+      }
+    ],
+    "currency": "USD"
+  }
+}

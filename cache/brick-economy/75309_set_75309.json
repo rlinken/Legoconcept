@@ -1,0 +1,135 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "75309-1",
+    "name": "Republic Gunship",
+    "theme": "Star Wars",
+    "subtheme": "Ultimate Collector Series",
+    "year": 2021,
+    "pieces_count": 3292,
+    "minifigs_count": 2,
+    "minifigs": [
+      "sw1146",
+      "sw1165"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 399.99,
+    "retail_price_uk": 344.99,
+    "retail_price_ca": 499.99,
+    "retail_price_eu": 399.99,
+    "retail_price_au": 579.99,
+    "ean": "5702016914573",
+    "upc": "673419340144",
+    "released_date": "2021-08-01",
+    "retired_date": "2023-11-07",
+    "current_value_new": 451.47,
+    "current_value_used": 349.99,
+    "current_value_used_low": 300.45,
+    "current_value_used_high": 419.99,
+    "forecast_value_new_2_years": 509.29,
+    "forecast_value_new_5_years": 594.65,
+    "rolling_growth_lastyear": 2.3,
+    "rolling_growth_12months": 1.5,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 451.47
+      },
+      {
+        "date": "2025-02-15",
+        "value": 485.56
+      },
+      {
+        "date": "2025-02-03",
+        "value": 436.49
+      },
+      {
+        "date": "2025-01-15",
+        "value": 407.53
+      },
+      {
+        "date": "2025-01-01",
+        "value": 407.71
+      },
+      {
+        "date": "2024-12-15",
+        "value": 415.7
+      },
+      {
+        "date": "2024-12-01",
+        "value": 409.96
+      },
+      {
+        "date": "2024-11-15",
+        "value": 426.13
+      },
+      {
+        "date": "2024-11-01",
+        "value": 433.75
+      },
+      {
+        "date": "2024-09-27",
+        "value": 419.25
+      },
+      {
+        "date": "2024-09-14",
+        "value": 432.13
+      },
+      {
+        "date": "2024-08-30",
+        "value": 431.83
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-09-28",
+        "value": 349.99
+      },
+      {
+        "date": "2024-09-16",
+        "value": 333.56
+      },
+      {
+        "date": "2024-09-02",
+        "value": 330.84
+      },
+      {
+        "date": "2024-08-17",
+        "value": 329.65
+      },
+      {
+        "date": "2024-08-03",
+        "value": 326.53
+      },
+      {
+        "date": "2024-07-04",
+        "value": 326.4
+      },
+      {
+        "date": "2024-06-19",
+        "value": 327.3
+      },
+      {
+        "date": "2024-06-02",
+        "value": 325.71
+      },
+      {
+        "date": "2024-05-17",
+        "value": 326.52
+      },
+      {
+        "date": "2024-05-03",
+        "value": 328.71
+      },
+      {
+        "date": "2024-04-27",
+        "value": 330.45
+      },
+      {
+        "date": "2024-04-13",
+        "value": 340
+      }
+    ],
+    "currency": "USD"
+  }
+}

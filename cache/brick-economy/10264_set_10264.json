@@ -1,0 +1,89 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "10264-1",
+    "name": "Corner Garage",
+    "theme": "Icons",
+    "subtheme": "Modular Buildings",
+    "year": 2019,
+    "pieces_count": 2569,
+    "minifigs_count": 6,
+    "minifigs": [
+      "twn356",
+      "twn357",
+      "twn358",
+      "twn359",
+      "twn360",
+      "twn361"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 199.99,
+    "retail_price_uk": 159.99,
+    "retail_price_ca": 269.99,
+    "retail_price_eu": 179.99,
+    "retail_price_au": 299.99,
+    "ean": "5702016368253",
+    "upc": "673419302418",
+    "released_date": "2019-01-02",
+    "retired_date": "2021-12-15",
+    "current_value_new": 317.14,
+    "current_value_used": 241.87,
+    "current_value_used_low": 228.82,
+    "current_value_used_high": 290.24,
+    "forecast_value_new_2_years": 344.8,
+    "forecast_value_new_5_years": 419.59,
+    "rolling_growth_lastyear": 4.28,
+    "rolling_growth_12months": 1.75,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 317.14
+      },
+      {
+        "date": "2025-02-15",
+        "value": 332.63
+      },
+      {
+        "date": "2025-02-03",
+        "value": 263.83
+      },
+      {
+        "date": "2025-01-15",
+        "value": 231.38
+      },
+      {
+        "date": "2025-01-01",
+        "value": 250.54
+      },
+      {
+        "date": "2024-12-15",
+        "value": 241.31
+      },
+      {
+        "date": "2024-12-02",
+        "value": 246.07
+      },
+      {
+        "date": "2024-11-16",
+        "value": 243.47
+      },
+      {
+        "date": "2024-10-14",
+        "value": 246.27
+      },
+      {
+        "date": "2024-09-27",
+        "value": 242.11
+      },
+      {
+        "date": "2024-09-15",
+        "value": 241.23
+      },
+      {
+        "date": "2024-08-31",
+        "value": 240.27
+      }
+    ],
+    "currency": "USD"
+  }
+}

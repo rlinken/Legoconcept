@@ -359,11 +359,78 @@ export async function searchSets(query: string, limit: number = 20): Promise<Bri
       return [];
     }
     
-    // Since direct search endpoint is not returning JSON as expected, we'll use
-    // a predefined list of popular set numbers to get data for
-    // This is a temporary solution until we can figure out the correct search endpoint format
-
-    // Common LEGO Star Wars sets for our initial search capability
+    // Using the direct search endpoint
+    console.log(`Searching for sets matching "${query}"...`);
+    
+    // First try the cache
+    const cacheKey = `search_${query.toLowerCase().replace(/\s+/g, '_')}`;
+    const cacheFilePath = getCacheFilePath(cacheKey, '/search');
+    const cachedResults = getFromCache(cacheFilePath);
+    
+    if (cachedResults) {
+      console.log(`Found cached results for query "${query}"`);
+      return cachedResults;
+    }
+    
+    // Make a real API request to the search endpoint
+    try {
+      console.log(`Making search request to Brick Economy API for query "${query}"`);
+      
+      const response = await axios.get(`${API_BASE_URL}/search/sets`, {
+        params: {
+          query: query,
+          limit: limit
+        },
+        headers: {
+          'x-apikey': API_KEY,
+          'Accept': 'application/json'
+        },
+        timeout: 10000
+      });
+      
+      // Check if we have a valid response with data
+      if (response.data && response.data.data && Array.isArray(response.data.data)) {
+        console.log(`Found ${response.data.data.length} search results from API`);
+        
+        // Transform the API response to our schema
+        const transformedData = response.data.data.map((item: any) => {
+          return {
+            setNumber: item.number || '',
+            name: item.name || `Set ${item.number || ''}`,
+            currentValue: Number(item.current_value) || 0,
+            retailPrice: item.retail_price ? Number(item.retail_price) : null,
+            minMarketPrice: null,
+            maxMarketPrice: null,
+            lastUpdated: new Date().toISOString(),
+            salesVelocity: null,
+            isRetired: item.retired || false,
+            releaseYear: item.year ? Number(item.year) : null,
+            valueChangePercent30Days: null,
+            valueChangePercent90Days: null,
+            retailValue: item.retail_price ? Number(item.retail_price) : null,
+            partCount: item.pieces ? Number(item.pieces) : null,
+            theme: item.theme || null
+          };
+        });
+        
+        // Save to cache for future use
+        saveToCache(cacheFilePath, transformedData);
+        
+        return transformedData;
+      } else {
+        console.log('Search response did not contain expected data structure:', response.data);
+      }
+    } catch (apiError) {
+      console.error('Error making search API request:', apiError);
+      
+      // If API request fails, fall back to individual set lookups
+      console.log('Falling back to individual set lookups...');
+    }
+    
+    // Fallback: Try to find sets by checking individual set numbers
+    // This is less efficient but can work as a backup
+    
+    // Common LEGO Star Wars sets for our fallback search capability
     const popularSetNumbers = [
       '75192', // UCS Millennium Falcon
       '75252', // UCS Star Destroyer
@@ -375,7 +442,19 @@ export async function searchSets(query: string, limit: number = 20): Promise<Bri
       '75292', // The Mandalorian Bounty Hunter Transport
       '75318', // The Child (Baby Yoda)
       '75290', // Mos Eisley Cantina
+      '10305', // Lion Knights' Castle
+      '21332', // The Globe
+      '71043', // Hogwarts Castle
+      '10297', // Boutique Hotel
+      '21318', // Tree House
+      '76389', // Hogwarts Chamber of Secrets
+      '21325', // Medieval Blacksmith
+      '21327', // Typewriter
+      '10300', // Back to the Future Time Machine
+      '10264', // Corner Garage
     ];
+    
+    console.log('Using fallback search with popular set numbers');
     
     // Filter set numbers based on the search query
     const filteredSetNumbers = popularSetNumbers.filter(setNumber => {
@@ -384,8 +463,8 @@ export async function searchSets(query: string, limit: number = 20): Promise<Bri
       
       // If we can get a set's data, check if its name contains the query
       try {
-        const cacheFilePath = getCacheFilePath(setNumber, `/set/${setNumber}`);
-        const cachedData = getFromCache(cacheFilePath);
+        const setFilePath = getCacheFilePath(setNumber, `/set/${setNumber}`);
+        const cachedData = getFromCache(setFilePath);
         
         if (cachedData && cachedData.data && cachedData.data.name) {
           return cachedData.data.name.toLowerCase().includes(query.toLowerCase());
@@ -410,8 +489,16 @@ export async function searchSets(query: string, limit: number = 20): Promise<Bri
       })
     );
     
-    // Filter out nulls and return
-    return results.filter((item): item is BrickEconomySetData => item !== null);
+    // Filter out nulls and limit results
+    const fallbackResults = results
+      .filter((item): item is BrickEconomySetData => item !== null)
+      .filter(item => item.name.toLowerCase().includes(query.toLowerCase()))
+      .slice(0, limit);
+    
+    // Save these results to cache as well
+    saveToCache(cacheFilePath, fallbackResults);
+    
+    return fallbackResults;
   } catch (error) {
     console.error('Error searching sets on Brick Economy:', error);
     return [];

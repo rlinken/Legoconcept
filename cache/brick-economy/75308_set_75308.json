@@ -1,0 +1,81 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "75308-1",
+    "name": "R2-D2",
+    "theme": "Star Wars",
+    "year": 2021,
+    "pieces_count": 2314,
+    "minifigs_count": 1,
+    "minifigs": [
+      "sw1085"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 239.99,
+    "retail_price_uk": 209.99,
+    "retail_price_ca": 299.99,
+    "retail_price_eu": 239.99,
+    "retail_price_au": 329.99,
+    "ean": "5702016914191",
+    "upc": "673419340953",
+    "released_date": "2021-05-01",
+    "retired_date": "2025-01-15",
+    "current_value_new": 260.02,
+    "current_value_used": 215.82,
+    "current_value_used_low": 211.72,
+    "current_value_used_high": 240.2,
+    "forecast_value_new_2_years": 295.05,
+    "forecast_value_new_5_years": 346.78,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 260.02
+      },
+      {
+        "date": "2025-02-15",
+        "value": 255.19
+      },
+      {
+        "date": "2025-02-03",
+        "value": 256.57
+      },
+      {
+        "date": "2025-01-15",
+        "value": 224.76
+      },
+      {
+        "date": "2025-01-01",
+        "value": 229
+      },
+      {
+        "date": "2024-12-15",
+        "value": 223.27
+      },
+      {
+        "date": "2024-12-01",
+        "value": 227.4
+      },
+      {
+        "date": "2024-11-15",
+        "value": 200.64
+      },
+      {
+        "date": "2024-11-01",
+        "value": 207.35
+      },
+      {
+        "date": "2024-10-14",
+        "value": 200
+      },
+      {
+        "date": "2024-09-27",
+        "value": 199.63
+      },
+      {
+        "date": "2024-09-14",
+        "value": 199.41
+      }
+    ],
+    "currency": "USD"
+  }
+}

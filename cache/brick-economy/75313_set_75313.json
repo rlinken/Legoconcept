@@ -1,0 +1,90 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "75313-1",
+    "name": "AT-AT",
+    "theme": "Star Wars",
+    "subtheme": "Ultimate Collector Series",
+    "year": 2021,
+    "pieces_count": 6785,
+    "minifigs_count": 9,
+    "minifigs": [
+      "sw1104",
+      "sw1139",
+      "sw1175",
+      "sw1176",
+      "sw1177",
+      "sw1178",
+      "sw1179",
+      "sw1180",
+      "sw1181"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 849.99,
+    "retail_price_uk": 734.99,
+    "retail_price_ca": 1049.99,
+    "retail_price_eu": 849.99,
+    "retail_price_au": 1299.99,
+    "ean": "5702016913866",
+    "upc": "673419340618",
+    "released_date": "2021-11-26",
+    "retired_date": "2024-11-24",
+    "current_value_new": 1025.86,
+    "current_value_used": 851.46,
+    "current_value_used_low": 773.98,
+    "current_value_used_high": 878.13,
+    "forecast_value_new_2_years": 1165.26,
+    "forecast_value_new_5_years": 1371.06,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 1025.86
+      },
+      {
+        "date": "2025-02-15",
+        "value": 1119.67
+      },
+      {
+        "date": "2025-02-03",
+        "value": 974.01
+      },
+      {
+        "date": "2025-01-15",
+        "value": 973.27
+      },
+      {
+        "date": "2025-01-01",
+        "value": 957.5
+      },
+      {
+        "date": "2024-12-15",
+        "value": 950.57
+      },
+      {
+        "date": "2024-12-01",
+        "value": 919.29
+      },
+      {
+        "date": "2024-11-15",
+        "value": 849.21
+      },
+      {
+        "date": "2024-11-01",
+        "value": 800
+      },
+      {
+        "date": "2024-10-14",
+        "value": 864.93
+      },
+      {
+        "date": "2024-09-26",
+        "value": 849.99
+      },
+      {
+        "date": "2024-09-14",
+        "value": 969.48
+      }
+    ],
+    "currency": "USD"
+  }
+}

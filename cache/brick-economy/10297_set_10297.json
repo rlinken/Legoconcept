@@ -1,0 +1,33 @@
+{
+  "data": {
+    "set_number": "10297-1",
+    "name": "Boutique Hotel",
+    "theme": "Icons",
+    "subtheme": "Modular Buildings",
+    "year": 2022,
+    "pieces_count": 3066,
+    "minifigs_count": 7,
+    "minifigs": [
+      "twn417",
+      "twn418",
+      "twn419",
+      "twn420",
+      "twn421",
+      "twn422",
+      "twn423"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 229.99,
+    "retail_price_uk": 199.99,
+    "retail_price_ca": 289.99,
+    "retail_price_eu": 229.99,
+    "retail_price_au": 349.99,
+    "ean": "5702017151847",
+    "upc": "673419355148",
+    "released_date": "2022-01-01",
+    "current_value_new": 229.99,
+    "forecast_value_new_2_years": 241.89,
+    "forecast_value_new_5_years": 258.3,
+    "currency": "USD"
+  }
+}
