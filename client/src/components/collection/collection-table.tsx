@@ -51,9 +51,17 @@ export function CollectionTable({
     }
   });
   
+  // State for deletion confirmation dialog
+  const [idToDelete, setIdToDelete] = useState<number | null>(null);
+  
   const handleDelete = (id: number) => {
-    if (confirm("Are you sure you want to remove this set from your collection?")) {
-      deleteCollectionMutation.mutate(id);
+    setIdToDelete(id);
+  };
+  
+  const confirmDelete = () => {
+    if (idToDelete !== null) {
+      deleteCollectionMutation.mutate(idToDelete);
+      setIdToDelete(null);
     }
   };
   

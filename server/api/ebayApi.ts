@@ -172,7 +172,7 @@ export async function searchEbayItems(query: string, limit: number = 10, offset:
     // Make the API request with the OAuth token
     const response = await axios.get(url, {
       headers: {
-        'Authorization': `Bearer ${token}`,
+        'Authorization': token.startsWith('Bearer') ? token : `Bearer ${token}`,
         'Content-Type': 'application/json',
         'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US'
       }

@@ -102,7 +102,7 @@ async function apiRequest<T>(endpoint: string, params: Record<string, any> = {},
     const response = await axios.get(`${API_BASE_URL}${endpoint}`, {
       params,
       headers: {
-        'Authorization': `Bearer ${API_KEY}`,
+        'Authorization': API_KEY,
         'Accept': 'application/json'
       }
     });
