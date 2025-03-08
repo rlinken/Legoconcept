@@ -226,7 +226,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[500px] h-[90vh] flex flex-col p-0 w-[90vw] max-w-[95vw] overflow-hidden">
+      <DialogContent className="sm:max-w-[500px] flex flex-col p-0 w-[90vw] max-w-[95vw] h-auto max-h-[90vh] overflow-hidden">
         <DialogHeader className="p-6 pb-2">
           <DialogTitle>Add Set to Collection</DialogTitle>
           <DialogDescription>
@@ -234,7 +234,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
           </DialogDescription>
         </DialogHeader>
         
-        <div className="p-6 pt-2 overflow-y-auto flex-1 max-h-[calc(90vh-80px)]">
+        <div className="p-6 pt-2 overflow-y-auto flex-1">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               <div className="space-y-3">
@@ -268,7 +268,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
 
                   {/* Display search results with improved mobile accessibility */}
                   {searchTerm.length > 2 && !selectedSet && (
-                    <div className="mt-2 max-h-[50vh] overflow-y-auto border rounded-md absolute z-50 left-0 right-0 bg-white shadow-lg">
+                    <div className="mt-2 max-h-[250px] overflow-y-auto border rounded-md absolute z-50 left-0 right-0 bg-white shadow-lg">
                       {isSearching ? (
                         <div className="p-4 text-sm text-neutral-500 text-center">Searching...</div>
                       ) : searchResults.length === 0 ? (
@@ -288,12 +288,17 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                                       src={set.imageUrl}
                                       alt={set.name}
                                       className="w-full h-full object-cover rounded"
+                                      onError={(e) => {
+                                        const target = e.target as HTMLImageElement;
+                                        target.onerror = null; // Prevent infinite callback loop
+                                        target.src = "/static/default-lego-image.svg";
+                                      }}
                                     />
                                   </div>
                                   <div className="min-w-0 flex-1">
                                     <div className="font-medium text-sm truncate">{set.name}</div>
                                     <div className="text-xs text-neutral-500">
-                                      {set.setNumber} · {set.theme}
+                                      {set.setNumber} · {set.theme || "Various"}
                                     </div>
                                   </div>
                                 </div>
@@ -485,7 +490,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                             <SelectValue placeholder="Select condition" />
                           </SelectTrigger>
                         </FormControl>
-                        <SelectContent position="popper" sideOffset={4} className="z-[9999] max-w-[90vw] min-w-[50vw]" style={{maxHeight: '300px'}}>
+                        <SelectContent position="popper" sideOffset={4} className="z-[9999] w-full max-w-[90vw]" style={{maxHeight: '200px'}}>
                           <SelectItem value="New">New</SelectItem>
                           <SelectItem value="Used">Used</SelectItem>
                           <SelectItem value="Sealed">Sealed</SelectItem>
@@ -563,7 +568,7 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
                                   <SelectValue placeholder="Select box condition" />
                                 </SelectTrigger>
                               </FormControl>
-                              <SelectContent position="popper" sideOffset={4} className="z-[9999]" style={{maxHeight: '300px'}}>
+                              <SelectContent position="popper" sideOffset={4} className="z-[9999] w-full max-w-[90vw]" style={{maxHeight: '200px'}}>
                                 <SelectItem value="Excellent">Excellent</SelectItem>
                                 <SelectItem value="Good">Good</SelectItem>
                                 <SelectItem value="Fair">Fair</SelectItem>

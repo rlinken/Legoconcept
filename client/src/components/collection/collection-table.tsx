@@ -3,12 +3,23 @@ import { Badge } from "@/components/ui/badge";
 import { formatPrice, cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { CollectionItemWithDetails } from "@shared/schema";
-import { PencilLine, Eye, Trash2, DollarSign, BarChart, Calendar } from "lucide-react";
+import { PencilLine, Eye, Trash2, DollarSign, BarChart, Calendar, Loader2 } from "lucide-react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { useState } from "react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 interface CollectionTableProps {
   data: CollectionItemWithDetails[];
@@ -344,6 +355,28 @@ export function CollectionTable({
           </div>
         </div>
       )}
+      
+      {/* Delete Confirmation Dialog */}
+      <AlertDialog open={idToDelete !== null} onOpenChange={(open) => !open && setIdToDelete(null)}>
+        <AlertDialogContent className="max-w-[95vw] w-[400px]">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove Set</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to remove this set from your collection? 
+              This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={confirmDelete} className="bg-red-600 hover:bg-red-700">
+              {deleteCollectionMutation.isPending && (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              )}
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }
