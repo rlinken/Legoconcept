@@ -167,19 +167,19 @@ export default function SetDetails() {
       
       if (existingListing && existingListing.id) {
         // This is an update to an existing listing
-        const res = await apiRequest({
-          method: "PATCH",
-          url: `/api/marketplace/${existingListing.id}`,
+        const res = await apiRequest(
+          "PATCH",
+          `/api/marketplace/${existingListing.id}`,
           data
-        });
+        );
         return { updated: true, data: await res.json() };
       } else {
         // This is a new listing
-        const res = await apiRequest({
-          method: "POST",
-          url: "/api/marketplace",
+        const res = await apiRequest(
+          "POST",
+          "/api/marketplace",
           data
-        });
+        );
         return { updated: false, data: await res.json() };
       }
     },
@@ -263,10 +263,14 @@ export default function SetDetails() {
       const res = await apiRequest({
         method: "POST",
         url: "/api/watchlist",
-        data: { userId, setId }
+        data: { userId, setId },
+        headers: {
+          'Content-Type': 'application/json'
+        }
       });
       return await res.json();
     },
+    throwOnError: true,
     onSuccess: () => {
       // Invalidate both the specific watchlist item and the full watchlist queries
       queryClient.invalidateQueries({ queryKey: [`/api/watchlist/${userId}/${setId}`] });
@@ -292,9 +296,13 @@ export default function SetDetails() {
     mutationFn: async () => {
       await apiRequest({
         method: "DELETE",
-        url: `/api/watchlist/${userId}/${setId}`
+        url: `/api/watchlist/${userId}/${setId}`,
+        headers: {
+          'Content-Type': 'application/json'
+        }
       });
     },
+    throwOnError: true,
     onSuccess: () => {
       // Invalidate both the specific watchlist item and the full watchlist queries
       queryClient.invalidateQueries({ queryKey: [`/api/watchlist/${userId}/${setId}`] });
