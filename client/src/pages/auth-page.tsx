@@ -229,6 +229,16 @@ export default function AuthPage() {
 
   return (
     <div className="flex h-screen bg-gradient-to-br from-blue-50 via-gray-50 to-blue-100 bg-lego-pattern">
+      {/* Full-screen success animation */}
+      {authSuccess && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white bg-opacity-90">
+          <div className="text-center">
+            <LegoLoadingAnimation size="lg" text="Building your LEGO world..." />
+            <p className="mt-4 text-lg font-medium text-primary">Connecting to BrickTrax...</p>
+          </div>
+        </div>
+      )}
+      
       {/* Centered Form Section */}
       <div className="w-full mx-auto max-w-md flex flex-col items-center justify-center px-4 py-12">
         <div className="w-full bg-white p-8 rounded-lg shadow-md">
