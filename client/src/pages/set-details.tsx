@@ -5,6 +5,7 @@ import { apiRequest, queryClient } from "@/lib/queryClient";
 import { LegoSet, User, MarketListing, WatchlistItem, insertMarketListingSchema, MarketListingWithDetails, CollectionItemWithDetails } from "@shared/schema";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/use-auth";
+import { useIsMobile } from "@/hooks/use-mobile";
 import { formatPrice, formatGrowthPercentage, createLegoImageFallbackChain } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -98,6 +99,7 @@ export default function SetDetails() {
   // Get authenticated user from auth context
   const { user } = useAuth();
   const userId = user?.id;
+  const isMobile = useIsMobile();
   const [hasMinifigures, setHasMinifigures] = useState(false);
   // For parts filtering
   const [activePartsFilter, setActivePartsFilter] = useState('all');
@@ -181,6 +183,7 @@ export default function SetDetails() {
         return { updated: false, data: await res.json() };
       }
     },
+    throwOnError: true,
     onSuccess: (result) => {
       setShowListingDialog(false);
       form.reset();
@@ -700,11 +703,11 @@ export default function SetDetails() {
                         }}
                       >
                         <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
-                        Buy Now
+                        <span className="text-xs sm:text-sm">{isMobile ? "Buy" : "Buy Now"}</span>
                       </Button>
                       <Button className="flex-1 bg-green-600 hover:bg-green-700 text-white font-medium border-0" size="sm">
                         <Tag className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
-                        Bid
+                        <span className="text-xs sm:text-sm">Bid</span>
                       </Button>
                       
                       {/* Watchlist button as an icon only */}
