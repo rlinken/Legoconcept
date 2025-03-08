@@ -260,14 +260,11 @@ export default function SetDetails() {
   // Add to watchlist mutation
   const addToWatchlistMutation = useMutation({
     mutationFn: async () => {
-      const res = await apiRequest({
-        method: "POST",
-        url: "/api/watchlist",
-        data: { userId, setId },
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
+      const res = await apiRequest(
+        "POST",
+        "/api/watchlist",
+        { userId, setId }
+      );
       return await res.json();
     },
     throwOnError: true,
@@ -294,13 +291,10 @@ export default function SetDetails() {
   // Remove from watchlist mutation
   const removeFromWatchlistMutation = useMutation({
     mutationFn: async () => {
-      await apiRequest({
-        method: "DELETE",
-        url: `/api/watchlist/${userId}/${setId}`,
-        headers: {
-          'Content-Type': 'application/json'
-        }
-      });
+      await apiRequest(
+        "DELETE",
+        `/api/watchlist/${userId}/${setId}`
+      );
     },
     throwOnError: true,
     onSuccess: () => {
@@ -1175,10 +1169,10 @@ export default function SetDetails() {
                       );
                       if (userListing && userListing.id) {
                         // Call API to delete the listing
-                        apiRequest({
-                          method: "DELETE",
-                          url: `/api/marketplace/${userListing.id}`
-                        })
+                        apiRequest(
+                          "DELETE", 
+                          `/api/marketplace/${userListing.id}`
+                        )
                           .then(() => {
                             queryClient.invalidateQueries({ queryKey: [`/api/marketplace/set/${setId}`] });
                             queryClient.invalidateQueries({ queryKey: ["/api/marketplace"] });
