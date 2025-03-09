@@ -22,12 +22,12 @@ export async function apiRequest(
   const on401 = options?.on401 || "throw";
   
   // Add debug logging for authentication requests
-  if (url.includes('/api/login') || url.includes('/api/register')) {
+  if (url.includes('/api/login') || url.includes('/api/register') || url.includes('/api/user')) {
     console.log(`Making ${method} request to ${url}`);
   }
   
   try {
-    const res = await fetch(url, {
+    const init: RequestInit = {
       method,
       headers: {
         "Content-Type": "application/json",
@@ -36,36 +36,64 @@ export async function apiRequest(
         "Pragma": "no-cache"
       },
       body: data ? JSON.stringify(data) : undefined,
-      credentials: "include",
+      credentials: "include",  // Always include credentials for all requests
       cache: "no-store",
       mode: "same-origin"
-    });
-  
-    // Add response debugging for auth routes
-    if (url.includes('/api/login') || url.includes('/api/register')) {
-      console.log(`Auth response status: ${res.status}`);
+    };
+    
+    // Implement retry logic for authentication requests
+    let retries = 0;
+    const maxRetries = 3;
+    let res: Response;
+    
+    while (true) {
+      res = await fetch(url, init);
       
-      // If login was successful, log cookie presence
-      if (res.ok) {
-        console.log('Login successful:', res.status);
+      // Special debugging for auth-related routes
+      if (url.includes('/api/login') || url.includes('/api/register')) {
+        console.log(`Auth response status: ${res.status}`);
         
-        // Get the session cookie from document if available
-        const cookies = document.cookie;
-        if (cookies.includes('bricktrax_sid')) {
-          console.log('Session cookie is present after login');
-        } else {
-          console.warn('Session cookie not found after login');
+        // If login was successful, log cookie presence
+        if (res.ok) {
+          console.log('Login successful:', res.status);
+          
+          // Check for session cookie
+          const cookies = document.cookie;
+          if (cookies.includes('bricktrax_sid')) {
+            console.log('Session cookie found after login:', 
+              cookies.split(';').find(c => c.trim().startsWith('bricktrax_sid=')));
+          } else {
+            console.warn('Session cookie not found after login!');
+            
+            // Log all cookies for debugging
+            console.log('All cookies:', document.cookie);
+          }
+        }
+        
+        if (!res.ok) {
+          const contentType = res.headers.get('content-type');
+          if (contentType && contentType.includes('application/json')) {
+            const clonedRes = res.clone();
+            try {
+              const errorData = await clonedRes.json();
+              console.error('Auth error response:', errorData);
+            } catch (e) {
+              console.error('Failed to parse error response:', e);
+            }
+          }
         }
       }
       
-      if (!res.ok) {
-        const contentType = res.headers.get('content-type');
-        if (contentType && contentType.includes('application/json')) {
-          const clonedRes = res.clone();
-          const errorData = await clonedRes.json();
-          console.error('Auth error response:', errorData);
-        }
+      // If the request succeeded or we've reached max retries, break the loop
+      if (res.ok || retries >= maxRetries || res.status !== 503) {
+        break;
       }
+      
+      // Exponential backoff for retries
+      retries++;
+      const delay = Math.min(1000 * Math.pow(2, retries), 8000);
+      console.log(`Request to ${url} failed with status ${res.status}, retrying in ${delay}ms (${retries}/${maxRetries})`);
+      await new Promise(resolve => setTimeout(resolve, delay));
     }
   
     if (on401 === "returnNull" && res.status === 401) {
@@ -88,53 +116,94 @@ export const getQueryFn: <T>(options: {
   async ({ queryKey }) => {
     const url = queryKey[0] as string;
     
-    // Add debug logging for user data requests
+    // Add debug logging for important requests
     if (url.includes('/api/user')) {
       console.log(`Making GET request to ${url}`);
+      
+      // Debug for cookie presence before making the user request
+      const cookies = document.cookie;
+      if (cookies.includes('bricktrax_sid')) {
+        console.log('Session cookie is present before user request');
+      } else {
+        console.warn('No session cookie found before user request!');
+      }
     }
     
-    try {
-      const res = await fetch(url, {
-        method: 'GET',
-        headers: {
-          "Accept": "application/json",
-          "Cache-Control": "no-cache, no-store",
-          "Pragma": "no-cache"
-        },
-        credentials: "include",
-        cache: "no-store",
-      });
-      
-      // Add response debugging for user routes
-      if (url.includes('/api/user')) {
-        console.log(`User data response status: ${res.status}`);
+    // Implement retry logic for user data requests
+    let retries = 0;
+    const maxRetries = url.includes('/api/user') ? 2 : 0; // Only retry user requests
+    
+    while (true) {
+      try {
+        const init: RequestInit = {
+          method: 'GET',
+          headers: {
+            "Accept": "application/json",
+            "Cache-Control": "no-cache, no-store", 
+            "Pragma": "no-cache"
+          },
+          credentials: "include", // Always include credentials
+          cache: "no-store",
+        };
         
-        if (res.ok) {
-          const userData = await res.json();
-          console.log(`User authenticated: ${userData.username}`);
-          return userData;
-        } else if (res.status === 401) {
-          console.log('User not authenticated');
-          if (unauthorizedBehavior === "returnNull") {
-            return null;
+        const res = await fetch(url, init);
+        
+        // Enhanced debugging for user routes
+        if (url.includes('/api/user')) {
+          console.log(`User data response status: ${res.status}`);
+          console.log('Response headers:', 
+            [...res.headers.entries()].reduce((obj, [key, val]) => {
+              obj[key] = val;
+              return obj;
+            }, {} as Record<string, string>)
+          );
+          
+          if (res.ok) {
+            const userData = await res.json();
+            console.log(`User authenticated: ${userData.username}`);
+            return userData;
+          } else if (res.status === 401) {
+            console.log('User not authenticated');
+            if (unauthorizedBehavior === "returnNull") {
+              return null;
+            }
+            throw new Error("Not authenticated");
           }
-          throw new Error("Not authenticated");
         }
+        
+        if (unauthorizedBehavior === "returnNull" && res.status === 401) {
+          return null;
+        }
+        
+        // If response is not 5xx or we've reached max retries, process it normally
+        if (res.status < 500 || retries >= maxRetries) {
+          await throwIfResNotOk(res);
+          return await res.json();
+        }
+        
+        // For 5xx errors, retry if we haven't hit max retries
+        retries++;
+        const delay = Math.min(1000 * Math.pow(2, retries), 5000);
+        console.log(`Request to ${url} failed with status ${res.status}, retrying in ${delay}ms (${retries}/${maxRetries})`);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      } catch (error) {
+        console.error(`Error fetching ${url}:`, error);
+        
+        // Only retry on network errors, not application errors
+        if (error instanceof TypeError && retries < maxRetries) {
+          retries++;
+          const delay = Math.min(1000 * Math.pow(2, retries), 5000);
+          console.log(`Network error fetching ${url}, retrying in ${delay}ms (${retries}/${maxRetries})`);
+          await new Promise(resolve => setTimeout(resolve, delay));
+          continue;
+        }
+        
+        if (url.includes('/api/user') && unauthorizedBehavior === "returnNull") {
+          console.log('Returning null for user query due to error');
+          return null;
+        }
+        throw error;
       }
-  
-      if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-        return null;
-      }
-  
-      await throwIfResNotOk(res);
-      return await res.json();
-    } catch (error) {
-      console.error(`Error fetching ${url}:`, error);
-      if (url.includes('/api/user') && unauthorizedBehavior === "returnNull") {
-        console.log('Returning null for user query due to error');
-        return null;
-      }
-      throw error;
     }
   };
 

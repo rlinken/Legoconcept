@@ -31,22 +31,40 @@ async function comparePasswords(supplied: string, stored: string) {
 }
 
 export function setupAuth(app: Express) {
-  // Session configuration with improved security and reliability
+  // Enhanced session configuration with improved reliability and debugging
   const sessionSettings: session.SessionOptions = {
-    secret: process.env.SESSION_SECRET || "brickvest-secret-key-with-sufficient-length",
-    resave: true, // Changed to true to ensure session is saved back to store
-    saveUninitialized: true, // Changed to ensure cookie is set for all users
+    secret: process.env.SESSION_SECRET || "bricktrax-super-secure-session-key-much-longer-than-before",
+    resave: true, // Ensures session is always saved back to store
+    saveUninitialized: true, // Sets cookie for all users (even unauthenticated)
     store: storage.sessionStore,
     cookie: {
-      secure: false, // Changed to false for development environment
-      maxAge: 1000 * 60 * 60 * 24 * 30, // Extended to 30 days for testing
-      httpOnly: true,
-      sameSite: "lax", // Adds CSRF protection
-      path: "/", // Ensure cookie is available on all paths
+      secure: false, // Must be false for non-HTTPS development environment
+      maxAge: 1000 * 60 * 60 * 24 * 30, // 30 days
+      httpOnly: true, // Prevents JavaScript access to cookie
+      sameSite: "lax", // Protects against CSRF while allowing normal navigation
+      path: "/", // Available on all paths
+      domain: undefined, // Let browser set domain automatically
     },
-    name: "bricktrax_sid", // Custom session name for better security
-    rolling: true, // Resets cookie expiration on each request
+    name: "bricktrax_sid", // Custom session name
+    rolling: true, // Reset expiration on each request
   };
+  
+  // Log session configuration
+  console.log("Session configuration:", {
+    secret: sessionSettings.secret ? "Set (hidden)" : "Not set",
+    resave: sessionSettings.resave,
+    saveUninitialized: sessionSettings.saveUninitialized,
+    store: !!sessionSettings.store ? "Using PostgreSQL store" : "No store configured",
+    cookie: {
+      secure: sessionSettings.cookie?.secure,
+      maxAge: sessionSettings.cookie?.maxAge,
+      httpOnly: sessionSettings.cookie?.httpOnly,
+      sameSite: sessionSettings.cookie?.sameSite,
+      path: sessionSettings.cookie?.path,
+    },
+    name: sessionSettings.name,
+    rolling: sessionSettings.rolling,
+  });
 
   app.set("trust proxy", 1);
   app.use(session(sessionSettings));
