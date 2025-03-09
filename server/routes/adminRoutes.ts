@@ -235,8 +235,7 @@ router.post("/verifications/:id/approve", async (req: Request, res: Response) =>
           identityVerified: true,
           addressVerified: true,
           inventoryVerified: true,
-          adminNotes: notes,
-          updatedAt: new Date()
+          adminNotes: notes
         })
         .where(eq(sellerVerifications.id, verificationId));
       
@@ -244,8 +243,7 @@ router.post("/verifications/:id/approve", async (req: Request, res: Response) =>
       await tx.update(users)
         .set({
           isSeller: true,
-          sellerOnboardedAt: new Date(),
-          updatedAt: new Date()
+          sellerOnboardedAt: new Date()
         })
         .where(eq(users.id, userId));
     });
@@ -296,8 +294,7 @@ router.post("/verifications/:id/reject", async (req: Request, res: Response) => 
         reviewedAt: new Date(),
         reviewedBy: req.admin!.id,
         rejectionReason,
-        adminNotes: notes,
-        updatedAt: new Date()
+        adminNotes: notes
       })
       .where(eq(sellerVerifications.id, verificationId));
     
@@ -451,26 +448,31 @@ router.put("/marketplace/listings/:id", async (req: Request, res: Response) => {
 router.get("/logs", async (req: Request, res: Response) => {
   try {
     const { limit = 50, offset = 0, adminId } = req.query;
+    const limitNum = parseInt(limit as string);
+    const offsetNum = parseInt(offset as string);
     
-    let query = db.select({
-      log: adminLogs,
-      admin: {
-        id: users.id,
-        username: users.username
-      }
-    })
-    .from(adminLogs)
-    .innerJoin(users, eq(adminLogs.adminId, users.id))
-    .orderBy(desc(adminLogs.timestamp))
-    .limit(parseInt(limit as string))
-    .offset(parseInt(offset as string));
-    
-    // Filter by admin if specified
+    // Build SQL condition for filtering by adminId if specified
+    let condition = undefined;
     if (adminId) {
-      query = query.where(eq(adminLogs.adminId, parseInt(adminId as string)));
+      condition = eq(adminLogs.adminId, parseInt(adminId as string));
     }
     
-    const logs = await query.execute();
+    // Execute query with optional filter
+    const logs = await db
+      .select({
+        log: adminLogs,
+        admin: {
+          id: users.id,
+          username: users.username
+        }
+      })
+      .from(adminLogs)
+      .innerJoin(users, eq(adminLogs.adminId, users.id))
+      .where(condition)
+      .orderBy(desc(adminLogs.timestamp))
+      .limit(limitNum)
+      .offset(offsetNum)
+      .execute();
     
     await logAdminAction(req.admin!.id, "view_admin_logs", "logs", null, req);
     

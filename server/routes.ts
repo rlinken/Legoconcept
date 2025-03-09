@@ -18,12 +18,12 @@ import * as rebrickableApi from './api/rebrickableApi';
 import * as brickEconomyApi from './api/brickEconomyApi';
 import * as integrationController from './api/integrationController';
 import * as marketplaceController from './api/marketplaceController';
+import adminRoutes from './routes/adminRoutes';
 import * as paymentController from './api/paymentController';
 import * as shareController from './api/shareController';
 import * as ebayMarketDataController from './api/ebayMarketDataController';
 import * as pricingController from './api/pricingController';
 import * as verificationController from './api/verificationController';
-import adminRoutes from './routes/adminRoutes';
 import { z } from "zod";
 
 /**
