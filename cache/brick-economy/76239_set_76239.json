@@ -1,0 +1,135 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "76239-1",
+    "name": "Batmobile Tumbler: Scarecrow Showdown",
+    "theme": "DC Comics Super Heroes",
+    "subtheme": "The Dark Knight Trilogy",
+    "year": 2021,
+    "pieces_count": 422,
+    "minifigs_count": 2,
+    "minifigs": [
+      "sh780",
+      "sh781"
+    ],
+    "availability": "retail",
+    "retail_price_us": 39.99,
+    "retail_price_uk": 34.99,
+    "retail_price_ca": 49.99,
+    "retail_price_eu": 39.99,
+    "retail_price_au": 59.99,
+    "ean": "5702017100098",
+    "upc": "673419350907",
+    "released_date": "2021-10-01",
+    "retired_date": "2022-12-01",
+    "current_value_new": 60.42,
+    "current_value_used": 39.92,
+    "current_value_used_low": 39.65,
+    "current_value_used_high": 72,
+    "forecast_value_new_2_years": 72.28,
+    "forecast_value_new_5_years": 85.87,
+    "rolling_growth_lastyear": 2.6,
+    "rolling_growth_12months": 2.85,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 60.42
+      },
+      {
+        "date": "2025-02-15",
+        "value": 59.82
+      },
+      {
+        "date": "2025-02-03",
+        "value": 49.91
+      },
+      {
+        "date": "2025-01-15",
+        "value": 49.11
+      },
+      {
+        "date": "2025-01-01",
+        "value": 49.01
+      },
+      {
+        "date": "2024-12-15",
+        "value": 45.11
+      },
+      {
+        "date": "2024-12-01",
+        "value": 45
+      },
+      {
+        "date": "2024-11-15",
+        "value": 47
+      },
+      {
+        "date": "2024-11-01",
+        "value": 46.8
+      },
+      {
+        "date": "2024-10-14",
+        "value": 49.14
+      },
+      {
+        "date": "2024-09-26",
+        "value": 48.36
+      },
+      {
+        "date": "2024-09-14",
+        "value": 47.97
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-09-16",
+        "value": 39.92
+      },
+      {
+        "date": "2024-08-17",
+        "value": 42.01
+      },
+      {
+        "date": "2024-06-19",
+        "value": 45.44
+      },
+      {
+        "date": "2024-06-02",
+        "value": 42
+      },
+      {
+        "date": "2024-05-17",
+        "value": 38.55
+      },
+      {
+        "date": "2024-05-03",
+        "value": 38.08
+      },
+      {
+        "date": "2024-04-27",
+        "value": 38.54
+      },
+      {
+        "date": "2024-04-13",
+        "value": 38.58
+      },
+      {
+        "date": "2024-03-28",
+        "value": 39.28
+      },
+      {
+        "date": "2024-03-11",
+        "value": 41.41
+      },
+      {
+        "date": "2024-02-18",
+        "value": 45
+      },
+      {
+        "date": "2024-02-10",
+        "value": 45
+      }
+    ],
+    "currency": "USD"
+  }
+}

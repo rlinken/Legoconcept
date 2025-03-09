@@ -1,0 +1,78 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "21057-1",
+    "name": "Singapore",
+    "theme": "Architecture",
+    "subtheme": "Skylines",
+    "year": 2022,
+    "pieces_count": 827,
+    "availability": "retail",
+    "retail_price_us": 59.99,
+    "retail_price_uk": 54.99,
+    "retail_price_ca": 79.99,
+    "retail_price_eu": 59.99,
+    "retail_price_au": 89.99,
+    "ean": "5702017152332",
+    "upc": "673419355858",
+    "released_date": "2022-01-01",
+    "retired_date": "2024-12-15",
+    "current_value_new": 68,
+    "current_value_used": 56.44,
+    "current_value_used_low": 55.37,
+    "current_value_used_high": 62.82,
+    "forecast_value_new_2_years": 86.04,
+    "forecast_value_new_5_years": 112.66,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 68
+      },
+      {
+        "date": "2025-02-15",
+        "value": 69.43
+      },
+      {
+        "date": "2025-02-03",
+        "value": 74.44
+      },
+      {
+        "date": "2025-01-24",
+        "value": 74.95
+      },
+      {
+        "date": "2025-01-15",
+        "value": 61.79
+      },
+      {
+        "date": "2025-01-01",
+        "value": 59.99
+      },
+      {
+        "date": "2024-12-15",
+        "value": 57.81
+      },
+      {
+        "date": "2024-12-01",
+        "value": 56.06
+      },
+      {
+        "date": "2024-11-15",
+        "value": 59.99
+      },
+      {
+        "date": "2024-11-01",
+        "value": 60.05
+      },
+      {
+        "date": "2024-10-14",
+        "value": 58.66
+      },
+      {
+        "date": "2024-09-26",
+        "value": 58.42
+      }
+    ],
+    "currency": "USD"
+  }
+}

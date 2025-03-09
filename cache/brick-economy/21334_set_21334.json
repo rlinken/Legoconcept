@@ -1,0 +1,77 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "21334-1",
+    "name": "Jazz Quartet",
+    "theme": "Ideas",
+    "year": 2022,
+    "pieces_count": 1606,
+    "availability": "retail",
+    "retail_price_us": 99.99,
+    "retail_price_uk": 89.99,
+    "retail_price_ca": 129.99,
+    "retail_price_eu": 99.99,
+    "retail_price_au": 169.99,
+    "ean": "5702017239477",
+    "upc": "673419364911",
+    "released_date": "2022-07-01",
+    "retired_date": "2024-11-28",
+    "current_value_new": 152.93,
+    "current_value_used": 126.93,
+    "current_value_used_low": 82.23,
+    "current_value_used_high": 141.28,
+    "forecast_value_new_2_years": 173.46,
+    "forecast_value_new_5_years": 203.77,
+    "price_events_new": [
+      {
+        "date": "2025-03-01",
+        "value": 152.93
+      },
+      {
+        "date": "2025-02-15",
+        "value": 149.98
+      },
+      {
+        "date": "2025-02-03",
+        "value": 149.46
+      },
+      {
+        "date": "2025-01-15",
+        "value": 144.49
+      },
+      {
+        "date": "2025-01-01",
+        "value": 134.96
+      },
+      {
+        "date": "2024-12-14",
+        "value": 109.97
+      },
+      {
+        "date": "2024-12-01",
+        "value": 100.99
+      },
+      {
+        "date": "2024-11-15",
+        "value": 101.45
+      },
+      {
+        "date": "2024-11-01",
+        "value": 101.3
+      },
+      {
+        "date": "2024-10-14",
+        "value": 99.99
+      },
+      {
+        "date": "2024-08-30",
+        "value": 100.12
+      },
+      {
+        "date": "2024-08-15",
+        "value": 99.99
+      }
+    ],
+    "currency": "USD"
+  }
+}

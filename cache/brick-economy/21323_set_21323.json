@@ -1,0 +1,22 @@
+{
+  "data": {
+    "set_number": "21323-1",
+    "name": "Grand Piano",
+    "theme": "Ideas",
+    "year": 2020,
+    "pieces_count": 3662,
+    "availability": "retaillimited",
+    "retail_price_us": 399.99,
+    "retail_price_uk": 344.99,
+    "retail_price_ca": 499.99,
+    "retail_price_eu": 399.99,
+    "retail_price_au": 599.99,
+    "ean": "5702016756401",
+    "upc": "673419328548",
+    "released_date": "2020-08-02",
+    "current_value_new": 399.99,
+    "forecast_value_new_2_years": 418.39,
+    "forecast_value_new_5_years": 445.55,
+    "currency": "USD"
+  }
+}

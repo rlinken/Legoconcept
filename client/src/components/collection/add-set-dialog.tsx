@@ -110,7 +110,12 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
   });
 
   const { data: searchResults = [], isLoading: isSearching } = useQuery<LegoSet[]>({
-    queryKey: [`/api/rebrickable/search/${searchTerm}`],
+    queryKey: [`/api/pricing/search?q=${encodeURIComponent(searchTerm)}`],
+    // Transform response to match our expected format
+    select: (data) => {
+      // The pricing search API returns an object with a results array
+      return data.results || [];
+    },
     enabled: searchTerm.length > 2,
   });
 

@@ -1,0 +1,27 @@
+{
+  "data": {
+    "set_number": "21333-1",
+    "name": "Vincent van Gogh - The Starry Night",
+    "theme": "Ideas",
+    "subtheme": "Licensed",
+    "year": 2022,
+    "pieces_count": 2316,
+    "minifigs_count": 1,
+    "minifigs": [
+      "idea106"
+    ],
+    "availability": "retail",
+    "retail_price_us": 169.99,
+    "retail_price_uk": 149.99,
+    "retail_price_ca": 219.99,
+    "retail_price_eu": 169.99,
+    "retail_price_au": 259.99,
+    "ean": "5702017189840",
+    "upc": "673419361941",
+    "released_date": "2022-06-01",
+    "current_value_new": 169.99,
+    "forecast_value_new_2_years": 177.81,
+    "forecast_value_new_5_years": 189.35,
+    "currency": "USD"
+  }
+}

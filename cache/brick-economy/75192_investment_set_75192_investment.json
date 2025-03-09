@@ -1,0 +1,34 @@
+{
+  "data": {
+    "set_number": "75192-1",
+    "name": "Millennium Falcon",
+    "theme": "Star Wars",
+    "subtheme": "Ultimate Collector Series",
+    "year": 2017,
+    "pieces_count": 7541,
+    "minifigs_count": 8,
+    "minifigs": [
+      "sw0532",
+      "sw0661",
+      "sw0676",
+      "sw0677",
+      "sw0700",
+      "sw0841",
+      "sw0878",
+      "sw0879"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 849.99,
+    "retail_price_uk": 734.99,
+    "retail_price_ca": 1049.99,
+    "retail_price_eu": 849.99,
+    "retail_price_au": 1299.99,
+    "ean": "5702015869935",
+    "upc": "673419267656",
+    "released_date": "2018-01-10",
+    "current_value_new": 849.99,
+    "forecast_value_new_2_years": 889.09,
+    "forecast_value_new_5_years": 946.81,
+    "currency": "USD"
+  }
+}

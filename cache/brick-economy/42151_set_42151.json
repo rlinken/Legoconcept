@@ -1,0 +1,23 @@
+{
+  "data": {
+    "set_number": "42151-1",
+    "name": "Bugatti Bolide",
+    "theme": "Technic",
+    "subtheme": "Licensed",
+    "year": 2023,
+    "pieces_count": 905,
+    "availability": "retail",
+    "retail_price_us": 49.99,
+    "retail_price_uk": 44.99,
+    "retail_price_ca": 64.99,
+    "retail_price_eu": 49.99,
+    "retail_price_au": 79.99,
+    "ean": "5702017424736",
+    "upc": "673419378253",
+    "released_date": "2023-01-01",
+    "current_value_new": 49.99,
+    "forecast_value_new_2_years": 51.95,
+    "forecast_value_new_5_years": 57.07,
+    "currency": "USD"
+  }
+}

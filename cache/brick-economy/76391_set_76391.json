@@ -1,0 +1,29 @@
+{
+  "data": {
+    "set_number": "76391-1",
+    "name": "Hogwarts Icons Collectors' Edition",
+    "theme": "Harry Potter",
+    "subtheme": "Characters Sculptures",
+    "year": 2021,
+    "pieces_count": 3010,
+    "minifigs_count": 3,
+    "minifigs": [
+      "hp322",
+      "hp323",
+      "hp324"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 299.99,
+    "retail_price_uk": 259.99,
+    "retail_price_ca": 379.99,
+    "retail_price_eu": 299.99,
+    "retail_price_au": 449.99,
+    "ean": "5702016913415",
+    "upc": "673419347280",
+    "released_date": "2021-09-15",
+    "current_value_new": 299.99,
+    "forecast_value_new_2_years": 332,
+    "forecast_value_new_5_years": 362.84,
+    "currency": "USD"
+  }
+}

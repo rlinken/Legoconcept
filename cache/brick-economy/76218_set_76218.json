@@ -1,0 +1,90 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "76218-1",
+    "name": "Sanctum Sanctorum",
+    "theme": "Marvel Super Heroes",
+    "subtheme": "Doctor Strange in the Multiverse of Madness",
+    "year": 2022,
+    "pieces_count": 2708,
+    "minifigs_count": 9,
+    "minifigs": [
+      "sh802",
+      "sh826",
+      "sh827",
+      "sh828",
+      "sh829",
+      "sh830",
+      "sh831",
+      "sh832",
+      "sh833"
+    ],
+    "availability": "retail",
+    "retail_price_us": 249.99,
+    "retail_price_uk": 214.99,
+    "retail_price_ca": 309.99,
+    "retail_price_eu": 249.99,
+    "retail_price_au": 379.99,
+    "ean": "5702017154619",
+    "upc": "673419356541",
+    "released_date": "2022-08-01",
+    "retired_date": "2024-10-15",
+    "current_value_new": 368.29,
+    "current_value_used": 305.68,
+    "current_value_used_low": 277.01,
+    "current_value_used_high": 314.28,
+    "forecast_value_new_2_years": 439.62,
+    "forecast_value_new_5_years": 544.92,
+    "price_events_new": [
+      {
+        "date": "2025-03-01",
+        "value": 368.29
+      },
+      {
+        "date": "2025-02-15",
+        "value": 335.53
+      },
+      {
+        "date": "2025-02-03",
+        "value": 350.27
+      },
+      {
+        "date": "2025-01-15",
+        "value": 330.66
+      },
+      {
+        "date": "2025-01-01",
+        "value": 334.71
+      },
+      {
+        "date": "2024-12-14",
+        "value": 340.21
+      },
+      {
+        "date": "2024-12-01",
+        "value": 341.06
+      },
+      {
+        "date": "2024-11-15",
+        "value": 257.47
+      },
+      {
+        "date": "2024-11-01",
+        "value": 247.15
+      },
+      {
+        "date": "2024-10-14",
+        "value": 254.36
+      },
+      {
+        "date": "2024-09-26",
+        "value": 249.62
+      },
+      {
+        "date": "2024-09-14",
+        "value": 249.95
+      }
+    ],
+    "currency": "USD"
+  }
+}

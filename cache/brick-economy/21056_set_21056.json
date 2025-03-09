@@ -1,0 +1,78 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "21056-1",
+    "name": "Taj Mahal",
+    "theme": "Architecture",
+    "subtheme": "Landmark Series",
+    "year": 2021,
+    "pieces_count": 2022,
+    "availability": "retaillimited",
+    "retail_price_us": 119.99,
+    "retail_price_uk": 104.99,
+    "retail_price_ca": 169.99,
+    "retail_price_eu": 119.99,
+    "retail_price_au": 149.99,
+    "ean": "5702016914139",
+    "upc": "673419339834",
+    "released_date": "2021-06-01",
+    "retired_date": "2025-01-25",
+    "current_value_new": 124.99,
+    "current_value_used": 103.74,
+    "current_value_used_low": 101.77,
+    "current_value_used_high": 115.46,
+    "forecast_value_new_2_years": 146.5,
+    "forecast_value_new_5_years": 178.27,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 124.99
+      },
+      {
+        "date": "2025-02-19",
+        "value": 120.39
+      },
+      {
+        "date": "2025-02-15",
+        "value": 124.14
+      },
+      {
+        "date": "2025-02-03",
+        "value": 124.32
+      },
+      {
+        "date": "2025-01-15",
+        "value": 120.54
+      },
+      {
+        "date": "2025-01-01",
+        "value": 119.99
+      },
+      {
+        "date": "2024-12-15",
+        "value": 99.21
+      },
+      {
+        "date": "2024-11-01",
+        "value": 98
+      },
+      {
+        "date": "2024-10-14",
+        "value": 99.2
+      },
+      {
+        "date": "2024-09-27",
+        "value": 100.2
+      },
+      {
+        "date": "2024-09-14",
+        "value": 100.21
+      },
+      {
+        "date": "2024-08-01",
+        "value": 119.99
+      }
+    ],
+    "currency": "USD"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "data": {
+    "set_number": "42141-1",
+    "name": "McLaren Formula 1 Race Car",
+    "theme": "Technic",
+    "subtheme": "Licensed",
+    "year": 2022,
+    "pieces_count": 1432,
+    "availability": "retail",
+    "retail_price_us": 199.99,
+    "retail_price_uk": 179.99,
+    "retail_price_ca": 249.99,
+    "retail_price_eu": 199.99,
+    "retail_price_au": 299.99,
+    "ean": "5702017160795",
+    "upc": "673419358880",
+    "released_date": "2022-03-01",
+    "current_value_new": 199.99,
+    "forecast_value_new_2_years": 207.82,
+    "forecast_value_new_5_years": 228.32,
+    "currency": "USD"
+  }
+}

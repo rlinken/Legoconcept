@@ -1,0 +1,82 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "76210-1",
+    "name": "Hulkbuster",
+    "theme": "Marvel Super Heroes",
+    "subtheme": "Age of Ultron",
+    "year": 2022,
+    "pieces_count": 4049,
+    "minifigs_count": 1,
+    "minifigs": [
+      "sh850"
+    ],
+    "availability": "retail",
+    "retail_price_us": 549.99,
+    "retail_price_uk": 474.99,
+    "retail_price_ca": 699.99,
+    "retail_price_eu": 549.99,
+    "retail_price_au": 849.99,
+    "ean": "5702017154244",
+    "upc": "673419356473",
+    "released_date": "2022-11-09",
+    "retired_date": "2024-11-29",
+    "current_value_new": 548.57,
+    "current_value_used": 455.31,
+    "current_value_used_low": 446.66,
+    "current_value_used_high": 506.76,
+    "forecast_value_new_2_years": 591.91,
+    "forecast_value_new_5_years": 655.89,
+    "price_events_new": [
+      {
+        "date": "2025-03-01",
+        "value": 548.57
+      },
+      {
+        "date": "2025-02-15",
+        "value": 548.01
+      },
+      {
+        "date": "2025-02-03",
+        "value": 517.35
+      },
+      {
+        "date": "2025-01-15",
+        "value": 496.33
+      },
+      {
+        "date": "2025-01-01",
+        "value": 452.53
+      },
+      {
+        "date": "2024-12-17",
+        "value": 374.01
+      },
+      {
+        "date": "2024-12-14",
+        "value": 340.4
+      },
+      {
+        "date": "2024-12-01",
+        "value": 442.13
+      },
+      {
+        "date": "2024-11-15",
+        "value": 427.95
+      },
+      {
+        "date": "2024-11-01",
+        "value": 386.21
+      },
+      {
+        "date": "2024-10-14",
+        "value": 384.99
+      },
+      {
+        "date": "2024-09-26",
+        "value": 464.12
+      }
+    ],
+    "currency": "USD"
+  }
+}

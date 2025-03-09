@@ -1,0 +1,23 @@
+{
+  "data": {
+    "set_number": "42115-1",
+    "name": "Lamborghini Sián FKP 37",
+    "theme": "Technic",
+    "subtheme": "Licensed",
+    "year": 2020,
+    "pieces_count": 3696,
+    "availability": "retail",
+    "retail_price_us": 449.99,
+    "retail_price_uk": 389.99,
+    "retail_price_ca": 559.99,
+    "retail_price_eu": 449.99,
+    "retail_price_au": 699.99,
+    "ean": "5702016617535",
+    "upc": "673419318679",
+    "released_date": "2020-06-02",
+    "current_value_new": 449.99,
+    "forecast_value_new_2_years": 468.29,
+    "forecast_value_new_5_years": 516.21,
+    "currency": "USD"
+  }
+}

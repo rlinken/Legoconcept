@@ -1,1 +1,19 @@
-[]
+[
+  {
+    "setNumber": "75192-1",
+    "name": "Millennium Falcon",
+    "currentValue": 849.99,
+    "retailPrice": 849.99,
+    "minMarketPrice": null,
+    "maxMarketPrice": null,
+    "lastUpdated": "2025-03-09T23:47:12.431Z",
+    "salesVelocity": null,
+    "isRetired": true,
+    "releaseYear": 2017,
+    "valueChangePercent30Days": null,
+    "valueChangePercent90Days": null,
+    "retailValue": 849.99,
+    "partCount": 7541,
+    "theme": "Star Wars"
+  }
+]

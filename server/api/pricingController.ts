@@ -1,169 +1,203 @@
 /**
  * Pricing Controller
- * Exposes API endpoints for unified pricing data
+ * Handles requests for pricing data from various sources
  */
 
 import { Request, Response } from 'express';
-import * as unifiedPricingService from '../services/unifiedPricingService';
 import * as brickEconomyApi from './brickEconomyApi';
-import { storage } from '../storage';
+import * as brickLinkApi from './brickLinkApi';
+import * as unifiedPricingService from '../services/unifiedPricingService';
 
 /**
- * Get current price data for a LEGO set
- * @param req Request with set number
+ * Search for LEGO sets using BrickEconomy API
+ * @param req Request with query parameter
  * @param res Response object
  */
-export async function getSetPriceData(req: Request, res: Response) {
+export async function searchSets(req: Request, res: Response) {
   try {
-    const setNumber = req.params.setNumber;
+    const query = req.query.q as string;
+    const limit = parseInt(req.query.limit as string) || 20;
     
-    if (!setNumber) {
-      return res.status(400).json({ error: 'Set number is required' });
+    if (!query) {
+      return res.status(400).json({
+        message: 'Search query is required'
+      });
     }
     
-    console.log(`[PricingController] Getting price data for set ${setNumber}`);
-    
-    // First verify if Brick Economy API is responsive
-    const testResult = await brickEconomyApi.testBrickEconomyConnection();
-    console.log(`[PricingController] Brick Economy API test result:`, {
-      success: testResult.success,
-      message: testResult.message,
-      sampleData: testResult.sampleData ? 'Available' : 'None'
-    });
-    
-    // Get the unified price data
-    const priceData = await unifiedPricingService.getUnifiedPriceData(setNumber);
-    console.log(`[PricingController] Unified price data for set ${setNumber}:`, {
-      currentValue: priceData.currentValue,
-      source: priceData.source,
-      confidence: priceData.confidence
-    });
+    console.log(`[PricingController] Searching for sets matching "${query}"...`);
+    const results = await brickEconomyApi.searchSets(query, limit);
     
     res.json({
-      setNumber,
-      ...priceData
+      query,
+      results,
+      count: results.length,
+      source: 'brick-economy'
     });
   } catch (error) {
-    console.error('[PricingController] Error getting set price data:', error);
-    res.status(500).json({ error: 'Failed to get price data' });
+    console.error(`Error searching for sets:`, error);
+    res.status(500).json({
+      message: 'Error searching for sets',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
   }
 }
 
 /**
- * Get price history for a LEGO set
- * @param req Request with set number
+ * Get details for a specific LEGO set using the unified pricing service
+ * @param req Request with set number parameter
  * @param res Response object
  */
-export async function getSetPriceHistory(req: Request, res: Response) {
+export async function getSetDetails(req: Request, res: Response) {
   try {
     const setNumber = req.params.setNumber;
     
     if (!setNumber) {
-      return res.status(400).json({ error: 'Set number is required' });
+      return res.status(400).json({
+        message: 'Set number is required'
+      });
     }
     
-    const historyData = await unifiedPricingService.getUnifiedPriceHistory(setNumber);
+    console.log(`[PricingController] Getting details for set ${setNumber}...`);
     
+    // Use the unified pricing service to get comprehensive data
+    const unifiedData = await unifiedPricingService.getUnifiedPriceData(setNumber);
+    
+    if (!unifiedData || !unifiedData.currentValue) {
+      // Try getting data directly from BrickEconomy as a fallback
+      const brickEconomyData = await brickEconomyApi.getSetMarketData(setNumber);
+      
+      if (!brickEconomyData) {
+        return res.status(404).json({
+          message: `No data found for set ${setNumber}`
+        });
+      }
+      
+      return res.json({
+        ...brickEconomyData,
+        source: 'brick-economy'
+      });
+    }
+    
+    // Get investment metrics if available
+    let investmentData = null;
+    try {
+      investmentData = await unifiedPricingService.getUnifiedInvestmentMetrics(setNumber);
+    } catch (err) {
+      console.warn(`Could not get investment metrics for set ${setNumber}:`, err);
+      // Continue without investment metrics
+    }
+    
+    // Get price history if available
+    let priceHistory = null;
+    try {
+      priceHistory = await unifiedPricingService.getUnifiedPriceHistory(setNumber);
+    } catch (err) {
+      console.warn(`Could not get price history for set ${setNumber}:`, err);
+      // Continue without price history
+    }
+    
+    // Return comprehensive set data
     res.json({
-      setNumber,
-      history: historyData
+      ...unifiedData,
+      investmentMetrics: investmentData,
+      priceHistory: priceHistory && priceHistory.length > 0 ? priceHistory.slice(0, 30) : [], // Limit to 30 data points
+      source: 'unified'
     });
   } catch (error) {
-    console.error('Error getting price history:', error);
-    res.status(500).json({ error: 'Failed to get price history' });
-  }
-}
-
-/**
- * Get investment metrics for a LEGO set
- * @param req Request with set number
- * @param res Response object
- */
-export async function getSetInvestmentMetrics(req: Request, res: Response) {
-  try {
-    const setNumber = req.params.setNumber;
-    
-    if (!setNumber) {
-      return res.status(400).json({ error: 'Set number is required' });
-    }
-    
-    const metrics = await unifiedPricingService.getUnifiedInvestmentMetrics(setNumber);
-    
-    if (!metrics) {
-      return res.status(404).json({ error: 'Set not found or no investment data available' });
-    }
-    
-    res.json({
-      setNumber,
-      ...metrics
+    console.error(`Error getting details for set ${req.params.setNumber}:`, error);
+    res.status(500).json({
+      message: 'Error getting set details',
+      error: error instanceof Error ? error.message : 'Unknown error'
     });
-  } catch (error) {
-    console.error('Error getting investment metrics:', error);
-    res.status(500).json({ error: 'Failed to get investment metrics' });
   }
 }
 
 /**
- * Update the price data for a LEGO set in the database
- * @param req Request with set number
- * @param res Response object
- */
-export async function updateSetPrice(req: Request, res: Response) {
-  try {
-    const setNumber = req.params.setNumber;
-    
-    if (!setNumber) {
-      return res.status(400).json({ error: 'Set number is required' });
-    }
-    
-    const updatedSet = await unifiedPricingService.updateSetPriceInDatabase(setNumber);
-    
-    if (!updatedSet) {
-      return res.status(404).json({ error: 'Set not found' });
-    }
-    
-    res.json(updatedSet);
-  } catch (error) {
-    console.error('Error updating set price:', error);
-    res.status(500).json({ error: 'Failed to update set price' });
-  }
-}
-
-/**
- * Test connections to all pricing data sources
+ * Get status of all pricing APIs
  * @param req Request object
  * @param res Response object
  */
-export async function testPricingConnections(req: Request, res: Response) {
+export async function getApiStatus(req: Request, res: Response) {
   try {
-    const results = await unifiedPricingService.testAllPricingConnections();
+    // BrickEconomy status
+    const brickEconomyStatus = await brickEconomyApi.testBrickEconomyConnection()
+      .catch(() => ({ success: false, message: 'Connection failed' }));
     
-    // Check for successful connections in the results
-    const anySuccessful = Object.entries(results).some(([source, result]) => {
-      // BrickEconomy returns { success, message, sampleData? }
-      if (source === 'brickEconomy' && 'success' in result) {
-        return result.success;
-      }
-      // eBay returns { connected, message, data? }
-      if (source === 'ebay' && 'connected' in result) {
-        return result.connected;
-      }
-      return false;
-    });
+    // BrickLink status
+    const brickLinkStatus = await brickLinkApi.testBrickLinkConnection()
+      .catch(() => ({ connected: false, message: 'Connection failed' }));
     
+    // Return combined status
     res.json({
-      success: anySuccessful,
-      sources: results
+      brickEconomy: {
+        connected: brickEconomyStatus.success,
+        message: brickEconomyStatus.message,
+        apiKey: process.env.BRICK_ECONOMY_API_KEY ? 'Configured' : 'Missing'
+      },
+      brickLink: {
+        connected: brickLinkStatus.connected,
+        message: brickLinkStatus.message,
+        consumerKey: process.env.BRICKLINK_CONSUMER_KEY ? 'Configured' : 'Missing',
+        consumerSecret: process.env.BRICKLINK_CONSUMER_SECRET ? 'Configured' : 'Missing',
+        tokenValue: process.env.BRICKLINK_TOKEN_VALUE ? 'Configured' : 'Missing',
+        tokenSecret: process.env.BRICKLINK_TOKEN_SECRET ? 'Configured' : 'Missing'
+      }
     });
   } catch (error) {
-    console.error('Error testing price connections:', error);
-    res.status(500).json({ error: 'Failed to test pricing connections' });
+    console.error('Error getting API status:', error);
+    res.status(500).json({
+      message: 'Error checking API status',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
+ * Test pricing APIs
+ * @param req Request object
+ * @param res Response object
+ */
+export async function testAllApis(req: Request, res: Response) {
+  try {
+    const brickEconomyTest = await brickEconomyApi.testBrickEconomyConnection()
+      .catch(() => ({ success: false, message: 'Connection failed' }));
+    
+    // Sample data if connection successful
+    let sampleData = null;
+    if (brickEconomyTest.success) {
+      try {
+        const sampleSet = '75192'; // UCS Millennium Falcon
+        const data = await brickEconomyApi.getSetMarketData(sampleSet);
+        if (data) {
+          sampleData = {
+            setNumber: data.setNumber,
+            name: data.name,
+            currentValue: data.currentValue
+          };
+        }
+      } catch (err) {
+        console.error('Error getting sample data:', err);
+      }
+    }
+    
+    res.json({
+      brickEconomy: {
+        success: brickEconomyTest.success,
+        message: brickEconomyTest.message,
+        sampleData
+      }
+    });
+  } catch (error) {
+    console.error('Error testing APIs:', error);
+    res.status(500).json({
+      message: 'Error testing APIs',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
   }
 }
 
 /**
  * Test connection specifically to Brick Economy API and get sample price data
- * This endpoint is useful for validating the Brick Economy API integration directly
  * @param req Request object
  * @param res Response object
  */
@@ -203,106 +237,275 @@ export async function testBrickEconomyApi(req: Request, res: Response) {
         name: setData.name,
         currentValue: setData.currentValue,
         retailPrice: setData.retailPrice,
-        lastUpdated: setData.lastUpdated
+        source: 'brick-economy'
       } : null
     });
   } catch (error) {
-    console.error('[PricingController] Error testing Brick Economy API:', error);
-    res.status(500).json({ 
-      error: 'Failed to test Brick Economy API',
-      message: error instanceof Error ? error.message : 'Unknown error',
-      apiKeyConfigured: !!process.env.BRICK_ECONOMY_API_KEY
+    console.error('Error testing Brick Economy API:', error);
+    res.status(500).json({
+      message: 'Error testing Brick Economy API',
+      error: error instanceof Error ? error.message : 'Unknown error'
     });
   }
 }
 
 /**
- * Get price data for multiple sets in a batch
- * @param req Request with array of set numbers
+ * Test connection to BrickLink API
+ * @param req Request object
  * @param res Response object
  */
-export async function getBatchPriceData(req: Request, res: Response) {
+export async function testBrickLinkApi(req: Request, res: Response) {
   try {
-    const { setNumbers } = req.body;
+    console.log('[PricingController] Testing BrickLink API connection...');
     
-    if (!Array.isArray(setNumbers) || setNumbers.length === 0) {
-      return res.status(400).json({ error: 'Valid array of set numbers is required' });
-    }
+    // Test the connection
+    const connectionTest = await brickLinkApi.testBrickLinkConnection();
     
-    // Limit batch size to prevent abuse
-    const limitedSetNumbers = setNumbers.slice(0, 20);
-    
-    // Process each set in parallel
-    const results = await Promise.all(
-      limitedSetNumbers.map(async (setNumber) => {
-        const priceData = await unifiedPricingService.getUnifiedPriceData(setNumber);
-        return {
-          setNumber,
-          ...priceData
-        };
-      })
-    );
-    
-    res.json(results);
-  } catch (error) {
-    console.error('Error getting batch price data:', error);
-    res.status(500).json({ error: 'Failed to get batch price data' });
-  }
-}
-
-/**
- * Update prices for all sets in a user's collection
- * @param req Request with user ID
- * @param res Response object
- */
-export async function updateCollectionPrices(req: Request, res: Response) {
-  try {
-    const userId = parseInt(req.params.userId);
-    
-    if (isNaN(userId)) {
-      return res.status(400).json({ error: 'Valid user ID is required' });
-    }
-    
-    // Get all sets in the user's collection
-    const collection = await storage.getUserCollections(userId);
-    
-    if (!collection || collection.length === 0) {
-      return res.json({ 
-        message: 'No sets in collection to update',
-        updatedCount: 0
-      });
-    }
-    
-    // Update each set's price (limit to 5 concurrent updates to prevent API rate limits)
-    const updateResults = [];
-    const concurrencyLimit = 5;
-    let processed = 0;
-    
-    while (processed < collection.length) {
-      const batch = collection.slice(processed, processed + concurrencyLimit);
-      const batchResults = await Promise.all(
-        batch.map(async (item) => {
-          const updatedSet = await unifiedPricingService.updateSetPriceInDatabase(item.legoSet.setNumber);
-          return {
-            setNumber: item.legoSet.setNumber,
-            success: !!updatedSet,
-            previousValue: item.legoSet.currentValue,
-            newValue: updatedSet?.currentValue
-          };
-        })
-      );
-      
-      updateResults.push(...batchResults);
-      processed += concurrencyLimit;
+    // If connection successful, try to get data for a popular set
+    let priceData = null;
+    if (connectionTest.connected) {
+      try {
+        const testSet = '75192'; // UCS Millennium Falcon
+        priceData = await brickLinkApi.getPriceGuide(testSet);
+      } catch (err) {
+        console.error('[PricingController] Error getting BrickLink price data:', err);
+      }
     }
     
     res.json({
-      message: 'Collection prices updated',
-      updatedCount: updateResults.filter(r => r.success).length,
-      results: updateResults
+      connection: connectionTest,
+      consumerKey: process.env.BRICKLINK_CONSUMER_KEY ? 'Configured' : 'Missing',
+      consumerSecret: process.env.BRICKLINK_CONSUMER_SECRET ? 'Configured' : 'Missing',
+      tokenValue: process.env.BRICKLINK_TOKEN_VALUE ? 'Configured' : 'Missing', 
+      tokenSecret: process.env.BRICKLINK_TOKEN_SECRET ? 'Configured' : 'Missing',
+      priceData: priceData
     });
   } catch (error) {
-    console.error('Error updating collection prices:', error);
-    res.status(500).json({ error: 'Failed to update collection prices' });
+    console.error('Error testing BrickLink API:', error);
+    res.status(500).json({
+      message: 'Error testing BrickLink API',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
+ * Get BrickEconomy price data for a set
+ * @param req Request with set number
+ * @param res Response object
+ */
+export async function getBrickEconomySetData(req: Request, res: Response) {
+  try {
+    const setNumber = req.params.setNumber;
+    const data = await brickEconomyApi.getSetMarketData(setNumber);
+    
+    if (!data) {
+      return res.status(404).json({
+        message: `No BrickEconomy data found for set ${setNumber}`,
+        source: 'brick-economy'
+      });
+    }
+    
+    res.json({
+      ...data,
+      source: 'brick-economy'
+    });
+  } catch (error) {
+    console.error(`Error getting BrickEconomy data for set ${req.params.setNumber}:`, error);
+    res.status(500).json({
+      message: 'Error getting BrickEconomy data',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
+ * Get BrickEconomy price history for a set
+ * @param req Request with set number
+ * @param res Response object
+ */
+export async function getBrickEconomyPriceHistory(req: Request, res: Response) {
+  try {
+    const setNumber = req.params.setNumber;
+    const data = await brickEconomyApi.getSetPriceHistory(setNumber);
+    
+    if (!data) {
+      return res.status(404).json({
+        message: `No BrickEconomy price history found for set ${setNumber}`,
+        source: 'brick-economy'
+      });
+    }
+    
+    res.json({
+      setNumber,
+      history: data,
+      source: 'brick-economy'
+    });
+  } catch (error) {
+    console.error(`Error getting BrickEconomy price history for set ${req.params.setNumber}:`, error);
+    res.status(500).json({
+      message: 'Error getting BrickEconomy price history',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
+ * Get BrickLink set data
+ * @param req Request with set number
+ * @param res Response object
+ */
+export async function getBrickLinkSetData(req: Request, res: Response) {
+  try {
+    const setNumber = req.params.setNumber;
+    const data = await brickLinkApi.getSetDetails(setNumber);
+    
+    if (!data) {
+      return res.status(404).json({
+        message: `No BrickLink data found for set ${setNumber}`,
+        source: 'bricklink'
+      });
+    }
+    
+    res.json({
+      ...data,
+      source: 'bricklink'
+    });
+  } catch (error) {
+    console.error(`Error getting BrickLink data for set ${req.params.setNumber}:`, error);
+    res.status(500).json({
+      message: 'Error getting BrickLink data',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
+ * Get BrickLink price guide for a set
+ * @param req Request with set number
+ * @param res Response object
+ */
+export async function getBrickLinkPriceGuide(req: Request, res: Response) {
+  try {
+    const setNumber = req.params.setNumber;
+    const data = await brickLinkApi.getPriceGuide(setNumber);
+    
+    res.json({
+      ...data,
+      source: 'bricklink'
+    });
+  } catch (error) {
+    console.error(`Error getting BrickLink price guide for set ${req.params.setNumber}:`, error);
+    res.status(500).json({
+      message: 'Error getting BrickLink price guide',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
+ * Get unified price data from all sources
+ * @param req Request with set number
+ * @param res Response object
+ */
+export async function getUnifiedPriceData(req: Request, res: Response) {
+  try {
+    const setNumber = req.params.setNumber;
+    const data = await unifiedPricingService.getUnifiedPriceData(setNumber);
+    
+    res.json(data);
+  } catch (error) {
+    console.error(`Error getting unified price data for set ${req.params.setNumber}:`, error);
+    res.status(500).json({
+      message: 'Error getting unified price data',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
+ * Get unified price history from all sources
+ * @param req Request with set number
+ * @param res Response object
+ */
+export async function getUnifiedPriceHistory(req: Request, res: Response) {
+  try {
+    const setNumber = req.params.setNumber;
+    const data = await unifiedPricingService.getUnifiedPriceHistory(setNumber);
+    
+    res.json({
+      setNumber,
+      history: data,
+      source: 'unified'
+    });
+  } catch (error) {
+    console.error(`Error getting unified price history for set ${req.params.setNumber}:`, error);
+    res.status(500).json({
+      message: 'Error getting unified price history',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
+ * Get investment metrics for a set
+ * @param req Request with set number
+ * @param res Response object
+ */
+export async function getInvestmentMetrics(req: Request, res: Response) {
+  try {
+    const setNumber = req.params.setNumber;
+    const data = await unifiedPricingService.getUnifiedInvestmentMetrics(setNumber);
+    
+    if (!data) {
+      return res.status(404).json({
+        message: `No investment metrics found for set ${setNumber}`,
+        source: 'unified'
+      });
+    }
+    
+    res.json({
+      setNumber,
+      metrics: data,
+      source: 'unified'
+    });
+  } catch (error) {
+    console.error(`Error getting investment metrics for set ${req.params.setNumber}:`, error);
+    res.status(500).json({
+      message: 'Error getting investment metrics',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
+ * Update a set's price in the database using the unified pricing service
+ * @param req Request with set number
+ * @param res Response object
+ */
+export async function updateSetPriceInDatabase(req: Request, res: Response) {
+  try {
+    const setNumber = req.params.setNumber;
+    const updatedSet = await unifiedPricingService.updateSetPriceInDatabase(setNumber);
+    
+    if (!updatedSet) {
+      return res.status(404).json({
+        message: `Set ${setNumber} not found in database`
+      });
+    }
+    
+    res.json({
+      message: `Successfully updated price for set ${setNumber}`,
+      setId: updatedSet.id,
+      setNumber: updatedSet.setNumber,
+      currentValue: updatedSet.currentValue,
+      retailPrice: updatedSet.retailPrice
+    });
+  } catch (error) {
+    console.error(`Error updating price for set ${req.params.setNumber}:`, error);
+    res.status(500).json({
+      message: 'Error updating price in database',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
   }
 }

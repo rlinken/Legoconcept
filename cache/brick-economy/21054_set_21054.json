@@ -1,0 +1,80 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "21054-1",
+    "name": "The White House",
+    "theme": "Architecture",
+    "subtheme": "Landmark Series",
+    "year": 2020,
+    "pieces_count": 1483,
+    "availability": "retaillimited",
+    "retail_price_us": 99.99,
+    "retail_price_uk": 89.99,
+    "retail_price_ca": 149.99,
+    "retail_price_eu": 99.99,
+    "retail_price_au": 149.99,
+    "ean": "5702016617368",
+    "upc": "673419318310",
+    "released_date": "2020-06-01",
+    "retired_date": "2024-02-01",
+    "current_value_new": 149.99,
+    "current_value_used": 70.95,
+    "current_value_used_low": 65,
+    "current_value_used_high": 85.14,
+    "forecast_value_new_2_years": 183.28,
+    "forecast_value_new_5_years": 220.64,
+    "rolling_growth_lastyear": 7.61,
+    "rolling_growth_12months": 4.79,
+    "price_events_new": [
+      {
+        "date": "2025-02-15",
+        "value": 149.99
+      },
+      {
+        "date": "2025-02-03",
+        "value": 132.29
+      },
+      {
+        "date": "2025-01-15",
+        "value": 125.42
+      },
+      {
+        "date": "2025-01-01",
+        "value": 124.99
+      },
+      {
+        "date": "2024-12-15",
+        "value": 125.21
+      },
+      {
+        "date": "2024-12-02",
+        "value": 120
+      },
+      {
+        "date": "2024-11-16",
+        "value": 114.63
+      },
+      {
+        "date": "2024-10-14",
+        "value": 118
+      },
+      {
+        "date": "2024-09-27",
+        "value": 125.21
+      },
+      {
+        "date": "2024-09-15",
+        "value": 129.21
+      },
+      {
+        "date": "2024-08-31",
+        "value": 125.84
+      },
+      {
+        "date": "2024-08-15",
+        "value": 123.38
+      }
+    ],
+    "currency": "USD"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "data": {
+    "set_number": "21044-1",
+    "name": "Paris",
+    "theme": "Architecture",
+    "subtheme": "Skylines",
+    "year": 2019,
+    "pieces_count": 649,
+    "availability": "retail",
+    "retail_price_us": 49.99,
+    "retail_price_uk": 44.99,
+    "retail_price_ca": 69.99,
+    "retail_price_eu": 49.99,
+    "retail_price_au": 79.99,
+    "ean": "5702016368314",
+    "upc": "673419302470",
+    "released_date": "2019-01-02",
+    "current_value_new": 49.99,
+    "forecast_value_new_2_years": 52.29,
+    "forecast_value_new_5_years": 55.68,
+    "currency": "USD"
+  }
+}

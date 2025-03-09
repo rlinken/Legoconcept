@@ -401,3 +401,53 @@ export async function populateRecentSets(req: Request, res: Response) {
     });
   }
 }
+
+/**
+ * Get all LEGO themes from Brickset
+ * @param req Request object
+ * @param res Response object
+ */
+export async function getThemes(req: Request, res: Response) {
+  try {
+    const themes = await bricksetApi.getThemes();
+    
+    res.json({
+      count: themes.length,
+      themes: themes
+    });
+  } catch (error) {
+    console.error('Error getting themes from Brickset:', error);
+    res.status(500).json({
+      message: 'Failed to get themes',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
+
+/**
+ * Get Brickset API status information
+ * @param req Request object
+ * @param res Response object
+ */
+export async function getApiStatus(req: Request, res: Response) {
+  try {
+    const status = await bricksetApi.getApiStatus();
+    
+    // Add API key information but mask the actual key
+    const statusWithKey = {
+      ...status,
+      apiKeyConfigured: !!process.env.BRICKSET_API_KEY,
+      apiKeyValue: process.env.BRICKSET_API_KEY ? 
+        `${process.env.BRICKSET_API_KEY.substring(0, 4)}...${process.env.BRICKSET_API_KEY.substring(process.env.BRICKSET_API_KEY.length - 4)}` : 
+        'not configured'
+    };
+    
+    res.json(statusWithKey);
+  } catch (error) {
+    console.error('Error getting Brickset API status:', error);
+    res.status(500).json({
+      message: 'Failed to get API status',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}

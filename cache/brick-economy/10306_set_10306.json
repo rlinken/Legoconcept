@@ -1,0 +1,82 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "10306-1",
+    "name": "Atari 2600",
+    "theme": "Icons",
+    "subtheme": "Licensed",
+    "year": 2022,
+    "pieces_count": 2532,
+    "minifigs_count": 1,
+    "minifigs": [
+      "twn444"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 239.99,
+    "retail_price_uk": 209.99,
+    "retail_price_ca": 299.99,
+    "retail_price_eu": 239.99,
+    "retail_price_au": 369.99,
+    "ean": "5702017153278",
+    "upc": "673419355773",
+    "released_date": "2022-08-01",
+    "retired_date": "2024-12-04",
+    "current_value_new": 234.3,
+    "current_value_used": 194.47,
+    "current_value_used_low": 190.77,
+    "current_value_used_high": 216.44,
+    "forecast_value_new_2_years": 277.41,
+    "forecast_value_new_5_years": 341.06,
+    "price_events_new": [
+      {
+        "date": "2025-03-01",
+        "value": 234.3
+      },
+      {
+        "date": "2025-02-15",
+        "value": 230
+      },
+      {
+        "date": "2025-02-03",
+        "value": 238.51
+      },
+      {
+        "date": "2025-01-15",
+        "value": 220.39
+      },
+      {
+        "date": "2025-01-01",
+        "value": 213.79
+      },
+      {
+        "date": "2024-12-15",
+        "value": 234.57
+      },
+      {
+        "date": "2024-12-14",
+        "value": 223.47
+      },
+      {
+        "date": "2024-12-12",
+        "value": 226.99
+      },
+      {
+        "date": "2024-12-01",
+        "value": 193.06
+      },
+      {
+        "date": "2024-11-15",
+        "value": 203.6
+      },
+      {
+        "date": "2024-11-01",
+        "value": 191.96
+      },
+      {
+        "date": "2024-10-14",
+        "value": 199.73
+      }
+    ],
+    "currency": "USD"
+  }
+}

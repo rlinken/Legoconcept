@@ -25,6 +25,7 @@ import * as ebayMarketDataController from './api/ebayMarketDataController';
 import * as pricingController from './api/pricingController';
 import * as verificationController from './api/verificationController';
 import bricksetRoutes from './api/bricksetRoutes';
+import pricingRoutes from './api/pricingRoutes';
 import { z } from "zod";
 
 /**
@@ -2108,30 +2109,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/ebay/sets/:setNumber/market - Get combined market data (prices and sales history)
   app.get("/api/ebay/sets/:setNumber/market", ebayMarketDataController.getSetMarketData);
 
-  // Unified Pricing API endpoints
-  // GET /api/pricing/sets/:setNumber - Get current price data for a LEGO set
-  app.get("/api/pricing/sets/:setNumber", pricingController.getSetPriceData);
-  
-  // GET /api/pricing/sets/:setNumber/history - Get price history for a LEGO set
-  app.get("/api/pricing/sets/:setNumber/history", pricingController.getSetPriceHistory);
-  
-  // GET /api/pricing/sets/:setNumber/investment - Get investment metrics for a LEGO set
-  app.get("/api/pricing/sets/:setNumber/investment", pricingController.getSetInvestmentMetrics);
-  
-  // POST /api/pricing/sets/:setNumber/update - Update the price data for a LEGO set
-  app.post("/api/pricing/sets/:setNumber/update", pricingController.updateSetPrice);
-  
-  // GET /api/pricing/test-connections - Test connections to all pricing data sources
-  app.get("/api/pricing/test-connections", pricingController.testPricingConnections);
-  
-  // GET /api/pricing/test-brickeconomy - Test connection to Brick Economy API specifically
-  app.get("/api/pricing/test-brickeconomy", pricingController.testBrickEconomyApi);
-  
-  // POST /api/pricing/batch - Get price data for multiple sets in a batch
-  app.post("/api/pricing/batch", pricingController.getBatchPriceData);
-  
-  // POST /api/pricing/collection/:userId/update - Update prices for all sets in a user's collection
-  app.post("/api/pricing/collection/:userId/update", pricingController.updateCollectionPrices);
+  // Register pricing routes
+  app.use("/api/pricing", pricingRoutes);
 
   // Brickset API Routes - mount at /api/brickset
   app.use("/api/brickset", bricksetRoutes);

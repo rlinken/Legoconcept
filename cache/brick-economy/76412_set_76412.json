@@ -1,0 +1,135 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "76412-1",
+    "name": "Hufflepuff House Banner",
+    "theme": "Harry Potter",
+    "year": 2023,
+    "pieces_count": 313,
+    "minifigs_count": 3,
+    "minifigs": [
+      "hp405",
+      "hp406",
+      "hp407"
+    ],
+    "availability": "retail",
+    "retail_price_us": 34.99,
+    "retail_price_uk": 29.99,
+    "retail_price_ca": 44.99,
+    "retail_price_eu": 34.99,
+    "retail_price_au": 49.99,
+    "ean": "5702017413167",
+    "upc": "673419375788",
+    "released_date": "2023-03-01",
+    "retired_date": "2023-12-26",
+    "current_value_new": 41.39,
+    "current_value_used": 25.81,
+    "current_value_used_low": 24.89,
+    "current_value_used_high": 30.97,
+    "forecast_value_new_2_years": 48.14,
+    "forecast_value_new_5_years": 58.11,
+    "rolling_growth_lastyear": 0.08,
+    "rolling_growth_12months": -0.23,
+    "price_events_new": [
+      {
+        "date": "2025-03-01",
+        "value": 41.39
+      },
+      {
+        "date": "2025-02-15",
+        "value": 42.96
+      },
+      {
+        "date": "2025-02-03",
+        "value": 41.33
+      },
+      {
+        "date": "2025-01-15",
+        "value": 40.64
+      },
+      {
+        "date": "2025-01-01",
+        "value": 42.73
+      },
+      {
+        "date": "2024-12-14",
+        "value": 42.84
+      },
+      {
+        "date": "2024-12-01",
+        "value": 40.21
+      },
+      {
+        "date": "2024-11-15",
+        "value": 40.92
+      },
+      {
+        "date": "2024-10-14",
+        "value": 41.43
+      },
+      {
+        "date": "2024-09-26",
+        "value": 41.04
+      },
+      {
+        "date": "2024-09-14",
+        "value": 41.12
+      },
+      {
+        "date": "2024-08-30",
+        "value": 40.37
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-10-15",
+        "value": 25.81
+      },
+      {
+        "date": "2024-09-16",
+        "value": 25.97
+      },
+      {
+        "date": "2024-09-02",
+        "value": 25.98
+      },
+      {
+        "date": "2024-08-17",
+        "value": 25.81
+      },
+      {
+        "date": "2024-08-03",
+        "value": 25.88
+      },
+      {
+        "date": "2024-07-17",
+        "value": 20.42
+      },
+      {
+        "date": "2024-06-19",
+        "value": 20.78
+      },
+      {
+        "date": "2024-03-11",
+        "value": 20.77
+      },
+      {
+        "date": "2024-02-28",
+        "value": 20.75
+      },
+      {
+        "date": "2024-02-18",
+        "value": 20.78
+      },
+      {
+        "date": "2024-02-10",
+        "value": 20.93
+      },
+      {
+        "date": "2024-02-02",
+        "value": 21.21
+      }
+    ],
+    "currency": "USD"
+  }
+}

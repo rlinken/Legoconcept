@@ -1,0 +1,130 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "10299-1",
+    "name": "Real Madrid - Santiago Bernabéu Stadium",
+    "theme": "Icons",
+    "subtheme": "Buildings",
+    "year": 2022,
+    "pieces_count": 5876,
+    "availability": "retail",
+    "retail_price_us": 399.99,
+    "retail_price_uk": 344.99,
+    "retail_price_ca": 499.99,
+    "retail_price_eu": 399.99,
+    "retail_price_au": 549.99,
+    "ean": "5702017153179",
+    "upc": "673419355674",
+    "released_date": "2022-03-01",
+    "retired_date": "2023-11-24",
+    "current_value_new": 541.9,
+    "current_value_used": 324.99,
+    "current_value_used_low": 274.7,
+    "current_value_used_high": 389.99,
+    "forecast_value_new_2_years": 694.02,
+    "forecast_value_new_5_years": 918.61,
+    "rolling_growth_lastyear": 2.18,
+    "rolling_growth_12months": 2.74,
+    "price_events_new": [
+      {
+        "date": "2025-03-01",
+        "value": 541.9
+      },
+      {
+        "date": "2025-02-03",
+        "value": 527.05
+      },
+      {
+        "date": "2025-01-15",
+        "value": 528.87
+      },
+      {
+        "date": "2025-01-01",
+        "value": 484.36
+      },
+      {
+        "date": "2024-12-14",
+        "value": 463.19
+      },
+      {
+        "date": "2024-12-01",
+        "value": 445.98
+      },
+      {
+        "date": "2024-11-15",
+        "value": 431.6
+      },
+      {
+        "date": "2024-11-01",
+        "value": 437.13
+      },
+      {
+        "date": "2024-10-14",
+        "value": 474.98
+      },
+      {
+        "date": "2024-09-26",
+        "value": 475.19
+      },
+      {
+        "date": "2024-09-14",
+        "value": 466.39
+      },
+      {
+        "date": "2024-08-30",
+        "value": 467.01
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-10-15",
+        "value": 324.99
+      },
+      {
+        "date": "2024-09-28",
+        "value": 328.9
+      },
+      {
+        "date": "2024-09-02",
+        "value": 329.57
+      },
+      {
+        "date": "2024-08-17",
+        "value": 329.76
+      },
+      {
+        "date": "2024-08-03",
+        "value": 331.8
+      },
+      {
+        "date": "2024-07-17",
+        "value": 344.14
+      },
+      {
+        "date": "2024-07-04",
+        "value": 350
+      },
+      {
+        "date": "2024-06-19",
+        "value": 355.33
+      },
+      {
+        "date": "2024-02-18",
+        "value": 370
+      },
+      {
+        "date": "2024-02-10",
+        "value": 370
+      },
+      {
+        "date": "2024-02-02",
+        "value": 370
+      },
+      {
+        "date": "2024-01-25",
+        "value": 370.67
+      }
+    ],
+    "currency": "USD"
+  }
+}

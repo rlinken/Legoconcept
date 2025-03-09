@@ -1,0 +1,130 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "10290-1",
+    "name": "Pickup Truck",
+    "theme": "Icons",
+    "subtheme": "Vehicles",
+    "year": 2021,
+    "pieces_count": 1677,
+    "availability": "exclusive",
+    "retail_price_us": 129.99,
+    "retail_price_uk": 119.99,
+    "retail_price_ca": 169.99,
+    "retail_price_eu": 129.99,
+    "retail_price_au": 199.99,
+    "ean": "5702016972030",
+    "upc": "673419347150",
+    "released_date": "2021-10-01",
+    "retired_date": "2023-11-15",
+    "current_value_new": 194.22,
+    "current_value_used": 96.09,
+    "current_value_used_low": 87.66,
+    "current_value_used_high": 115.31,
+    "forecast_value_new_2_years": 224.7,
+    "forecast_value_new_5_years": 258.93,
+    "rolling_growth_lastyear": 3.62,
+    "rolling_growth_12months": 2.83,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 194.22
+      },
+      {
+        "date": "2025-02-15",
+        "value": 192.63
+      },
+      {
+        "date": "2025-02-03",
+        "value": 163.53
+      },
+      {
+        "date": "2025-01-15",
+        "value": 165.6
+      },
+      {
+        "date": "2025-01-01",
+        "value": 161.06
+      },
+      {
+        "date": "2024-12-15",
+        "value": 143.07
+      },
+      {
+        "date": "2024-11-01",
+        "value": 140
+      },
+      {
+        "date": "2024-10-14",
+        "value": 138.04
+      },
+      {
+        "date": "2024-09-27",
+        "value": 135.05
+      },
+      {
+        "date": "2024-09-14",
+        "value": 135.33
+      },
+      {
+        "date": "2024-08-30",
+        "value": 139.21
+      },
+      {
+        "date": "2024-08-01",
+        "value": 135.85
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-09-28",
+        "value": 96.09
+      },
+      {
+        "date": "2024-09-16",
+        "value": 95.28
+      },
+      {
+        "date": "2024-09-02",
+        "value": 95.89
+      },
+      {
+        "date": "2024-08-17",
+        "value": 97
+      },
+      {
+        "date": "2024-07-04",
+        "value": 95.09
+      },
+      {
+        "date": "2024-06-02",
+        "value": 98.5
+      },
+      {
+        "date": "2024-05-03",
+        "value": 98.91
+      },
+      {
+        "date": "2024-04-27",
+        "value": 99.55
+      },
+      {
+        "date": "2024-04-13",
+        "value": 113.79
+      },
+      {
+        "date": "2024-03-28",
+        "value": 119.37
+      },
+      {
+        "date": "2024-02-28",
+        "value": 120
+      },
+      {
+        "date": "2024-02-18",
+        "value": 120.04
+      }
+    ],
+    "currency": "USD"
+  }
+}

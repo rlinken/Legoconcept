@@ -1,0 +1,134 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "75330-1",
+    "name": "Dagobah Jedi Training Diorama",
+    "theme": "Star Wars",
+    "subtheme": "Diorama Collection",
+    "year": 2022,
+    "pieces_count": 1000,
+    "minifigs_count": 3,
+    "minifigs": [
+      "sw0906",
+      "sw1199",
+      "sw1200"
+    ],
+    "availability": "retail",
+    "retail_price_us": 89.99,
+    "retail_price_uk": 79.99,
+    "retail_price_ca": 119.99,
+    "retail_price_eu": 89.99,
+    "retail_price_au": 119.99,
+    "ean": "5702017155562",
+    "upc": "673419357500",
+    "released_date": "2022-04-26",
+    "retired_date": "2023-11-25",
+    "current_value_new": 84.29,
+    "current_value_used": 75,
+    "current_value_used_low": 65.59,
+    "current_value_used_high": 90,
+    "forecast_value_new_2_years": 90.95,
+    "forecast_value_new_5_years": 100.78,
+    "price_events_new": [
+      {
+        "date": "2025-03-01",
+        "value": 84.29
+      },
+      {
+        "date": "2025-02-15",
+        "value": 85.56
+      },
+      {
+        "date": "2025-02-03",
+        "value": 81.17
+      },
+      {
+        "date": "2025-01-15",
+        "value": 79.99
+      },
+      {
+        "date": "2025-01-01",
+        "value": 76.82
+      },
+      {
+        "date": "2024-12-14",
+        "value": 75
+      },
+      {
+        "date": "2024-12-01",
+        "value": 75.85
+      },
+      {
+        "date": "2024-11-15",
+        "value": 79.9
+      },
+      {
+        "date": "2024-11-01",
+        "value": 75.85
+      },
+      {
+        "date": "2024-10-14",
+        "value": 79.73
+      },
+      {
+        "date": "2024-09-14",
+        "value": 80
+      },
+      {
+        "date": "2024-08-30",
+        "value": 79.99
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-09-28",
+        "value": 75
+      },
+      {
+        "date": "2024-09-16",
+        "value": 75.11
+      },
+      {
+        "date": "2024-09-02",
+        "value": 76.11
+      },
+      {
+        "date": "2024-07-17",
+        "value": 80.51
+      },
+      {
+        "date": "2024-07-04",
+        "value": 80.36
+      },
+      {
+        "date": "2024-06-19",
+        "value": 75
+      },
+      {
+        "date": "2024-06-02",
+        "value": 72.33
+      },
+      {
+        "date": "2024-04-13",
+        "value": 70
+      },
+      {
+        "date": "2024-03-28",
+        "value": 71.57
+      },
+      {
+        "date": "2024-03-11",
+        "value": 74.25
+      },
+      {
+        "date": "2024-02-28",
+        "value": 75
+      },
+      {
+        "date": "2024-02-18",
+        "value": 68.95
+      }
+    ],
+    "currency": "USD"
+  }
+}

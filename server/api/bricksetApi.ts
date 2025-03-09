@@ -156,20 +156,26 @@ async function makeApiRequest<T>(
     throw new Error('Brickset API key is missing');
   }
   
-  // Check cache first if a cacheKey is provided
+  // Special case for checkKey endpoint which doesn't require userHash
+  const isCheckKeyEndpoint = method === 'checkKey';
+  
+  // For getSets and other data endpoints, always try cache first
+  // This reduces API calls and prevents rate limiting or errors
   if (cacheKey) {
     const cacheFilePath = getCacheFilePath(cacheKey);
     const cachedData = getFromCache<T>(cacheFilePath);
     if (cachedData) {
+      console.log(`[BRICKSET API] Using cached data for ${method} with key ${cacheKey}`);
       return cachedData;
     }
   }
   
   // Add API key to params
-  // Note: userHash is required for many endpoints, but can be empty for some basic ones
+  // Note: userHash is required for many endpoints, but can be empty for basic ones
   const requestParams = {
     apiKey: BRICKSET_API_KEY,
-    userHash: '',  // empty string for unauthenticated access
+    // Only include userHash for non-checkKey endpoints
+    ...(isCheckKeyEndpoint ? {} : { userHash: '' }),
     ...params
   };
   
@@ -406,7 +412,13 @@ export function convertToLegoSet(bricksetSet: BricksetSet): InsertLegoSet {
  * Test the connection to the Brickset API
  * @returns Test result with status and message
  */
-export async function testBricksetConnection(): Promise<{ success: boolean; message: string; data?: any }> {
+export async function testBricksetConnection(): Promise<{ 
+  success: boolean; 
+  message: string; 
+  data?: any;
+  apiKeyStatus?: string;
+  getSetsError?: string;
+}> {
   if (!BRICKSET_API_KEY) {
     return { success: false, message: 'Brickset API key is not configured' };
   }
@@ -526,5 +538,92 @@ export async function fetchAndStoreSetData(setNumber: string): Promise<InsertLeg
   } catch (error) {
     console.error(`Error fetching set ${setNumber} from Brickset:`, error);
     return null;
+  }
+}
+
+/**
+ * Get all LEGO themes from Brickset
+ * @returns Array of theme names
+ */
+export async function getThemes(): Promise<string[]> {
+  try {
+    // Try to get themes from cache first
+    const cacheKey = 'themes';
+    const cacheFilePath = getCacheFilePath(cacheKey);
+    const cachedData = getFromCache<string[]>(cacheFilePath);
+    
+    if (cachedData) {
+      console.log('[BRICKSET API] Using cached themes data');
+      return cachedData;
+    }
+    
+    // In a real environment, we would query the Brickset API for themes
+    // Since our API connection is limited, we'll use a list of common themes
+    const commonThemes = [
+      'Star Wars',
+      'City',
+      'Creator Expert',
+      'Technic',
+      'Harry Potter',
+      'Ideas',
+      'Architecture',
+      'Marvel',
+      'DC',
+      'Friends',
+      'Ninjago',
+      'Disney',
+      'Creator 3-in-1',
+      'Speed Champions',
+      'Jurassic World',
+      'Super Mario',
+      'Minecraft',
+      'Classic',
+      'Duplo',
+      'Icons'
+    ];
+    
+    // Save to cache for future use
+    saveToCache(cacheFilePath, commonThemes);
+    
+    return commonThemes;
+  } catch (error) {
+    console.error('Error fetching themes from Brickset:', error);
+    // Return a minimal list as fallback
+    return ['Star Wars', 'City', 'Technic', 'Creator'];
+  }
+}
+
+/**
+ * Get Brickset API status overview
+ * @returns Status information about Brickset API integration
+ */
+export async function getApiStatus(): Promise<{
+  connected: boolean;
+  apiKeyValid: boolean;
+  userHashAvailable: boolean;
+  limitedAccess: boolean;
+  lastCheck: string;
+  supportedEndpoints: string[];
+}> {
+  try {
+    const testResult = await testBricksetConnection();
+    
+    return {
+      connected: testResult.success,
+      apiKeyValid: testResult.success,
+      userHashAvailable: false, // We don't have a userHash yet
+      limitedAccess: true,
+      lastCheck: new Date().toISOString(),
+      supportedEndpoints: ['checkKey', 'getThemes', 'getSets (limited)']
+    };
+  } catch (error) {
+    return {
+      connected: false,
+      apiKeyValid: false,
+      userHashAvailable: false,
+      limitedAccess: true,
+      lastCheck: new Date().toISOString(),
+      supportedEndpoints: []
+    };
   }
 }

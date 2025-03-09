@@ -4,7 +4,6 @@
  */
 
 import * as brickEconomyApi from '../api/brickEconomyApi';
-import * as ebayApi from '../api/ebayApi';
 import * as externalApis from '../api/externalApis';
 import * as rebrickableApi from '../api/rebrickableApi';
 import { LegoSet } from '../../shared/schema';
@@ -121,32 +120,12 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
     confidence: DataConfidence.LOW
   };
 
-  // Try secondary sources in parallel
-  const promises = [
-    ebayApi.getEbayPriceData(setNumber).catch((err) => {
-      console.error(`Error fetching eBay data for set ${setNumber}:`, err);
-      return null;
-    }),
-    externalApis.getBrickLinkPriceData(setNumber).catch((err) => {
-      console.error(`Error fetching BrickLink data for set ${setNumber}:`, err);
-      return null;
-    }),
-  ];
-
-  const [ebayData, brickLinkData] = await Promise.all(promises);
-  
-  // Fallback to eBay data
-  if (ebayData && ebayData.averagePrice > 0) {
-    console.log(`Using eBay data for set ${setNumber}`);
-    return {
-      currentValue: ebayData.averagePrice,
-      retailPrice: ebayData.currentRetailPrice || 0,
-      minMarketPrice: ebayData.lowestPrice,
-      maxMarketPrice: ebayData.highestPrice,
-      lastUpdated: new Date().toISOString(),
-      source: 'ebay',
-      confidence: DataConfidence.MEDIUM
-    };
+  // Try BrickLink as secondary source
+  let brickLinkData = null;
+  try {
+    brickLinkData = await externalApis.getBrickLinkPriceData(setNumber);
+  } catch (error) {
+    console.error(`Error fetching BrickLink data for set ${setNumber}:`, error);
   }
 
   // Third option: BrickLink data
@@ -177,53 +156,36 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
 }
 
 /**
- * Get price history data from multiple sources and combine them
+ * Get price history data from BrickEconomy
  * @param setNumber LEGO set number
  * @returns Array of price history points
  */
 export async function getUnifiedPriceHistory(setNumber: string): Promise<PriceHistoryPoint[]> {
-  const promises = [
-    brickEconomyApi.getSetPriceHistory(setNumber).catch(() => null),
-    ebayApi.getHistoricalSalesData(setNumber).catch(() => null)
-  ];
-
-  const [brickEconomyHistory, ebayHistory] = await Promise.all(promises);
-  
-  const historyPoints: PriceHistoryPoint[] = [];
-  
-  // Process Brick Economy data (primary source)
-  if (brickEconomyHistory && Array.isArray(brickEconomyHistory)) {
-    brickEconomyHistory.forEach(point => {
-      historyPoints.push({
-        date: point.date,
-        price: point.price,
-        source: 'brick-economy'
-      });
-    });
-  }
-  
-  // Combine with eBay data where appropriate
-  if (ebayHistory && ebayHistory.completedListings && Array.isArray(ebayHistory.completedListings)) {
-    ebayHistory.completedListings.forEach(listing => {
-      // Only add eBay data points if they don't overlap with Brick Economy dates
-      const existingDate = historyPoints.find(
-        p => new Date(p.date).toDateString() === new Date(listing.date).toDateString()
-      );
-      
-      if (!existingDate) {
+  try {
+    // Get price history from Brick Economy
+    const brickEconomyHistory = await brickEconomyApi.getSetPriceHistory(setNumber);
+    
+    const historyPoints: PriceHistoryPoint[] = [];
+    
+    // Process Brick Economy data
+    if (brickEconomyHistory && Array.isArray(brickEconomyHistory)) {
+      brickEconomyHistory.forEach((point: { date: string; price: number }) => {
         historyPoints.push({
-          date: listing.date,
-          price: listing.price,
-          source: 'ebay'
+          date: point.date,
+          price: point.price,
+          source: 'brick-economy'
         });
-      }
-    });
+      });
+    }
+    
+    // Sort by date
+    return historyPoints.sort((a, b) => 
+      new Date(a.date).getTime() - new Date(b.date).getTime()
+    );
+  } catch (error) {
+    console.error(`Error getting price history for set ${setNumber}:`, error);
+    return [];
   }
-  
-  // Sort by date
-  return historyPoints.sort((a, b) => 
-    new Date(a.date).getTime() - new Date(b.date).getTime()
-  );
 }
 
 /**
@@ -376,11 +338,7 @@ export async function testAllPricingConnections() {
     brickEconomy: await brickEconomyApi.testBrickEconomyConnection().catch(() => ({ 
       success: false, 
       message: 'Connection test failed' 
-    })),
-    ebay: await ebayApi.testEbayConnection().catch(() => ({ 
-      success: false, 
-      message: 'Connection test failed' 
-    })),
+    }))
   };
   
   return results;

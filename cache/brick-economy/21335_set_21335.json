@@ -1,0 +1,27 @@
+{
+  "data": {
+    "set_number": "21335-1",
+    "name": "Motorized Lighthouse",
+    "theme": "Ideas",
+    "year": 2022,
+    "pieces_count": 2065,
+    "minifigs_count": 2,
+    "minifigs": [
+      "idea123",
+      "idea124"
+    ],
+    "availability": "retail",
+    "retail_price_us": 299.99,
+    "retail_price_uk": 264.99,
+    "retail_price_ca": 379.99,
+    "retail_price_eu": 299.99,
+    "retail_price_au": 469.99,
+    "ean": "5702017189925",
+    "upc": "673419361484",
+    "released_date": "2022-09-01",
+    "current_value_new": 299.99,
+    "forecast_value_new_2_years": 316.58,
+    "forecast_value_new_5_years": 338.84,
+    "currency": "USD"
+  }
+}

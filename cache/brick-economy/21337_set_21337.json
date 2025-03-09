@@ -1,0 +1,151 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "21337-1",
+    "name": "Table Football",
+    "theme": "Ideas",
+    "year": 2022,
+    "pieces_count": 2339,
+    "minifigs_count": 22,
+    "minifigs": [
+      "idea125",
+      "idea126",
+      "idea127",
+      "idea128",
+      "idea129",
+      "idea130",
+      "idea131",
+      "idea132",
+      "idea133",
+      "idea134",
+      "idea135",
+      "idea136",
+      "idea137",
+      "idea138",
+      "idea139",
+      "idea141",
+      "idea142",
+      "idea143",
+      "idea144",
+      "idea145",
+      "idea146"
+    ],
+    "availability": "retail",
+    "retail_price_us": 249.99,
+    "retail_price_uk": 214.99,
+    "retail_price_ca": 309.99,
+    "retail_price_eu": 249.99,
+    "retail_price_au": 379.99,
+    "ean": "5702017247014",
+    "upc": "673419366441",
+    "released_date": "2022-11-01",
+    "retired_date": "2023-12-01",
+    "current_value_new": 215.59,
+    "current_value_used": 170.26,
+    "current_value_used_low": 155.42,
+    "current_value_used_high": 204.32,
+    "forecast_value_new_2_years": 232.62,
+    "forecast_value_new_5_years": 257.77,
+    "price_events_new": [
+      {
+        "date": "2025-03-01",
+        "value": 215.59
+      },
+      {
+        "date": "2025-02-15",
+        "value": 230.23
+      },
+      {
+        "date": "2025-02-03",
+        "value": 212.21
+      },
+      {
+        "date": "2025-01-15",
+        "value": 201.07
+      },
+      {
+        "date": "2025-01-01",
+        "value": 205.61
+      },
+      {
+        "date": "2024-12-14",
+        "value": 207.93
+      },
+      {
+        "date": "2024-12-01",
+        "value": 212.81
+      },
+      {
+        "date": "2024-11-01",
+        "value": 209.39
+      },
+      {
+        "date": "2024-10-14",
+        "value": 225
+      },
+      {
+        "date": "2024-09-14",
+        "value": 213.87
+      },
+      {
+        "date": "2024-08-14",
+        "value": 213.8
+      },
+      {
+        "date": "2024-08-01",
+        "value": 198.92
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-10-15",
+        "value": 170.26
+      },
+      {
+        "date": "2024-09-02",
+        "value": 170.17
+      },
+      {
+        "date": "2024-08-17",
+        "value": 169.22
+      },
+      {
+        "date": "2024-08-03",
+        "value": 167.16
+      },
+      {
+        "date": "2024-07-17",
+        "value": 164.16
+      },
+      {
+        "date": "2024-06-19",
+        "value": 163.83
+      },
+      {
+        "date": "2024-05-03",
+        "value": 164.36
+      },
+      {
+        "date": "2024-04-27",
+        "value": 164.37
+      },
+      {
+        "date": "2024-04-13",
+        "value": 164.77
+      },
+      {
+        "date": "2024-03-28",
+        "value": 167.09
+      },
+      {
+        "date": "2024-03-11",
+        "value": 167.72
+      },
+      {
+        "date": "2024-02-28",
+        "value": 167.11
+      }
+    ],
+    "currency": "USD"
+  }
+}

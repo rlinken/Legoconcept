@@ -1,0 +1,100 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "76405-1",
+    "name": "Hogwarts Express Collectors' Edition",
+    "theme": "Harry Potter",
+    "year": 2022,
+    "pieces_count": 5129,
+    "minifigs_count": 20,
+    "minifigs": [
+      "hp155",
+      "hp316",
+      "hp376",
+      "hp377",
+      "hp378",
+      "hp379",
+      "hp380",
+      "hp381",
+      "hp382",
+      "hp383",
+      "hp384",
+      "hp385",
+      "hp386",
+      "hp387",
+      "hp388",
+      "hp389",
+      "hp390",
+      "hp391",
+      "hp392",
+      "hp393"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 499.99,
+    "retail_price_uk": 429.99,
+    "retail_price_ca": 619.99,
+    "retail_price_eu": 499.99,
+    "retail_price_au": 799.99,
+    "ean": "5702017152691",
+    "upc": "673419355544",
+    "released_date": "2022-08-31",
+    "retired_date": "2024-11-24",
+    "current_value_new": 631.51,
+    "current_value_used": 524.15,
+    "current_value_used_low": 514.19,
+    "current_value_used_high": 583.38,
+    "forecast_value_new_2_years": 704.64,
+    "forecast_value_new_5_years": 812.6,
+    "price_events_new": [
+      {
+        "date": "2025-03-01",
+        "value": 631.51
+      },
+      {
+        "date": "2025-02-03",
+        "value": 624.62
+      },
+      {
+        "date": "2025-01-15",
+        "value": 550.62
+      },
+      {
+        "date": "2025-01-01",
+        "value": 560
+      },
+      {
+        "date": "2024-12-14",
+        "value": 557.83
+      },
+      {
+        "date": "2024-12-10",
+        "value": 493.23
+      },
+      {
+        "date": "2024-12-01",
+        "value": 483.95
+      },
+      {
+        "date": "2024-11-15",
+        "value": 438.1
+      },
+      {
+        "date": "2024-11-01",
+        "value": 426.68
+      },
+      {
+        "date": "2024-10-14",
+        "value": 422.3
+      },
+      {
+        "date": "2024-09-26",
+        "value": 426.92
+      },
+      {
+        "date": "2024-09-14",
+        "value": 424.88
+      }
+    ],
+    "currency": "USD"
+  }
+}

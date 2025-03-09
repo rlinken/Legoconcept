@@ -1,0 +1,23 @@
+{
+  "data": {
+    "set_number": "10280-1",
+    "name": "Flower Bouquet",
+    "theme": "Icons",
+    "subtheme": "Botanical Collection",
+    "year": 2021,
+    "pieces_count": 756,
+    "availability": "retail",
+    "retail_price_us": 59.99,
+    "retail_price_uk": 54.99,
+    "retail_price_ca": 79.99,
+    "retail_price_eu": 59.99,
+    "retail_price_au": 89.99,
+    "ean": "5702016913767",
+    "upc": "673419340526",
+    "released_date": "2021-01-01",
+    "current_value_new": 59.99,
+    "forecast_value_new_2_years": 66.91,
+    "forecast_value_new_5_years": 74.46,
+    "currency": "USD"
+  }
+}

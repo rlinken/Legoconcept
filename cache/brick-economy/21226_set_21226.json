@@ -1,0 +1,79 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "21226-1",
+    "name": "Art Project - Create Together",
+    "theme": "LEGO Art",
+    "year": 2021,
+    "pieces_count": 4138,
+    "availability": "retail",
+    "retail_price_us": 119.99,
+    "retail_price_uk": 114.99,
+    "retail_price_ca": 149.99,
+    "retail_price_eu": 119.99,
+    "retail_price_au": 179.99,
+    "ean": "5702017085210",
+    "upc": "673419350587",
+    "released_date": "2021-12-04",
+    "retired_date": "2023-03-23",
+    "current_value_new": 128.21,
+    "current_value_used": 80.41,
+    "current_value_used_low": 78.8,
+    "current_value_used_high": 96.49,
+    "forecast_value_new_2_years": 133.39,
+    "forecast_value_new_5_years": 141.05,
+    "rolling_growth_lastyear": 4.17,
+    "rolling_growth_12months": 2.47,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 128.21
+      },
+      {
+        "date": "2025-02-15",
+        "value": 120.1
+      },
+      {
+        "date": "2025-02-03",
+        "value": 118.17
+      },
+      {
+        "date": "2025-01-15",
+        "value": 127.74
+      },
+      {
+        "date": "2024-12-15",
+        "value": 129.85
+      },
+      {
+        "date": "2024-12-01",
+        "value": 128.73
+      },
+      {
+        "date": "2024-11-15",
+        "value": 134.37
+      },
+      {
+        "date": "2024-11-01",
+        "value": 124.25
+      },
+      {
+        "date": "2024-10-14",
+        "value": 133.09
+      },
+      {
+        "date": "2024-09-26",
+        "value": 135
+      },
+      {
+        "date": "2024-09-14",
+        "value": 140.77
+      },
+      {
+        "date": "2024-08-30",
+        "value": 140.23
+      }
+    ],
+    "currency": "USD"
+  }
+}

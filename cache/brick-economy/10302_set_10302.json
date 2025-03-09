@@ -1,0 +1,23 @@
+{
+  "data": {
+    "set_number": "10302-1",
+    "name": "Optimus Prime",
+    "theme": "Icons",
+    "subtheme": "Licensed",
+    "year": 2022,
+    "pieces_count": 1508,
+    "availability": "exclusive",
+    "retail_price_us": 179.99,
+    "retail_price_uk": 159.99,
+    "retail_price_ca": 239.99,
+    "retail_price_eu": 179.99,
+    "retail_price_au": 279.99,
+    "ean": "5702017153209",
+    "upc": "673419760317",
+    "released_date": "2022-06-01",
+    "current_value_new": 179.99,
+    "forecast_value_new_2_years": 195.89,
+    "forecast_value_new_5_years": 213.07,
+    "currency": "USD"
+  }
+}

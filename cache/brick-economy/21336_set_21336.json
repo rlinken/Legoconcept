@@ -1,0 +1,96 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "21336-1",
+    "name": "The Office",
+    "theme": "Ideas",
+    "subtheme": "Licensed",
+    "year": 2022,
+    "pieces_count": 1164,
+    "minifigs_count": 15,
+    "minifigs": [
+      "idea107",
+      "idea108",
+      "idea109",
+      "idea110",
+      "idea111",
+      "idea112",
+      "idea113",
+      "idea114",
+      "idea115",
+      "idea116",
+      "idea117",
+      "idea118",
+      "idea119",
+      "idea120",
+      "idea121"
+    ],
+    "availability": "retail",
+    "retail_price_us": 119.99,
+    "retail_price_uk": 104.99,
+    "retail_price_ca": 149.99,
+    "retail_price_eu": 119.99,
+    "retail_price_au": 179.99,
+    "ean": "5702017261157",
+    "upc": "673419368216",
+    "released_date": "2022-10-01",
+    "retired_date": "2024-11-16",
+    "current_value_new": 123.26,
+    "current_value_used": 102.31,
+    "current_value_used_low": 101.14,
+    "current_value_used_high": 114.74,
+    "forecast_value_new_2_years": 147.18,
+    "forecast_value_new_5_years": 182.48,
+    "price_events_new": [
+      {
+        "date": "2025-03-01",
+        "value": 123.26
+      },
+      {
+        "date": "2025-02-15",
+        "value": 124.99
+      },
+      {
+        "date": "2025-02-03",
+        "value": 127.79
+      },
+      {
+        "date": "2025-01-15",
+        "value": 124.98
+      },
+      {
+        "date": "2025-01-01",
+        "value": 120.64
+      },
+      {
+        "date": "2024-12-14",
+        "value": 123.93
+      },
+      {
+        "date": "2024-12-01",
+        "value": 124.21
+      },
+      {
+        "date": "2024-11-15",
+        "value": 135.44
+      },
+      {
+        "date": "2024-11-01",
+        "value": 134.96
+      },
+      {
+        "date": "2024-10-14",
+        "value": 129.95
+      },
+      {
+        "date": "2024-09-26",
+        "value": 124.96
+      },
+      {
+        "date": "2024-09-14",
+        "value": 124.86
+      }
+    ],
+    "currency": "USD"
+  }
+}

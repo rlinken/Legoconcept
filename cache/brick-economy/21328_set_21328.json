@@ -1,0 +1,138 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "21328-1",
+    "name": "Seinfeld",
+    "theme": "Ideas",
+    "subtheme": "Licensed",
+    "year": 2021,
+    "pieces_count": 1326,
+    "minifigs_count": 5,
+    "minifigs": [
+      "idea092",
+      "idea093",
+      "idea094",
+      "idea095",
+      "idea096"
+    ],
+    "availability": "retaillimited",
+    "retail_price_us": 79.99,
+    "retail_price_uk": 69.99,
+    "retail_price_ca": 109.99,
+    "retail_price_eu": 79.99,
+    "retail_price_au": 129.99,
+    "ean": "5702016995756",
+    "upc": "673419345958",
+    "released_date": "2021-07-21",
+    "retired_date": "2022-11-29",
+    "current_value_new": 130.05,
+    "current_value_used": 77.43,
+    "current_value_used_low": 65.85,
+    "current_value_used_high": 92.92,
+    "forecast_value_new_2_years": 156.51,
+    "forecast_value_new_5_years": 195.58,
+    "rolling_growth_lastyear": 3.12,
+    "rolling_growth_12months": 0.38,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 130.05
+      },
+      {
+        "date": "2025-02-15",
+        "value": 141.46
+      },
+      {
+        "date": "2025-02-03",
+        "value": 99.8
+      },
+      {
+        "date": "2025-01-15",
+        "value": 90.92
+      },
+      {
+        "date": "2025-01-01",
+        "value": 85.17
+      },
+      {
+        "date": "2024-12-15",
+        "value": 84.45
+      },
+      {
+        "date": "2024-12-01",
+        "value": 84.44
+      },
+      {
+        "date": "2024-11-15",
+        "value": 85.3
+      },
+      {
+        "date": "2024-11-01",
+        "value": 88.75
+      },
+      {
+        "date": "2024-10-14",
+        "value": 102.64
+      },
+      {
+        "date": "2024-09-27",
+        "value": 86.9
+      },
+      {
+        "date": "2024-09-14",
+        "value": 97.63
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-10-15",
+        "value": 77.43
+      },
+      {
+        "date": "2024-09-28",
+        "value": 80
+      },
+      {
+        "date": "2024-09-16",
+        "value": 76.73
+      },
+      {
+        "date": "2024-08-17",
+        "value": 76
+      },
+      {
+        "date": "2024-08-03",
+        "value": 84.52
+      },
+      {
+        "date": "2024-07-04",
+        "value": 84.88
+      },
+      {
+        "date": "2024-03-11",
+        "value": 85
+      },
+      {
+        "date": "2024-02-28",
+        "value": 83.33
+      },
+      {
+        "date": "2024-02-18",
+        "value": 82.52
+      },
+      {
+        "date": "2024-02-10",
+        "value": 70.66
+      },
+      {
+        "date": "2024-02-02",
+        "value": 67.19
+      },
+      {
+        "date": "2024-01-25",
+        "value": 67.19
+      }
+    ],
+    "currency": "USD"
+  }
+}

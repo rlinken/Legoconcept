@@ -1,0 +1,23 @@
+{
+  "data": {
+    "set_number": "42146-1",
+    "name": "Liebherr LR13000",
+    "theme": "Technic",
+    "subtheme": "Licensed",
+    "year": 2023,
+    "pieces_count": 2883,
+    "availability": "retail",
+    "retail_price_us": 699.99,
+    "retail_price_uk": 579.99,
+    "retail_price_ca": 899.99,
+    "retail_price_eu": 679.99,
+    "retail_price_au": 1049.99,
+    "ean": "5702017156026",
+    "upc": "673419358583",
+    "released_date": "2023-08-01",
+    "current_value_new": 699.99,
+    "forecast_value_new_2_years": 716.67,
+    "forecast_value_new_5_years": 730.69,
+    "currency": "USD"
+  }
+}

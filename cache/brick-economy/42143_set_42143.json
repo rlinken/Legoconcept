@@ -1,0 +1,22 @@
+{
+  "data": {
+    "set_number": "42143-1",
+    "name": "Ferrari Daytona SP3",
+    "theme": "Technic",
+    "year": 2022,
+    "pieces_count": 3778,
+    "availability": "retaillimited",
+    "retail_price_us": 449.99,
+    "retail_price_uk": 389.99,
+    "retail_price_ca": 559.99,
+    "retail_price_eu": 449.99,
+    "retail_price_au": 659.99,
+    "ean": "5702017159041",
+    "upc": "673419356916",
+    "released_date": "2022-06-01",
+    "current_value_new": 449.99,
+    "forecast_value_new_2_years": 468.36,
+    "forecast_value_new_5_years": 516.46,
+    "currency": "USD"
+  }
+}

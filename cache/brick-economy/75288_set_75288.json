@@ -1,0 +1,139 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "75288-1",
+    "name": "AT-AT",
+    "theme": "Star Wars",
+    "subtheme": "Episode V",
+    "year": 2020,
+    "pieces_count": 1267,
+    "minifigs_count": 6,
+    "minifigs": [
+      "sw0991",
+      "sw1101",
+      "sw1102",
+      "sw1103",
+      "sw1104",
+      "sw1105"
+    ],
+    "availability": "retail",
+    "retail_price_us": 169.99,
+    "retail_price_uk": 149.99,
+    "retail_price_ca": 209.99,
+    "retail_price_eu": 169.99,
+    "retail_price_au": 249.99,
+    "ean": "5702016617320",
+    "upc": "673419326346",
+    "released_date": "2020-08-01",
+    "retired_date": "2023-12-31",
+    "current_value_new": 252.9,
+    "current_value_used": 145.3,
+    "current_value_used_low": 140,
+    "current_value_used_high": 174.36,
+    "forecast_value_new_2_years": 280.93,
+    "forecast_value_new_5_years": 340.75,
+    "rolling_growth_lastyear": 5.18,
+    "rolling_growth_12months": 2.67,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 252.9
+      },
+      {
+        "date": "2025-02-15",
+        "value": 264.4
+      },
+      {
+        "date": "2025-02-03",
+        "value": 192.42
+      },
+      {
+        "date": "2025-01-15",
+        "value": 183.56
+      },
+      {
+        "date": "2025-01-01",
+        "value": 177.9
+      },
+      {
+        "date": "2024-12-15",
+        "value": 177.55
+      },
+      {
+        "date": "2024-12-02",
+        "value": 177.44
+      },
+      {
+        "date": "2024-11-15",
+        "value": 176.98
+      },
+      {
+        "date": "2024-11-01",
+        "value": 177.67
+      },
+      {
+        "date": "2024-10-14",
+        "value": 182.56
+      },
+      {
+        "date": "2024-09-27",
+        "value": 179.37
+      },
+      {
+        "date": "2024-09-15",
+        "value": 178.32
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-10-15",
+        "value": 145.3
+      },
+      {
+        "date": "2024-09-28",
+        "value": 145.31
+      },
+      {
+        "date": "2024-09-16",
+        "value": 144.9
+      },
+      {
+        "date": "2024-09-02",
+        "value": 146.44
+      },
+      {
+        "date": "2024-08-17",
+        "value": 153.07
+      },
+      {
+        "date": "2024-08-03",
+        "value": 156.59
+      },
+      {
+        "date": "2024-07-17",
+        "value": 155.22
+      },
+      {
+        "date": "2024-07-04",
+        "value": 156.51
+      },
+      {
+        "date": "2024-06-19",
+        "value": 150
+      },
+      {
+        "date": "2024-06-02",
+        "value": 152.01
+      },
+      {
+        "date": "2024-05-03",
+        "value": 150
+      },
+      {
+        "date": "2024-04-27",
+        "value": 150.67
+      }
+    ],
+    "currency": "USD"
+  }
+}

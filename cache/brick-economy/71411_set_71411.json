@@ -1,0 +1,23 @@
+{
+  "data": {
+    "set_number": "71411-1",
+    "name": "The Mighty Bowser",
+    "theme": "Super Mario",
+    "subtheme": "Miscellaneous",
+    "year": 2022,
+    "pieces_count": 2807,
+    "availability": "retail",
+    "retail_price_us": 269.99,
+    "retail_price_uk": 229.99,
+    "retail_price_ca": 349.99,
+    "retail_price_eu": 269.99,
+    "retail_price_au": 399.99,
+    "ean": "5702017155319",
+    "upc": "673419357227",
+    "released_date": "2022-10-01",
+    "current_value_new": 269.99,
+    "forecast_value_new_2_years": 312.44,
+    "forecast_value_new_5_years": 337.35,
+    "currency": "USD"
+  }
+}

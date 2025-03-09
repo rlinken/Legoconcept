@@ -1,0 +1,135 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "75312-1",
+    "name": "Boba Fett's Starship",
+    "theme": "Star Wars",
+    "subtheme": "The Mandalorian",
+    "year": 2021,
+    "pieces_count": 592,
+    "minifigs_count": 2,
+    "minifigs": [
+      "sw1135",
+      "sw1158"
+    ],
+    "availability": "retail",
+    "retail_price_us": 49.99,
+    "retail_price_uk": 44.99,
+    "retail_price_ca": 69.99,
+    "retail_price_eu": 49.99,
+    "retail_price_au": 79.99,
+    "ean": "5702016913859",
+    "upc": "673419340601",
+    "released_date": "2021-08-01",
+    "retired_date": "2023-12-01",
+    "current_value_new": 47.87,
+    "current_value_used": 25.94,
+    "current_value_used_low": 25,
+    "current_value_used_high": 31.12,
+    "forecast_value_new_2_years": 51.65,
+    "forecast_value_new_5_years": 57.23,
+    "rolling_growth_lastyear": 2.84,
+    "rolling_growth_12months": 3.42,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 47.87
+      },
+      {
+        "date": "2025-02-15",
+        "value": 50.01
+      },
+      {
+        "date": "2025-02-03",
+        "value": 46.46
+      },
+      {
+        "date": "2025-01-01",
+        "value": 45.85
+      },
+      {
+        "date": "2024-12-15",
+        "value": 45.42
+      },
+      {
+        "date": "2024-12-01",
+        "value": 49
+      },
+      {
+        "date": "2024-11-15",
+        "value": 47.2
+      },
+      {
+        "date": "2024-11-01",
+        "value": 46.99
+      },
+      {
+        "date": "2024-10-14",
+        "value": 45.99
+      },
+      {
+        "date": "2024-09-27",
+        "value": 46.21
+      },
+      {
+        "date": "2024-09-14",
+        "value": 43.33
+      },
+      {
+        "date": "2024-08-30",
+        "value": 40.63
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-10-15",
+        "value": 25.94
+      },
+      {
+        "date": "2024-09-28",
+        "value": 25
+      },
+      {
+        "date": "2024-09-16",
+        "value": 27.66
+      },
+      {
+        "date": "2024-09-02",
+        "value": 30
+      },
+      {
+        "date": "2024-08-03",
+        "value": 29.99
+      },
+      {
+        "date": "2024-06-19",
+        "value": 30.45
+      },
+      {
+        "date": "2024-05-17",
+        "value": 30
+      },
+      {
+        "date": "2024-05-03",
+        "value": 30.43
+      },
+      {
+        "date": "2024-04-27",
+        "value": 30.36
+      },
+      {
+        "date": "2024-03-11",
+        "value": 30
+      },
+      {
+        "date": "2024-02-28",
+        "value": 32
+      },
+      {
+        "date": "2024-02-18",
+        "value": 34
+      }
+    ],
+    "currency": "USD"
+  }
+}

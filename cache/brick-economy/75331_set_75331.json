@@ -1,0 +1,30 @@
+{
+  "data": {
+    "set_number": "75331-1",
+    "name": "The Razor Crest",
+    "theme": "Star Wars",
+    "subtheme": "Ultimate Collector Series",
+    "year": 2022,
+    "pieces_count": 6187,
+    "minifigs_count": 4,
+    "minifigs": [
+      "sw1113",
+      "sw1242",
+      "sw1243",
+      "sw1244"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 599.99,
+    "retail_price_uk": 519.99,
+    "retail_price_ca": 759.99,
+    "retail_price_eu": 599.99,
+    "retail_price_au": 899.99,
+    "ean": "5702017155579",
+    "upc": "673419357517",
+    "released_date": "2022-10-07",
+    "current_value_new": 599.99,
+    "forecast_value_new_2_years": 627.59,
+    "forecast_value_new_5_years": 668.34,
+    "currency": "USD"
+  }
+}
