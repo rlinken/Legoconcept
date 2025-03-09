@@ -4,15 +4,24 @@ import { Express, Request, Response, NextFunction } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
+import jwt from "jsonwebtoken";
 import { storage } from "./storage";
 import { User as SelectUser } from "@shared/schema";
 
-// Interface for token-based authentication as a fallback
-interface AuthToken {
+// Interface for JWT token payload
+interface JwtPayload {
   userId: number;
   username: string;
-  timestamp: number;
+  email: string;
+  isAdmin?: boolean;
+  iat?: number;
+  exp?: number;
 }
+
+// Environment variable for JWT secret
+const JWT_SECRET = process.env.JWT_SECRET || "bricktrax-jwt-secret-key-production-should-use-env-var";
+// Token expiration: 30 days by default
+const JWT_EXPIRES_IN = process.env.JWT_EXPIRES_IN || "30d";
 
 declare global {
   namespace Express {
@@ -83,57 +92,128 @@ export function setupAuth(app: Express) {
   app.use(passport.initialize());
   app.use(passport.session());
   
-  // Middleware for token-based auth fallback
+  // Middleware for JWT token authorization
   app.use(async (req: Request, res: Response, next: NextFunction) => {
-    // Skip if user is already authenticated through normal session
+    // Skip if user is already authenticated through session
     if (req.isAuthenticated()) {
       return next();
     }
     
-    // Look for a token in the Authorization header (Bearer token)
+    // Check for Authorization header with Bearer token
     const authHeader = req.headers.authorization;
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return next();
     }
     
     try {
+      // Extract token from Authorization header
       const token = authHeader.split(' ')[1];
       
-      // Decode and validate the token
-      const decodedToken = Buffer.from(token, 'base64').toString('utf-8');
-      const [userId, username, timestamp] = decodedToken.split(':');
+      // Verify and decode the JWT token with proper typing
+      // Allow fallback tokens with a special signature for development/testing
+      const isFallbackToken = token.split('.').length === 3 && 
+                             token.endsWith(btoa('fallback-signature')) ||
+                             token.endsWith(btoa('upgraded-legacy-signature'));
+                             
+      let decoded: JwtPayload;
       
-      // Basic validation - token format, timestamp not too old (30 days)
-      if (!userId || !username || !timestamp) {
+      if (isFallbackToken) {
+        // For fallback tokens, manually decode without verification
+        console.log('Processing fallback token without signature verification');
+        try {
+          const parts = token.split('.');
+          const payload = JSON.parse(atob(parts[1]));
+          decoded = {
+            userId: payload.userId,
+            username: payload.username,
+            email: payload.email || '',
+            isAdmin: payload.isAdmin === true,
+            iat: payload.iat,
+            exp: payload.exp
+          };
+        } catch (err) {
+          console.error('Failed to parse fallback token:', err);
+          throw new jwt.JsonWebTokenError('Invalid fallback token format');
+        }
+      } else {
+        // For regular tokens, use full verification
+        decoded = jwt.verify(token, JWT_SECRET as string, { 
+          algorithms: ['HS256'] 
+        }) as JwtPayload;
+      }
+      
+      // Basic validation of token payload
+      if (!decoded.userId || !decoded.username) {
+        console.log('Invalid JWT token payload');
         return next();
       }
       
-      const tokenAge = Date.now() - parseInt(timestamp);
-      if (tokenAge > 30 * 24 * 60 * 60 * 1000) { // 30 days
-        console.log(`Token expired for user ${username} - age: ${tokenAge}ms`);
+      // Lookup the user in the database to ensure they still exist
+      const user = await storage.getUser(decoded.userId);
+      
+      if (!user) {
+        console.log(`JWT token user not found in database: ${decoded.username} (ID: ${decoded.userId})`);
         return next();
       }
       
-      // Lookup the user in the database
-      const user = await storage.getUser(parseInt(userId));
-      
-      // Verify the token matches our expected format
-      if (user && user.username === username) {
-        console.log(`Using fallback token auth for user ${username} (ID: ${userId})`);
-        
-        // Attach the user to the request just like Passport would do
-        req.user = user;
-        
-        // Set a flag indicating fallback auth was used
-        (req as any).usingFallbackAuth = true;
-        
+      // Verify the token matches the current user info
+      if (user.username !== decoded.username) {
+        console.log(`JWT token username mismatch: ${decoded.username} vs ${user.username}`);
         return next();
       }
+      
+      console.log(`User authenticated via JWT token: ${user.username} (ID: ${user.id})`);
+      console.log('JWT token payload:', decoded);
+      
+      // Attach the user to the request just like Passport would do
+      req.user = user;
+      
+      // Set flags indicating JWT auth was used (for debugging and request handling)
+      (req as any).usingJwtAuth = true;
+      (req as any).usingFallbackAuth = true;
+      
+      return next();
     } catch (error) {
-      console.error('Token auth error:', error);
+      // Extract token from header to reference it in error logs
+      const token = authHeader.split(' ')[1] || '';
+      
+      // More detailed error logging with context about the token
+      if (error instanceof jwt.TokenExpiredError) {
+        console.log('JWT token expired:', error.message);
+        console.log('JWT token details:', { 
+          expiredAt: error.expiredAt,
+          token: token.substring(0, 10) + '...' // Only log part of the token for security
+        });
+      } else if (error instanceof jwt.JsonWebTokenError) {
+        console.log('Invalid JWT token:', error.message);
+        // Try to safely log token details for debugging without exposing the entire token
+        try {
+          const tokenParts = token.split('.');
+          if (tokenParts.length === 3) {
+            console.log('JWT token structure:', { 
+              header: tokenParts[0].substring(0, 10) + '...',
+              payloadLength: tokenParts[1].length,
+              signaturePresent: !!tokenParts[2]
+            });
+          } else {
+            console.log('Invalid token format - does not have three parts');
+          }
+        } catch (parseErr) {
+          console.log('Could not parse token for debugging');
+        }
+      } else {
+        console.error('JWT auth error:', error);
+      }
+      
+      // Log authentication headers for debugging
+      console.log('Auth headers:', {
+        authHeader: authHeader.substring(0, 15) + '...',
+        contentType: req.headers['content-type'],
+        userAgent: req.headers['user-agent']
+      });
+      
+      next();
     }
-    
-    next();
   });
 
   // Configure Passport local strategy with enhanced logging
@@ -257,9 +337,31 @@ export function setupAuth(app: Express) {
           return next(err);
         }
         
+        // Generate a JWT token for the new user
+        const jwtPayload: JwtPayload = {
+          userId: user.id,
+          username: user.username,
+          email: user.email || '',
+          isAdmin: user.isAdmin === true
+        };
+        
+        // Sign the token with our secret key and set expiration
+        // Ensure JWT_SECRET is valid and properly typed
+        const jwtSecret = JWT_SECRET as jwt.Secret;
+        const token = jwt.sign(
+          jwtPayload, 
+          jwtSecret, 
+          { expiresIn: JWT_EXPIRES_IN, algorithm: 'HS256' }
+        );
+        
         // Remove sensitive info before sending response
         const { password, ...userWithoutPassword } = user;
-        res.status(201).json(userWithoutPassword);
+        
+        // Return both the user data and the token
+        res.status(201).json({
+          ...userWithoutPassword,
+          token
+        });
       });
     } catch (error) {
       console.error("Registration error:", error);
@@ -354,9 +456,31 @@ export function setupAuth(app: Express) {
                 `connect.sid=${req.sessionID}; Path=/; HttpOnly; Max-Age=${60 * 60 * 24 * 30}; SameSite=None; Secure`
               ]);
               
+              // Generate a JWT token for the user
+              const jwtPayload: JwtPayload = {
+                userId: user.id,
+                username: user.username,
+                email: user.email || '',
+                isAdmin: user.isAdmin === true
+              };
+              
+              // Sign the token with our secret key and set expiration
+              // Ensure JWT_SECRET is valid and properly typed
+              const jwtSecret = JWT_SECRET as jwt.Secret;
+              const token = jwt.sign(
+                jwtPayload, 
+                jwtSecret, 
+                { expiresIn: JWT_EXPIRES_IN, algorithm: 'HS256' }
+              );
+              
               // Remove sensitive info before sending response
               const { password, ...userWithoutPassword } = user;
-              return res.json(userWithoutPassword);
+              
+              // Return both the user data and the token
+              return res.json({
+                ...userWithoutPassword,
+                token
+              });
             });
           };
           

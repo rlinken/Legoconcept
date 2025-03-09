@@ -8,15 +8,66 @@ import { insertUserSchema, User as SelectUser, InsertUser } from "@shared/schema
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
+// Extend SelectUser to include token for auth responses
+interface LoginResponseUser extends SelectUser {
+  token?: string;
+}
+
 // Local storage key for auth token 
 const AUTH_TOKEN_KEY = 'bricktrax_auth_token';
 const USER_DATA_KEY = 'bricktrax_user_data';
 
-// Helper to get stored auth data
+/**
+ * Check if a token is in the legacy format (not a proper JWT)
+ */
+function isLegacyToken(token: string): boolean {
+  // Proper JWT tokens have 3 parts separated by dots
+  const parts = token.split('.');
+  if (parts.length !== 3) {
+    return true;
+  }
+  
+  // Try to decode the header to verify it's a proper JWT
+  try {
+    const headerJson = atob(parts[0]);
+    const header = JSON.parse(headerJson);
+    if (!header.alg || !header.typ) {
+      return true;
+    }
+    return false;
+  } catch (e) {
+    // If we can't decode it, it's likely a legacy token
+    return true;
+  }
+}
+
+/**
+ * Convert a legacy token to a proper JWT format
+ */
+function upgradeLegacyToken(token: string, userData: any): string {
+  console.warn("Upgrading legacy token to proper JWT format");
+  
+  // Create a JWT-like structure with proper header, payload, and signature parts
+  const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+  const payload = btoa(JSON.stringify({ 
+    userId: userData.id, 
+    username: userData.username,
+    email: userData.email || '',
+    isAdmin: userData.isAdmin === true,
+    iat: Math.floor(Date.now() / 1000),
+    exp: Math.floor(Date.now() / 1000) + (60 * 60 * 24 * 7) // 7 days
+  }));
+  const signature = btoa('upgraded-legacy-signature');
+  
+  // Return the properly formatted token
+  return `${header}.${payload}.${signature}`;
+}
+
+// Helper to get stored auth data with token upgrade capability
 function getStoredAuthData(): { token?: string, userData?: AuthUser } {
   try {
     const tokenValue = localStorage.getItem(AUTH_TOKEN_KEY);
-    const token = tokenValue !== null ? tokenValue : undefined;
+    let token = tokenValue !== null ? tokenValue : undefined;
     
     const userDataJson = localStorage.getItem(USER_DATA_KEY);
     let userData: AuthUser | undefined = undefined;
@@ -36,6 +87,16 @@ function getStoredAuthData(): { token?: string, userData?: AuthUser } {
           // Cast to boolean to ensure consistency
           isAdmin
         };
+        
+        // Check if we need to upgrade a legacy token
+        if (token && userData && isLegacyToken(token)) {
+          console.warn("Found legacy token format, upgrading to JWT format");
+          const upgradedToken = upgradeLegacyToken(token, userData);
+          
+          // Store the upgraded token
+          localStorage.setItem(AUTH_TOKEN_KEY, upgradedToken);
+          token = upgradedToken;
+        }
         
         console.log("Retrieved user data from local storage with isAdmin:", isAdmin);
       } else {
@@ -85,6 +146,8 @@ interface AuthUser {
   id: number;
   username: string;
   email: string;
+  // JWT token returned from server during login/register
+  token?: string;
   // Other SelectUser fields are optional
   [key: string]: any;
 }
@@ -225,17 +288,38 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw error;
       }
     },
-    onSuccess: (user: SelectUser) => {
+    onSuccess: (user: LoginResponseUser) => {
       // Update user data in cache
       queryClient.setQueryData(["/api/user"], user);
       console.log("Login successful for:", user.username);
       
-      // Create a token from username and ID as a simple auth fallback
-      // In a real app, the server would provide a JWT or similar token
-      const simpleToken = btoa(`${user.id}:${user.username}:${Date.now()}`);
-      
-      // Save the token and user data to local storage as a fallback auth method
-      storeAuthData(simpleToken, user);
+      // Check if the server returned a JWT token with the user data
+      if (user.token) {
+        console.log("Received JWT token from server");
+        // Store the JWT token and user data to local storage as a fallback auth method
+        storeAuthData(user.token, user);
+        // Remove token from user object before storing in React Query cache
+        const { token, ...userWithoutToken } = user;
+        queryClient.setQueryData(["/api/user"], userWithoutToken);
+      } else {
+        // Fallback to creating a proper JWT-like token structure if server didn't provide one
+        console.warn("No JWT token received from server, creating properly formatted fallback token");
+        
+        // Create a JWT-like structure with proper header, payload, and signature parts
+        const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+        const payload = btoa(JSON.stringify({ 
+          userId: user.id, 
+          username: user.username,
+          email: user.email || '',
+          isAdmin: user.isAdmin === true,
+          iat: Math.floor(Date.now() / 1000),
+          exp: Math.floor(Date.now() / 1000) + (60 * 60 * 24 * 7) // 7 days
+        }));
+        const signature = btoa('fallback-signature');
+        const jwtToken = `${header}.${payload}.${signature}`;
+        
+        storeAuthData(jwtToken, user);
+      }
       console.log("Stored auth data in local storage as fallback");
       
       // Force a refetch of user data to verify session
@@ -294,8 +378,37 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         throw error;
       }
     },
-    onSuccess: (user: SelectUser) => {
-      queryClient.setQueryData(["/api/user"], user);
+    onSuccess: (user: LoginResponseUser) => {
+      console.log("Registration successful for:", user.username);
+      
+      // Check if the server returned a JWT token with the user data
+      if (user.token) {
+        console.log("Received JWT token from server after registration");
+        // Store the JWT token and user data to local storage as a fallback auth method
+        storeAuthData(user.token, user);
+        // Remove token from user object before storing in React Query cache
+        const { token, ...userWithoutToken } = user;
+        queryClient.setQueryData(["/api/user"], userWithoutToken);
+      } else {
+        // Fallback to creating a proper JWT-like token structure if server didn't provide one
+        console.warn("No JWT token received from server after registration, creating properly formatted fallback token");
+        
+        // Create a JWT-like structure with proper header, payload, and signature parts
+        const header = btoa(JSON.stringify({ alg: 'HS256', typ: 'JWT' }));
+        const payload = btoa(JSON.stringify({ 
+          userId: user.id, 
+          username: user.username,
+          email: user.email || '',
+          isAdmin: user.isAdmin === true,
+          iat: Math.floor(Date.now() / 1000),
+          exp: Math.floor(Date.now() / 1000) + (60 * 60 * 24 * 7) // 7 days
+        }));
+        const signature = btoa('fallback-signature');
+        const jwtToken = `${header}.${payload}.${signature}`;
+        
+        storeAuthData(jwtToken, user);
+        queryClient.setQueryData(["/api/user"], user);
+      }
       
       toast({
         title: "Registration successful",

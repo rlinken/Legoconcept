@@ -90,10 +90,12 @@ export async function apiRequest(
       "Pragma": "no-cache"
     };
     
-    // Add auth token to header if using fallback auth
-    if (useFallbackAuth && token) {
+    // Always add auth token if available, regardless of fallback setting
+    if (token) {
       headers["Authorization"] = `Bearer ${token}`;
-      console.log("Using fallback auth token from local storage");
+      if (url.includes('/api/login') || url.includes('/api/register') || url.includes('/api/user')) {
+        console.log("Adding JWT Bearer token to request headers");
+      }
     }
     
     const init: RequestInit = {
@@ -215,11 +217,11 @@ export const getQueryFn: <T>(options: {
           "Pragma": "no-cache"
         };
         
-        // Add auth token to headers if we're using fallback auth
-        if (token && !hasCookieAuth) {
+        // Always add JWT auth token to headers if available
+        if (token) {
           headers["Authorization"] = `Bearer ${token}`;
           if (url.includes('/api/user')) {
-            console.log("Adding fallback auth token to request headers");
+            console.log("Adding JWT auth token to request headers");
           }
         }
         
