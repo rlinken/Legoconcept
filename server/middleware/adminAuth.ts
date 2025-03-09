@@ -2,7 +2,6 @@ import { Request, Response, NextFunction } from "express";
 import { db } from "../db";
 import { users, adminLogs } from "../../shared/schema";
 import { eq } from "drizzle-orm";
-import jwt from "jsonwebtoken";
 
 /**
  * Middleware to check if a user is an admin
@@ -29,7 +28,7 @@ export const isAdmin = async (req: Request, res: Response, next: NextFunction) =
       };
 
       // Log admin access
-      await logAdminAction(user.id, "admin_login", null, null, req);
+      await logAdminAction(user.id, "admin_access", null, null, req);
 
       next();
       return;
@@ -39,7 +38,7 @@ export const isAdmin = async (req: Request, res: Response, next: NextFunction) =
     }
   }
 
-  // If no session, check for token-based auth
+  // If no session, check for token-based auth - exactly like in auth.ts
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: "Not authenticated" });
@@ -51,16 +50,33 @@ export const isAdmin = async (req: Request, res: Response, next: NextFunction) =
   }
 
   try {
-    // Verify token (same logic as in auth.ts)
-    const secret = process.env.JWT_SECRET || 'your-secret-key';
-    const decoded = jwt.verify(token, secret) as { userId: number; username: string };
+    // Use same Base64 token decoding as auth.ts
+    const decodedToken = Buffer.from(token, 'base64').toString('utf-8');
+    const [userId, username, timestamp] = decodedToken.split(':');
     
+    // Basic validation - token format, timestamp not too old (30 days)
+    if (!userId || !username || !timestamp) {
+      return res.status(401).json({ error: "Invalid token format" });
+    }
+    
+    const tokenAge = Date.now() - parseInt(timestamp);
+    if (tokenAge > 30 * 24 * 60 * 60 * 1000) { // 30 days
+      console.log(`Token expired for admin user ${username} - age: ${tokenAge}ms`);
+      return res.status(401).json({ error: "Token expired" });
+    }
+    
+    // Lookup the user in the database
     const user = await db.query.users.findFirst({
-      where: eq(users.id, decoded.userId),
+      where: eq(users.id, parseInt(userId)),
     });
 
     if (!user || !user.isAdmin) {
       return res.status(403).json({ error: "Access denied. Admin privileges required." });
+    }
+
+    // Verify username matches the token
+    if (user.username !== username) {
+      return res.status(401).json({ error: "Invalid token credentials" });
     }
 
     // Add admin info to the request
@@ -70,7 +86,8 @@ export const isAdmin = async (req: Request, res: Response, next: NextFunction) =
     };
 
     // Log admin access
-    await logAdminAction(user.id, "admin_login", null, null, req);
+    await logAdminAction(user.id, "admin_token_access", null, null, req);
+    console.log(`Admin authenticated via token: ${username} (ID: ${userId})`);
 
     next();
   } catch (error) {
