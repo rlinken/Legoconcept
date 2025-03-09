@@ -23,6 +23,7 @@ import * as shareController from './api/shareController';
 import * as ebayMarketDataController from './api/ebayMarketDataController';
 import * as pricingController from './api/pricingController';
 import * as verificationController from './api/verificationController';
+import adminRoutes from './routes/adminRoutes';
 import { z } from "zod";
 
 /**
@@ -2063,6 +2064,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   
   // POST /api/pricing/collection/:userId/update - Update prices for all sets in a user's collection
   app.post("/api/pricing/collection/:userId/update", pricingController.updateCollectionPrices);
+
+  // Admin Routes - mount at /api/admin with adminRoutes middleware
+  app.use("/api/admin", adminRoutes);
 
   const httpServer = createServer(app);
 

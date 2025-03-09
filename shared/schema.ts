@@ -216,6 +216,8 @@ export const sellerVerifications = pgTable("seller_verifications", {
 });
 
 // Insert schemas
+// We'll add this back after migration
+
 export const insertUserSchema = createInsertSchema(users).pick({
   name: true,
   username: true,
@@ -225,6 +227,7 @@ export const insertUserSchema = createInsertSchema(users).pick({
   dreamLego: true,
   firstLego: true,
   avatarUrl: true,
+  isAdmin: true,
   isPublicProfile: true,
   showCollection: true,
   showWatchlist: true,
@@ -337,7 +340,37 @@ export const insertSellerVerificationSchema = createInsertSchema(sellerVerificat
   notes: true,
 });
 
+// Admin activity logs schema
+export const adminLogs = pgTable("admin_logs", {
+  id: serial("id").primaryKey(),
+  adminId: integer("admin_id").notNull().references(() => users.id),
+  action: text("action").notNull(), // "login", "create_user", "update_user", "delete_listing", etc.
+  entityType: text("entity_type"), // "user", "listing", "verification", etc.
+  entityId: integer("entity_id"), // ID of the related entity
+  details: jsonb("details"), // Details about the action
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  timestamp: timestamp("timestamp").defaultNow().notNull(),
+});
+
+export const insertAdminLogSchema = createInsertSchema(adminLogs).pick({
+  adminId: true,
+  action: true,
+  entityType: true,
+  entityId: true,
+  details: true,
+  ipAddress: true,
+  userAgent: true,
+});
+
 // Types
+// We'll add these back after implementing the admin table
+// export type InsertAdminRole = z.infer<typeof insertAdminRoleSchema>;
+// export type AdminRole = typeof adminRoles.$inferSelect;
+
+export type InsertAdminLog = z.infer<typeof insertAdminLogSchema>;
+export type AdminLog = typeof adminLogs.$inferSelect;
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 

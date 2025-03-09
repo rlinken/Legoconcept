@@ -1,0 +1,99 @@
+import { Request, Response, NextFunction } from "express";
+import { db } from "../db";
+import { users, adminLogs } from "../../shared/schema";
+import { eq } from "drizzle-orm";
+
+/**
+ * Middleware to check if a user is an admin
+ * @param req Express request object
+ * @param res Express response object
+ * @param next Express next function
+ */
+export const isAdmin = async (req: Request, res: Response, next: NextFunction) => {
+  if (!req.user || !req.user.id) {
+    return res.status(401).json({ error: "Not authenticated" });
+  }
+
+  try {
+    const user = await db.query.users.findFirst({
+      where: eq(users.id, req.user.id),
+    });
+
+    if (!user || !user.isAdmin) {
+      return res.status(403).json({ error: "Access denied. Admin privileges required." });
+    }
+
+    // Add admin info to the request
+    req.admin = {
+      id: user.id,
+      username: user.username
+    };
+
+    // Log admin access
+    await logAdminAction(user.id, "admin_login", null, null, req);
+
+    next();
+  } catch (error) {
+    console.error("Admin authentication error:", error);
+    return res.status(500).json({ error: "Admin authentication failed" });
+  }
+};
+
+/**
+ * Temporary simple permission check 
+ * This will be replaced with role-based permissions later
+ */
+export const hasPermission = (requiredPermissions: string[]) => {
+  return async (req: Request, res: Response, next: NextFunction) => {
+    if (!req.admin) {
+      return res.status(403).json({ error: "Access denied. Admin privileges required." });
+    }
+    
+    // For now, all admins have all permissions
+    next();
+  };
+};
+
+/**
+ * Logs an admin action
+ * @param adminId Admin user ID
+ * @param action The action performed
+ * @param entityType Optional entity type
+ * @param entityId Optional entity ID
+ * @param req The request object (for IP and user agent)
+ * @param details Optional additional details
+ */
+export const logAdminAction = async (
+  adminId: number,
+  action: string,
+  entityType: string | null,
+  entityId: number | null,
+  req: Request,
+  details: any = {}
+) => {
+  try {
+    await db.insert(adminLogs).values({
+      adminId,
+      action,
+      entityType,
+      entityId,
+      details,
+      ipAddress: req.ip,
+      userAgent: req.headers["user-agent"] || null
+    });
+  } catch (error) {
+    console.error("Error logging admin action:", error);
+  }
+};
+
+// Extend Express Request interface to include admin property
+declare global {
+  namespace Express {
+    interface Request {
+      admin?: {
+        id: number;
+        username: string;
+      };
+    }
+  }
+}
