@@ -138,13 +138,81 @@ export async function testPricingConnections(req: Request, res: Response) {
   try {
     const results = await unifiedPricingService.testAllPricingConnections();
     
+    // Check for successful connections in the results
+    const anySuccessful = Object.entries(results).some(([source, result]) => {
+      // BrickEconomy returns { success, message, sampleData? }
+      if (source === 'brickEconomy' && 'success' in result) {
+        return result.success;
+      }
+      // eBay returns { connected, message, data? }
+      if (source === 'ebay' && 'connected' in result) {
+        return result.connected;
+      }
+      return false;
+    });
+    
     res.json({
-      success: Object.values(results).some(r => r.success),
+      success: anySuccessful,
       sources: results
     });
   } catch (error) {
     console.error('Error testing price connections:', error);
     res.status(500).json({ error: 'Failed to test pricing connections' });
+  }
+}
+
+/**
+ * Test connection specifically to Brick Economy API and get sample price data
+ * This endpoint is useful for validating the Brick Economy API integration directly
+ * @param req Request object
+ * @param res Response object
+ */
+export async function testBrickEconomyApi(req: Request, res: Response) {
+  try {
+    console.log('[PricingController] Testing Brick Economy API connection...');
+    
+    // Test the connection
+    const connectionTest = await brickEconomyApi.testBrickEconomyConnection();
+    
+    // If connection successful, try to get data for a popular set
+    let setData = null;
+    const sampleSets = ['75192', '10294', '10305', '76389']; // Popular LEGO sets
+    
+    if (connectionTest.success) {
+      // Try each set until we get data
+      for (const setNumber of sampleSets) {
+        try {
+          console.log(`[PricingController] Trying to get data for set ${setNumber}...`);
+          const data = await brickEconomyApi.getSetMarketData(setNumber);
+          if (data && data.currentValue > 0) {
+            setData = data;
+            break;
+          }
+        } catch (err) {
+          console.error(`[PricingController] Error getting data for set ${setNumber}:`, err);
+          // Continue to the next set
+        }
+      }
+    }
+    
+    res.json({
+      connection: connectionTest,
+      apiKey: process.env.BRICK_ECONOMY_API_KEY ? 'Configured' : 'Missing',
+      setData: setData ? {
+        setNumber: setData.setNumber,
+        name: setData.name,
+        currentValue: setData.currentValue,
+        retailPrice: setData.retailPrice,
+        lastUpdated: setData.lastUpdated
+      } : null
+    });
+  } catch (error) {
+    console.error('[PricingController] Error testing Brick Economy API:', error);
+    res.status(500).json({ 
+      error: 'Failed to test Brick Economy API',
+      message: error instanceof Error ? error.message : 'Unknown error',
+      apiKeyConfigured: !!process.env.BRICK_ECONOMY_API_KEY
+    });
   }
 }
 

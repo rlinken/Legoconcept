@@ -2123,6 +2123,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // GET /api/pricing/test-connections - Test connections to all pricing data sources
   app.get("/api/pricing/test-connections", pricingController.testPricingConnections);
   
+  // GET /api/pricing/test-brickeconomy - Test connection to Brick Economy API specifically
+  app.get("/api/pricing/test-brickeconomy", pricingController.testBrickEconomyApi);
+  
   // POST /api/pricing/batch - Get price data for multiple sets in a batch
   app.post("/api/pricing/batch", pricingController.getBatchPriceData);
   
