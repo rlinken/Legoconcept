@@ -33,13 +33,13 @@ async function comparePasswords(supplied: string, stored: string) {
 export function setupAuth(app: Express) {
   // Session configuration with improved security and reliability
   const sessionSettings: session.SessionOptions = {
-    secret: process.env.SESSION_SECRET || "brickvest-secret-key",
+    secret: process.env.SESSION_SECRET || "brickvest-secret-key-with-sufficient-length",
     resave: true, // Changed to true to ensure session is saved back to store
-    saveUninitialized: false,
+    saveUninitialized: true, // Changed to ensure cookie is set for all users
     store: storage.sessionStore,
     cookie: {
-      secure: process.env.NODE_ENV === "production",
-      maxAge: 1000 * 60 * 60 * 24 * 14, // Extended to 2 weeks
+      secure: false, // Changed to false for development environment
+      maxAge: 1000 * 60 * 60 * 24 * 30, // Extended to 30 days for testing
       httpOnly: true,
       sameSite: "lax", // Adds CSRF protection
       path: "/", // Ensure cookie is available on all paths

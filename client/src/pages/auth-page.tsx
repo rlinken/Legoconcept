@@ -91,56 +91,67 @@ export default function AuthPage() {
   }
 
   // Login form submission handler with improved error handling and UX
-  const onLoginSubmit = (data: LoginFormValues) => {
-    // Clear any previous errors
-    setFormError(null);
-    loginForm.clearErrors();
-    
-    // Normalize the username (trim whitespace)
-    const normalizedData = {
-      ...data,
-      username: data.username.trim()
-    };
-    
-    console.log("Login attempt with username:", normalizedData.username);
-    
-    // Add helpful information for test users
-    if (normalizedData.username.toLowerCase() === 'test' && normalizedData.password !== 'test123') {
-      console.log("Incorrect test user password - should be 'test123'");
-    }
-    
-    loginMutation.mutate(normalizedData, {
-      onSuccess: (userData) => {
-        console.log("Login successful:", userData.username);
-        
-        // Show success animation
-        setAuthSuccess(true);
-        
-        // Clear form after successful login
-        loginForm.reset();
-      },
-      onError: (error) => {
-        console.error("Login error:", error.message);
-        
-        // Handle specific error cases with user-friendly messages
-        if (error.message.includes("Invalid username or password")) {
-          if (normalizedData.username.toLowerCase() === 'test') {
-            setFormError("Invalid password for test user. The correct password is 'test123'");
-          } else {
-            setFormError("Invalid username or password. Try using our test account: username 'test' with password 'test123'");
-          }
-        } else if (error.message.includes("required")) {
-          // Field validation errors
-          setFormError("Please fill in all required fields");
-        } else if (error.message.includes("server")) {
-          // Server connection issues
-          setFormError("Connection error. Please try again in a moment.");
-        } else {
-          // Default error case
-          setFormError(error.message);
-        }
+  const onLoginSubmit = async (data: LoginFormValues) => {
+    try {
+      // Clear any previous errors
+      setFormError(null);
+      loginForm.clearErrors();
+      
+      // Normalize the username (trim whitespace)
+      const normalizedData = {
+        ...data,
+        username: data.username.trim()
+      };
+      
+      console.log("Login attempt with username:", normalizedData.username);
+      
+      // Add helpful information for test users
+      if (normalizedData.username.toLowerCase() === 'test' && normalizedData.password !== 'test123') {
+        console.log("Incorrect test user password - should be 'test123'");
       }
-    });
+      
+      // Show loading state
+      setAuthSuccess(false);
+      
+      // Use the loginMutation
+      await loginMutation.mutateAsync(normalizedData);
+      
+      console.log("Login successful, redirecting...");
+      
+      // Show success animation
+      setAuthSuccess(true);
+      
+      // Clear form after successful login
+      loginForm.reset();
+      
+      // Force a page reload to ensure session is properly recognized
+      // This is a temporary fix for session persistence issues
+      setTimeout(() => {
+        window.location.href = '/';
+      }, 1000);
+      
+    } catch (error: any) {
+      console.error("Login error:", error.message);
+      setAuthSuccess(false);
+      
+      // Handle specific error cases with user-friendly messages
+      if (error.message.includes("Invalid username or password")) {
+        if (normalizedData.username.toLowerCase() === 'test') {
+          setFormError("Invalid password for test user. The correct password is 'test123'");
+        } else {
+          setFormError("Invalid username or password. Try using our test account: username 'test' with password 'test123'");
+        }
+      } else if (error.message.includes("required")) {
+        // Field validation errors
+        setFormError("Please fill in all required fields");
+      } else if (error.message.includes("server")) {
+        // Server connection issues
+        setFormError("Connection error. Please try again in a moment.");
+      } else {
+        // Default error case
+        setFormError(error.message);
+      }
+    }
   };
 
   // Register form submission handler with improved error handling
