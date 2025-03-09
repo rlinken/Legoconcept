@@ -1179,17 +1179,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         // Transform the parts to a more frontend-friendly format
-        const parts = partsData.results.map((part: rebrickableApi.RebrickablePart) => ({
-          id: part.part_num,
-          name: part.name,
-          partNumber: part.part_num,
-          colorName: part.color_name,
-          colorId: part.color_id,
-          quantity: part.quantity,
-          imageUrl: part.part_img_url,
-          category: part.part_cat_id,
-          rarity: part.quantity <= 1 ? 'Rare' : part.quantity <= 3 ? 'Uncommon' : 'Common'
-        }));
+        // Rebrickable API now returns parts data with a nested structure
+        const parts = partsData.results.map((item: any) => {
+          // Extract part details from the nested structure
+          const part = item.part;
+          const color = item.color;
+          
+          return {
+            id: part.part_num,
+            name: part.name,
+            partNumber: part.part_num,
+            colorName: color?.name || '',
+            colorId: color?.id || 0,
+            quantity: item.quantity,
+            imageUrl: part.part_img_url,
+            category: part.part_cat_id,
+            rarity: item.quantity <= 1 ? 'Rare' : item.quantity <= 3 ? 'Uncommon' : 'Common'
+          };
+        });
         
         res.json(parts);
       } catch (error) {
