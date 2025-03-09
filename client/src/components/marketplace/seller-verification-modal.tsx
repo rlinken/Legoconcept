@@ -240,7 +240,7 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-hidden flex flex-col">
-        <DialogHeader>
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle className="flex items-center gap-2">
             <ShieldCheck className="w-5 h-5 text-primary" />
             Become a Verified Seller
@@ -251,7 +251,7 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
         </DialogHeader>
         
         {/* Step indicator */}
-        <div className="flex justify-between mb-4 px-1">
+        <div className="flex justify-between mb-4 px-1 flex-shrink-0">
           {verificationSteps.map((step, i) => (
             <div key={step.id} className="flex flex-col items-center">
               <div 
@@ -267,12 +267,12 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
           ))}
         </div>
         
-        <ScrollArea className="flex-1 px-1">
+        <ScrollArea className="flex-1 px-1 h-[50vh] md:h-[60vh]">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               {/* Identity Verification Step */}
               {currentStep === "identity" && (
-                <div className="space-y-4">
+                <div className="space-y-4 pb-6">
                   <div className="flex items-center gap-2 text-amber-600 bg-amber-50 p-3 rounded-md">
                     <Info className="h-5 w-5" />
                     <p className="text-sm">We need to verify your identity to ensure the safety and trust of our marketplace. Your information is stored securely.</p>
@@ -395,7 +395,7 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
               
               {/* Address Verification Step */}
               {currentStep === "address" && (
-                <div className="space-y-4">
+                <div className="space-y-4 pb-6">
                   <div className="flex items-center gap-2 text-amber-600 bg-amber-50 p-3 rounded-md">
                     <Info className="h-5 w-5" />
                     <p className="text-sm">Please provide your current residential address. This should match the address on your proof of address document.</p>
@@ -717,7 +717,7 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
           </Form>
         </ScrollArea>
         
-        <DialogFooter className="flex flex-row justify-between mt-4 pt-4 border-t">
+        <DialogFooter className="flex flex-row justify-between mt-4 pt-4 border-t flex-shrink-0">
           {currentStep !== "identity" ? (
             <Button 
               type="button" 
