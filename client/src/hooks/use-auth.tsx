@@ -51,6 +51,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       
       // Log cookie state before login attempt
       console.log("Cookies before login:", document.cookie || "No cookies found");
+        
+      // Clear any existing cookies before login to avoid conflicts
+      document.cookie = 'connect.sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+      document.cookie = 'bricktrax_sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
       
       try {
         console.log("Attempting login for:", credentials.username);
@@ -61,6 +65,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
           headers: {
             'Content-Type': 'application/json',
             'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest' // Sometimes helps with CORS
           },
           body: JSON.stringify(credentials),
           credentials: 'include', // Critical for cookie handling
@@ -70,6 +75,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         
         // Log response status and headers for debugging
         console.log("Auth response status:", response.status);
+        
+        // Debug headers in a more readable format
+        const responseHeaders: Record<string, string> = {};
+        response.headers.forEach((value, key) => {
+          responseHeaders[key] = value;
+        });
+        console.log("Auth response headers:", responseHeaders);
         
         if (!response.ok) {
           const errorData = await response.json();
@@ -178,11 +190,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     mutationFn: async () => {
       try {
         console.log("Logging out user");
-        await apiRequest("POST", "/api/logout");
+        
+        // Try to use the fetch API directly for better control
+        const response = await fetch('/api/logout', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          credentials: 'include',
+          mode: 'cors',
+          cache: 'no-cache',
+        });
+        
+        console.log("Logout response status:", response.status);
+        
+        // Manually clear cookies on client side to ensure logout
+        document.cookie = 'connect.sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+        document.cookie = 'bricktrax_sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+        
+        console.log("Cookies after logout attempt:", document.cookie || "No cookies found");
       } catch (error) {
         console.error("Logout request failed:", error);
         // Force local logout even if server logout fails
         queryClient.setQueryData(["/api/user"], null);
+        // Still manually clear cookies
+        document.cookie = 'connect.sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+        document.cookie = 'bricktrax_sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
         throw error;
       }
     },

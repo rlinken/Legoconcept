@@ -38,11 +38,12 @@ export function setupAuth(app: Express) {
     saveUninitialized: true, // Sets cookie for all users (even unauthenticated)
     store: storage.sessionStore,
     cookie: {
-      secure: false, // Must be false in Replit development environment
+      secure: true, // Must be true when sameSite is 'none', even in development
       maxAge: 1000 * 60 * 60 * 24 * 30, // 30 days
       httpOnly: true, // Prevents JavaScript access to cookie
-      sameSite: "lax", // Allows cross-domain navigation while protecting against CSRF
+      sameSite: "none", // Using 'none' for cross-site requests to work properly in Replit's environment
       path: "/", // Available on all paths
+      domain: undefined // Let browser use the current domain
     },
     name: "connect.sid", // Use default Express session name for better compatibility
     rolling: true, // Reset expiration on each request
@@ -284,10 +285,9 @@ export function setupAuth(app: Express) {
               }
               
               // Send Set-Cookie header explicitly to reinforce cookie setting
-              // Use a more compatible cookie name and include secure flag in production
-              const isProduction = process.env.NODE_ENV === 'production';
+              // When using SameSite=None, Secure must be true (even in development)
               res.setHeader('Set-Cookie', [
-                `connect.sid=${req.sessionID}; Path=/; HttpOnly; Max-Age=${60 * 60 * 24 * 30}; SameSite=Lax${isProduction ? '; Secure' : ''}`
+                `connect.sid=${req.sessionID}; Path=/; HttpOnly; Max-Age=${60 * 60 * 24 * 30}; SameSite=None; Secure`
               ]);
               
               // Remove sensitive info before sending response
