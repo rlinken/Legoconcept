@@ -98,6 +98,10 @@ const AdminDashboard = () => {
 
   // Redirect if not admin
   useEffect(() => {
+    // Log user and admin status for debugging
+    console.log("Admin Dashboard - Current user:", user);
+    console.log("Admin Dashboard - isAdmin check:", user?.isAdmin);
+    
     if (!authLoading && user && !user.isAdmin) {
       toast({
         title: "Access Denied",
