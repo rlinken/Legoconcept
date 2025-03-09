@@ -374,6 +374,9 @@ export type Message = typeof messages.$inferSelect;
 export type InsertCollectionShare = z.infer<typeof insertCollectionShareSchema>;
 export type CollectionShare = typeof collectionShares.$inferSelect;
 
+export type InsertSellerVerification = z.infer<typeof insertSellerVerificationSchema>;
+export type SellerVerification = typeof sellerVerifications.$inferSelect;
+
 // Combined types for frontend use
 export type CollectionItemWithDetails = UserCollection & {
   legoSet: LegoSet;

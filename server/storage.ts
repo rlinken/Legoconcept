@@ -8,6 +8,7 @@ import {
   priceAlerts,
   notifications,
   collectionShares,
+  sellerVerifications,
   type User,
   type LegoSet,
   type UserCollection,
@@ -17,6 +18,7 @@ import {
   type PriceAlert,
   type Notification,
   type CollectionShare,
+  type SellerVerification,
   type InsertUser,
   type InsertLegoSet,
   type InsertUserCollection,
@@ -26,6 +28,7 @@ import {
   type InsertPriceAlert,
   type InsertNotification,
   type InsertCollectionShare,
+  type InsertSellerVerification,
   type CollectionItemWithDetails,
   type MarketListingWithDetails,
   type WatchlistItemWithDetails,
@@ -103,6 +106,15 @@ export interface IStorage {
   getCollectionShareByToken(token: string): Promise<CollectionShare | undefined>;
   getActiveCollectionShare(userId: number): Promise<CollectionShare | undefined>;
   updateCollectionShare(id: number, share: Partial<CollectionShare>): Promise<CollectionShare | undefined>;
+  
+  // Seller verification methods
+  createSellerVerification(verification: InsertSellerVerification): Promise<SellerVerification>;
+  getSellerVerification(id: number): Promise<SellerVerification | undefined>;
+  getSellerVerificationByUserId(userId: number): Promise<SellerVerification | undefined>;
+  getPendingSellerVerifications(): Promise<SellerVerification[]>;
+  updateSellerVerification(id: number, verification: Partial<SellerVerification>): Promise<SellerVerification | undefined>;
+  approveSellerVerification(id: number, adminId: number): Promise<SellerVerification | undefined>;
+  rejectSellerVerification(id: number, adminId: number, reason: string): Promise<SellerVerification | undefined>;
 }
 
 import { db } from './db';
@@ -602,6 +614,128 @@ export class DatabaseStorage implements IStorage {
       .returning();
       
     return updatedShare;
+  }
+  
+  // Seller verification methods
+  async createSellerVerification(insertVerification: InsertSellerVerification): Promise<SellerVerification> {
+    const [verification] = await db.insert(sellerVerifications)
+      .values(insertVerification)
+      .returning();
+      
+    return verification;
+  }
+
+  async getSellerVerification(id: number): Promise<SellerVerification | undefined> {
+    const [verification] = await db.select()
+      .from(sellerVerifications)
+      .where(eq(sellerVerifications.id, id));
+      
+    return verification;
+  }
+
+  async getSellerVerificationByUserId(userId: number): Promise<SellerVerification | undefined> {
+    const [verification] = await db.select()
+      .from(sellerVerifications)
+      .where(eq(sellerVerifications.userId, userId));
+      
+    return verification;
+  }
+
+  async getPendingSellerVerifications(): Promise<SellerVerification[]> {
+    return await db.select()
+      .from(sellerVerifications)
+      .where(eq(sellerVerifications.status, "pending"))
+      .orderBy(desc(sellerVerifications.submittedAt));
+  }
+
+  async updateSellerVerification(id: number, verificationUpdate: Partial<SellerVerification>): Promise<SellerVerification | undefined> {
+    const [updatedVerification] = await db.update(sellerVerifications)
+      .set(verificationUpdate)
+      .where(eq(sellerVerifications.id, id))
+      .returning();
+      
+    return updatedVerification;
+  }
+
+  async approveSellerVerification(id: number, adminId: number): Promise<SellerVerification | undefined> {
+    // Start a transaction to update both the verification and the user
+    const [verification] = await db.select()
+      .from(sellerVerifications)
+      .where(eq(sellerVerifications.id, id));
+      
+    if (!verification) {
+      return undefined;
+    }
+    
+    // Update the verification record
+    const [updatedVerification] = await db.update(sellerVerifications)
+      .set({
+        status: "approved",
+        reviewedAt: new Date(),
+        reviewedBy: adminId,
+        identityVerified: true,
+        addressVerified: true,
+        inventoryVerified: true,
+      })
+      .where(eq(sellerVerifications.id, id))
+      .returning();
+      
+    if (!updatedVerification) {
+      return undefined;
+    }
+    
+    // Update the user record to mark them as a seller
+    await db.update(users)
+      .set({
+        isSeller: true,
+        sellerOnboardedAt: new Date(),
+      })
+      .where(eq(users.id, verification.userId));
+      
+    // Create a notification for the user
+    await this.createNotification({
+      userId: verification.userId,
+      title: "Seller Verification Approved",
+      message: "Congratulations! Your seller verification has been approved. You can now list items for sale in the marketplace.",
+      type: "system",
+    });
+    
+    return updatedVerification;
+  }
+
+  async rejectSellerVerification(id: number, adminId: number, reason: string): Promise<SellerVerification | undefined> {
+    const [verification] = await db.select()
+      .from(sellerVerifications)
+      .where(eq(sellerVerifications.id, id));
+      
+    if (!verification) {
+      return undefined;
+    }
+    
+    // Update the verification record
+    const [updatedVerification] = await db.update(sellerVerifications)
+      .set({
+        status: "rejected",
+        reviewedAt: new Date(),
+        reviewedBy: adminId,
+        rejectionReason: reason,
+      })
+      .where(eq(sellerVerifications.id, id))
+      .returning();
+      
+    if (!updatedVerification) {
+      return undefined;
+    }
+    
+    // Create a notification for the user
+    await this.createNotification({
+      userId: verification.userId,
+      title: "Seller Verification Rejected",
+      message: `Your seller verification has been rejected. Reason: ${reason}. Please review the issues and resubmit your verification.`,
+      type: "system",
+    });
+    
+    return updatedVerification;
   }
   
   // Method to initialize database with sample data if it's empty
