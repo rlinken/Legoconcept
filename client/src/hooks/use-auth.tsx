@@ -28,14 +28,19 @@ export const AuthContext = React.createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
 
-  // Query for current user
+  // Query for current user with enhanced error handling
   const {
     data: user,
     error,
     isLoading,
+    refetch: refetchUser,
   } = useQuery<SelectUser | undefined, Error>({
     queryKey: ["/api/user"],
     queryFn: getQueryFn({ on401: "returnNull" }),
+    retry: 1, // Add a single retry for network issues
+    refetchOnWindowFocus: true, // Refetch when window regains focus
+    refetchOnReconnect: true, // Refetch when reconnecting after connection loss
+    staleTime: 1000 * 60 * 5, // Consider data stale after 5 minutes
   });
 
   // Login mutation
@@ -60,8 +65,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     },
     onSuccess: (user: SelectUser) => {
+      // Update user data in cache
       queryClient.setQueryData(["/api/user"], user);
       console.log("Login successful for:", user.username);
+      
+      // Force invalidate all queries to refresh user-dependent data
+      queryClient.invalidateQueries();
       
       toast({
         title: "Login successful",

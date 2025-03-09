@@ -34,14 +34,15 @@ export function setupAuth(app: Express) {
   // Session configuration with improved security and reliability
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || "brickvest-secret-key",
-    resave: false,
+    resave: true, // Changed to true to ensure session is saved back to store
     saveUninitialized: false,
     store: storage.sessionStore,
     cookie: {
       secure: process.env.NODE_ENV === "production",
-      maxAge: 1000 * 60 * 60 * 24 * 7, // 1 week
+      maxAge: 1000 * 60 * 60 * 24 * 14, // Extended to 2 weeks
       httpOnly: true,
       sameSite: "lax", // Adds CSRF protection
+      path: "/", // Ensure cookie is available on all paths
     },
     name: "bricktrax_sid", // Custom session name for better security
     rolling: true, // Resets cookie expiration on each request
@@ -211,36 +212,54 @@ export function setupAuth(app: Express) {
         
         console.log(`User logged in successfully: ${user.username} (ID: ${user.id})`);
         
-        // Remove sensitive info before sending response
-        const { password, ...userWithoutPassword } = user;
-        return res.json(userWithoutPassword);
+        // Explicitly save the session to ensure it persists
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error("Session save error:", saveErr);
+            return next(saveErr);
+          }
+          
+          // Add session debug info
+          console.log(`Session created with ID: ${req.sessionID}`);
+          
+          // Remove sensitive info before sending response
+          const { password, ...userWithoutPassword } = user;
+          return res.json(userWithoutPassword);
+        });
       });
     })(req, res, next);
   });
 
-  // Logout route with improved response handling
+  // Logout route with improved response handling and reliability
   app.post("/api/logout", (req, res, next) => {
     if (!req.isAuthenticated()) {
+      console.log("Logout attempt when not logged in");
       return res.status(200).json({ message: "Not logged in" });
     }
     
     const username = req.user.username;
     const userId = req.user.id;
     
-    req.logout((err) => {
-      if (err) {
-        console.error("Logout error:", err);
-        return next(err);
+    console.log(`Processing logout for: ${username} (ID: ${userId})`);
+    
+    // First destroy the session completely
+    req.session.destroy((destroyErr) => {
+      if (destroyErr) {
+        console.error("Session destruction error:", destroyErr);
+        // Continue with logout even if session destruction fails
       }
       
-      // Regenerate the session to prevent session fixation
-      req.session.regenerate((regenerateErr) => {
-        if (regenerateErr) {
-          console.error("Session regeneration error:", regenerateErr);
-          return next(regenerateErr);
+      // Then logout the user
+      req.logout((err) => {
+        if (err) {
+          console.error("Logout error:", err);
+          return next(err);
         }
         
         console.log(`User logged out successfully: ${username} (ID: ${userId})`);
+        
+        // Clear any cookies that might be lingering
+        res.clearCookie('bricktrax_sid');
         res.status(200).json({ message: "Logged out successfully" });
       });
     });
