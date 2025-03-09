@@ -16,7 +16,11 @@ interface AuthToken {
 
 declare global {
   namespace Express {
-    interface User extends SelectUser {}
+    interface User extends SelectUser {
+      username: string;
+      id: number;
+      password: string;
+    }
   }
 }
 
@@ -413,6 +417,12 @@ export function setupAuth(app: Express) {
     }
     
     try {
+      // Verify user exists - should always be true if we're here
+      if (!req.user) {
+        console.error("User is authenticated but req.user is undefined");
+        return res.status(500).json({ error: "User data missing" });
+      }
+      
       // Determine auth method for logging
       const authMethod = isUsingFallbackAuth ? "token fallback" : "session";
       console.log(`Current user request (${authMethod}): ${req.user.username} (ID: ${req.user.id})`);
@@ -428,14 +438,23 @@ export function setupAuth(app: Express) {
   
   // Session check route for health monitoring
   app.get("/api/auth/status", (req, res) => {
+    // Check for both session and fallback auth
+    const isUsingFallbackAuth = (req as any).usingFallbackAuth === true;
+    const isAuthenticated = req.isAuthenticated() || isUsingFallbackAuth;
+    
     res.json({
-      authenticated: req.isAuthenticated(),
+      authenticated: isAuthenticated,
+      authMethod: isUsingFallbackAuth ? "token" : (req.isAuthenticated() ? "session" : "none"),
       sessionID: req.sessionID,
       session: req.session ? {
         cookie: req.session.cookie,
         // Include basic session health info without accessing non-existent properties
         active: !!req.session.id,
         expiry: req.session.cookie?.expires,
+      } : null,
+      user: req.user ? {
+        id: req.user.id,
+        username: req.user.username,
       } : null
     });
   });

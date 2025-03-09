@@ -55,14 +55,23 @@ function clearAuthData(): void {
 // Define login data type (subset of InsertUser)
 type LoginData = Pick<InsertUser, "username" | "password">;
 
-// Define AuthContext type
+// Using a more flexible type to accommodate fallback auth
+interface AuthUser {
+  id: number;
+  username: string;
+  email: string;
+  // Other SelectUser fields are optional
+  [key: string]: any;
+}
+
+// Define AuthContext type with a more flexible user type
 type AuthContextType = {
-  user: SelectUser | null;
+  user: AuthUser | null;
   isLoading: boolean;
   error: Error | null;
-  loginMutation: UseMutationResult<SelectUser, Error, LoginData>;
-  logoutMutation: UseMutationResult<void, Error, void>;
-  registerMutation: UseMutationResult<SelectUser, Error, InsertUser>;
+  loginMutation: UseMutationResult<any, Error, LoginData>;
+  logoutMutation: UseMutationResult<any, Error, void>;
+  registerMutation: UseMutationResult<any, Error, InsertUser>;
 };
 
 // Create the context
@@ -81,7 +90,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     error,
     isLoading,
     refetch: refetchUser,
-  } = useQuery<SelectUser | undefined, Error>({
+  } = useQuery<SelectUser | null, Error>({
     queryKey: ["/api/user"],
     queryFn: async (context) => {
       try {

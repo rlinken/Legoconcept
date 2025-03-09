@@ -197,7 +197,8 @@ export const getQueryFn: <T>(options: {
     const { token, userData } = getStoredAuthData();
     
     // For user requests, check if we have local storage auth as a fallback
-    if (url.includes('/api/user') && !cookies.includes('bricktrax_sid') && userData) {
+    const hasCookieAuth = document.cookie.includes('bricktrax_sid') || document.cookie.includes('connect.sid');
+    if (url.includes('/api/user') && !hasCookieAuth && userData) {
       console.log("No cookie auth, but have local storage auth data - using fallback");
     }
     
@@ -215,7 +216,7 @@ export const getQueryFn: <T>(options: {
         };
         
         // Add auth token to headers if we're using fallback auth
-        if (token && !cookies.includes('bricktrax_sid')) {
+        if (token && !hasCookieAuth) {
           headers["Authorization"] = `Bearer ${token}`;
           if (url.includes('/api/user')) {
             console.log("Adding fallback auth token to request headers");
