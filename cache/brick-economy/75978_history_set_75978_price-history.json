@@ -1,0 +1,42 @@
+{
+  "data": {
+    "set_number": "75978-1",
+    "name": "Diagon Alley",
+    "theme": "Harry Potter",
+    "year": 2020,
+    "pieces_count": 5544,
+    "minifigs_count": 17,
+    "minifigs": [
+      "hp144",
+      "hp243",
+      "hp244",
+      "hp245",
+      "hp246",
+      "hp247",
+      "hp248",
+      "hp249",
+      "hp250",
+      "hp251",
+      "hp252",
+      "hp253",
+      "hp254",
+      "hp255",
+      "hp256",
+      "hp257",
+      "hp258"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 449.99,
+    "retail_price_uk": 389.99,
+    "retail_price_ca": 559.99,
+    "retail_price_eu": 449.99,
+    "retail_price_au": 699,
+    "ean": "5702016668094",
+    "upc": "673419286855",
+    "released_date": "2020-09-01",
+    "current_value_new": 449.99,
+    "forecast_value_new_2_years": 539.87,
+    "forecast_value_new_5_years": 605.26,
+    "currency": "USD"
+  }
+}

@@ -1163,6 +1163,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
   
+  // GET /api/parts/:setNumber - Get parts for a specific set
+  app.get("/api/parts/:setNumber", async (req, res) => {
+    try {
+      const setNumber = req.params.setNumber;
+      if (!setNumber) {
+        return res.status(400).json({ message: "Set number is required" });
+      }
+      
+      try {
+        const partsData = await rebrickableApi.getSetParts(setNumber);
+        
+        if (!partsData || !partsData.results) {
+          return res.json([]);
+        }
+        
+        // Transform the parts to a more frontend-friendly format
+        const parts = partsData.results.map((part: rebrickableApi.RebrickablePart) => ({
+          id: part.part_num,
+          name: part.name,
+          partNumber: part.part_num,
+          colorName: part.color_name,
+          colorId: part.color_id,
+          quantity: part.quantity,
+          imageUrl: part.part_img_url,
+          category: part.part_cat_id,
+          rarity: part.quantity <= 1 ? 'Rare' : part.quantity <= 3 ? 'Uncommon' : 'Common'
+        }));
+        
+        res.json(parts);
+      } catch (error) {
+        console.error("Error fetching parts:", error);
+        res.status(500).json({ message: "Failed to fetch parts data from Rebrickable API" });
+      }
+    } catch (error) {
+      console.error("Error in parts endpoint:", error);
+      res.status(500).json({ message: "Internal server error" });
+    }
+  });
+  
   // GET /api/minifigures/:setNumber - Get minifigures for a specific set
   app.get("/api/minifigures/:setNumber", async (req, res) => {
     try {
