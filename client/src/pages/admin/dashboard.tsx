@@ -3,6 +3,39 @@ import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import {
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from "@/components/ui/tabs";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Table,
+  TableBody,
+  TableCaption,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
+import { Badge } from "@/components/ui/badge";
+import { formatDistanceToNow } from "date-fns";
 
 // Define interfaces for API response data
 interface VerificationData {
@@ -56,39 +89,6 @@ interface MarketListingData {
     imageUrl: string;
   };
 }
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import {
-  Tabs,
-  TabsContent,
-  TabsList,
-  TabsTrigger,
-} from "@/components/ui/tabs";
-import { useQuery } from "@tanstack/react-query";
-import {
-  Table,
-  TableBody,
-  TableCaption,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
-import { Badge } from "@/components/ui/badge";
-import { formatDistanceToNow } from "date-fns";
 
 const AdminDashboard = () => {
   const { user, isLoading: authLoading } = useAuth();
@@ -489,11 +489,14 @@ const AdminDashboard = () => {
                               <TooltipContent>
                                 <p className="max-w-xs break-words">
                                   {logEntry.log.details
-                                    ? JSON.stringify(
-                                        JSON.parse(logEntry.log.details),
-                                        null,
-                                        2
-                                      )
+                                    ? (() => {
+                                        try {
+                                          const parsedDetails = JSON.parse(logEntry.log.details);
+                                          return JSON.stringify(parsedDetails, null, 2);
+                                        } catch (e) {
+                                          return logEntry.log.details; // Return unparsed if not valid JSON
+                                        }
+                                      })()
                                     : "No details"}
                                 </p>
                               </TooltipContent>
