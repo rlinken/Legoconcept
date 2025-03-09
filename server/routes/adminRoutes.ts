@@ -269,7 +269,8 @@ router.post("/verifications/:id/approve", async (req: Request, res: Response) =>
 router.post("/verifications/:id/reject", async (req: Request, res: Response) => {
   try {
     const verificationId = parseInt(req.params.id);
-    const { rejectionReason, notes } = req.body;
+    // Match the client side parameter names
+    const { reason: rejectionReason, notes } = req.body;
     
     if (!rejectionReason) {
       return res.status(400).json({ error: "Rejection reason is required" });
