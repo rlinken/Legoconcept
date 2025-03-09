@@ -6,6 +6,7 @@ import { setupVite, serveStatic, log } from "./vite";
 import { storage } from "./storage";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+import { ensureDbTables } from "./utils/db-init";
 
 // Get the directory path in ES module
 const __filename = fileURLToPath(import.meta.url);
@@ -92,6 +93,10 @@ app.use((req, res, next) => {
   try {
     // Initialize database with sample data if needed
     await storage.initializeData();
+    
+    // Ensure all required database tables exist
+    await ensureDbTables();
+    
     log("Database initialized successfully");
     
     const server = await registerRoutes(app);
