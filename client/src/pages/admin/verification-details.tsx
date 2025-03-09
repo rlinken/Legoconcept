@@ -26,7 +26,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow, format } from "date-fns";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, getStoredAuthData } from "@/lib/queryClient";
 
 // Define interface for API response data
 interface VerificationDetailsData {
@@ -92,12 +92,45 @@ const VerificationDetailsPage = () => {
   } = useQuery<VerificationDetailsData>({
     queryKey: [`/api/admin/verifications/${verificationId}`],
     enabled: !!verificationId && !!user?.isAdmin,
+    queryFn: async ({ queryKey }) => {
+      const url = queryKey[0] as string;
+      console.log(`Making admin query to ${url} with fallback auth`);
+      
+      const { token } = getStoredAuthData();
+      const headers: Record<string, string> = {
+        "Accept": "application/json"
+      };
+      
+      // Always use token auth for admin endpoints
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+      
+      const res = await fetch(url, {
+        method: 'GET',
+        headers,
+        credentials: "include"
+      });
+      
+      if (!res.ok) {
+        throw new Error(`Admin API request failed: ${res.status}`);
+      }
+      
+      return res.json();
+    }
   });
 
   // Approve verification mutation
   const approveMutation = useMutation({
     mutationFn: () => {
-      return apiRequest("POST", `/api/admin/verifications/${verificationId}/approve`, { notes: adminNotes });
+      console.log("Approving verification with ID:", verificationId);
+      // Use fallback auth for admin API calls
+      return apiRequest(
+        "POST", 
+        `/api/admin/verifications/${verificationId}/approve`, 
+        { notes: adminNotes },
+        { useFallbackAuth: true }
+      );
     },
     onSuccess: () => {
       toast({
@@ -125,7 +158,14 @@ const VerificationDetailsPage = () => {
   // Reject verification mutation
   const rejectMutation = useMutation({
     mutationFn: () => {
-      return apiRequest("POST", `/api/admin/verifications/${verificationId}/reject`, { rejectionReason, notes: adminNotes });
+      console.log("Rejecting verification with ID:", verificationId);
+      // Use fallback auth for admin API calls
+      return apiRequest(
+        "POST", 
+        `/api/admin/verifications/${verificationId}/reject`, 
+        { rejectionReason, notes: adminNotes },
+        { useFallbackAuth: true }
+      );
     },
     onSuccess: () => {
       toast({
