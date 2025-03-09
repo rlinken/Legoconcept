@@ -418,7 +418,7 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="overview">Overview</TabsTrigger>
             <TabsTrigger value="price-history">Price History</TabsTrigger>
-            <TabsTrigger value="recent-sales">Recent Sales</TabsTrigger>
+            <TabsTrigger value="recent-transactions">Recent Sales</TabsTrigger>
           </TabsList>
           
           {/* Overview Tab */}
@@ -605,7 +605,7 @@ export default function MarketAnalytics({ setNumber, setData }: MarketAnalyticsP
           </TabsContent>
           
           {/* Recent Sales Tab */}
-          <TabsContent value="recent-sales" className="pt-4">
+          <TabsContent value="recent-transactions" className="pt-4">
             <div className="overflow-auto">
               <table className="w-full min-w-[500px] text-sm">
                 <thead>
