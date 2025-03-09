@@ -22,6 +22,7 @@ import * as paymentController from './api/paymentController';
 import * as shareController from './api/shareController';
 import * as ebayMarketDataController from './api/ebayMarketDataController';
 import * as pricingController from './api/pricingController';
+import * as verificationController from './api/verificationController';
 import { z } from "zod";
 
 /**
@@ -1730,6 +1731,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // POST /api/webhook/stripe-connect - Webhook handler for Stripe Connect events
   app.post("/api/webhook/stripe-connect", marketplaceController.handleStripeWebhook);
+
+  // Seller Verification Routes
+  // GET /api/verification/status - Get verification status for the current user
+  app.get("/api/verification/status", verificationController.getVerificationStatus);
+  
+  // POST /api/verification - Submit a new seller verification
+  app.post("/api/verification", verificationController.submitVerification);
+  
+  // Admin Verification Routes (protected with admin middleware in the controller)
+  // GET /api/admin/verifications/pending - Get all pending verifications
+  app.get("/api/admin/verifications/pending", verificationController.getPendingVerifications);
+  
+  // POST /api/admin/verifications/:id/approve - Approve a verification
+  app.post("/api/admin/verifications/:id/approve", verificationController.approveVerification);
+  
+  // POST /api/admin/verifications/:id/reject - Reject a verification
+  app.post("/api/admin/verifications/:id/reject", verificationController.rejectVerification);
 
   // Collection Sharing Routes
   // POST /api/shares/generate - Generate a shareable collection link

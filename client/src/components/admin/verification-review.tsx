@@ -97,16 +97,20 @@ export function VerificationReview() {
   const { data: verifications, isLoading, isError } = useQuery<SellerVerification[]>({
     queryKey: ["/api/admin/verifications/pending"],
     queryFn: async () => {
-      const response = await apiRequest("/api/admin/verifications/pending");
-      return response.data;
+      const response = await apiRequest({ 
+        url: "/api/admin/verifications/pending", 
+        method: "GET"
+      });
+      return response;
     },
   });
   
   // Approve verification mutation
   const approveMutation = useMutation({
     mutationFn: async (id: number) => {
-      return await apiRequest(`/api/admin/verifications/${id}/approve`, {
-        method: "POST",
+      return await apiRequest({
+        url: `/api/admin/verifications/${id}/approve`,
+        method: "POST"
       });
     },
     onSuccess: () => {
@@ -130,9 +134,10 @@ export function VerificationReview() {
   // Reject verification mutation
   const rejectMutation = useMutation({
     mutationFn: async ({ id, reason }: { id: number; reason: string }) => {
-      return await apiRequest(`/api/admin/verifications/${id}/reject`, {
+      return await apiRequest({
+        url: `/api/admin/verifications/${id}/reject`,
         method: "POST",
-        data: { reason },
+        data: { reason }
       });
     },
     onSuccess: () => {

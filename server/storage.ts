@@ -233,7 +233,7 @@ export class DatabaseStorage implements IStorage {
 
   async createUserCollection(insertCollection: InsertUserCollection): Promise<UserCollection> {
     const [collection] = await db.insert(userCollections)
-      .values(insertCollection)
+      .values([insertCollection])
       .returning();
       
     return collection;

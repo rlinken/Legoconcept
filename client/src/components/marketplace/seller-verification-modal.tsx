@@ -187,7 +187,14 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
     try {
       // Format the data for the API
       const formattedData = {
-        ...data,
+        fullName: data.fullName,
+        dateOfBirth: data.dateOfBirth,
+        documentType: data.documentType,
+        documentId: data.documentId,
+        documentExpiry: data.documentExpiry,
+        identityDocumentUrl: data.identityDocumentUrl,
+        inventoryPhotoUrl: data.inventoryPhotoUrl,
+        notes: data.notes,
         address: {
           line1: data.addressLine1,
           line2: data.addressLine2,
@@ -199,18 +206,9 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
         },
       };
       
-      // Remove the individual address fields from the top level
-      delete formattedData.addressLine1;
-      delete formattedData.addressLine2;
-      delete formattedData.city;
-      delete formattedData.state;
-      delete formattedData.postalCode;
-      delete formattedData.country;
-      delete formattedData.phone;
-      delete formattedData.agreeToTerms;
-      
       // Submit to the API
-      await apiRequest("/api/verification", {
+      await apiRequest({
+        url: "/api/verification",
         method: "POST",
         data: formattedData,
       });
