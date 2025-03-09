@@ -13,16 +13,34 @@ const AUTH_TOKEN_KEY = 'bricktrax_auth_token';
 const USER_DATA_KEY = 'bricktrax_user_data';
 
 // Helper to get stored auth data
-function getStoredAuthData(): { token?: string, userData?: SelectUser } {
+function getStoredAuthData(): { token?: string, userData?: AuthUser } {
   try {
     const tokenValue = localStorage.getItem(AUTH_TOKEN_KEY);
     const token = tokenValue !== null ? tokenValue : undefined;
     
     const userDataJson = localStorage.getItem(USER_DATA_KEY);
-    let userData: SelectUser | undefined = undefined;
+    let userData: AuthUser | undefined = undefined;
     
     if (userDataJson !== null) {
-      userData = JSON.parse(userDataJson);
+      const parsedData = JSON.parse(userDataJson);
+      
+      // Ensure we have the minimum required fields for AuthUser
+      if (parsedData && typeof parsedData === 'object' && 
+          'id' in parsedData && 'username' in parsedData && 'email' in parsedData) {
+        
+        // Ensure the isAdmin flag is properly converted to boolean if present
+        const isAdmin = parsedData.isAdmin === true;
+        
+        userData = {
+          ...parsedData,
+          // Cast to boolean to ensure consistency
+          isAdmin
+        };
+        
+        console.log("Retrieved user data from local storage with isAdmin:", isAdmin);
+      } else {
+        console.warn("Invalid user data format in local storage");
+      }
     }
     
     return { token, userData };
@@ -36,7 +54,14 @@ function getStoredAuthData(): { token?: string, userData?: SelectUser } {
 function storeAuthData(token: string, userData: SelectUser): void {
   try {
     localStorage.setItem(AUTH_TOKEN_KEY, token);
-    localStorage.setItem(USER_DATA_KEY, JSON.stringify(userData));
+    // Ensure we're preserving the isAdmin flag in local storage
+    const userDataToStore = {
+      ...userData,
+      // Explicitly set isAdmin to ensure it's saved
+      isAdmin: userData.isAdmin === true
+    };
+    localStorage.setItem(USER_DATA_KEY, JSON.stringify(userDataToStore));
+    console.log("Stored user data with isAdmin:", userDataToStore.isAdmin);
   } catch (error) {
     console.error("Error storing auth data:", error);
   }
@@ -90,7 +115,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     error,
     isLoading,
     refetch: refetchUser,
-  } = useQuery<SelectUser | null, Error>({
+  } = useQuery<AuthUser | null, Error>({
     queryKey: ["/api/user"],
     queryFn: async (context) => {
       try {
@@ -100,7 +125,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // If server auth worked, return the user data
         if (result) {
           setUsingFallbackAuth(false);
-          return result;
+          // Ensure we return with proper typing
+          return result as AuthUser;
         }
         
         // If server auth failed, try to get user from local storage
@@ -108,7 +134,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (userData) {
           console.log("Using fallback authentication from local storage");
           setUsingFallbackAuth(true);
-          return userData;
+          // Cast to ensure type safety
+          return userData as AuthUser;
         }
         
         // No auth available
@@ -121,7 +148,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (userData) {
           console.log("Using fallback authentication from local storage after error");
           setUsingFallbackAuth(true);
-          return userData;
+          // Cast to ensure type safety
+          return userData as AuthUser;
         }
         
         throw err;
