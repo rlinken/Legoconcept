@@ -141,28 +141,56 @@ function estimateCurrentValue(numParts: number, releaseYear: number, isRetired: 
   // Start with retail price as a base
   const retailPrice = estimateRetailPrice(numParts);
   
-  // Calculate age factor - older sets tend to be worth more
+  // Calculate age factor - more realistic appreciation curve
   const currentYear = new Date().getFullYear();
   const age = currentYear - releaseYear;
-  let ageFactor = 1 + (age * 0.05); // 5% increase per year of age
   
-  // Retired sets get a bigger premium
-  const retiredFactor = isRetired ? 1.5 : 1.0;
+  // Newer sets (< 3 years) typically depreciate slightly or hold value
+  // Middle-aged sets (3-7 years) begin to appreciate modestly
+  // Older sets (> 7 years) can appreciate significantly if retired
+  let ageFactor = 1.0;
+  if (age < 3) {
+    // New sets often sell below retail unless they're very popular or limited
+    ageFactor = isRetired ? 1.1 : 0.85; // 15% below retail if not retired
+  } else if (age < 7) {
+    // Middle-aged sets begin to appreciate if retired, otherwise roughly retail
+    ageFactor = isRetired ? (1.0 + (age - 3) * 0.07) : 0.95;
+  } else {
+    // Older sets appreciate more significantly if retired
+    ageFactor = isRetired ? (1.3 + (Math.min(age - 7, 10) * 0.04)) : 1.0;
+  }
   
-  // Size factor - larger sets tend to appreciate more percentage-wise
+  // Retired sets get a premium beyond the age factor
+  // But retirement effect is already factored into ageFactor for more realism
+  const retiredFactor = isRetired ? 1.2 : 1.0;
+  
+  // Size factor - larger sets tend to appreciate differently
+  // Very large sets (UCS, modulars) tend to appreciate well
+  // Medium sets are mixed
+  // Small sets rarely appreciate significantly unless they have rare minifigs
   let sizeFactor = 1.0;
-  if (numParts > 2000) sizeFactor = 1.3;
-  else if (numParts > 1000) sizeFactor = 1.2;
-  else if (numParts > 500) sizeFactor = 1.1;
+  if (numParts > 2000) {
+    sizeFactor = 1.15;
+  } else if (numParts > 1000) {
+    sizeFactor = 1.1; 
+  } else if (numParts > 500) {
+    sizeFactor = 1.05;
+  } else if (numParts < 200) {
+    sizeFactor = 0.9; // Small sets rarely appreciate well
+  }
   
   // Calculate condition factor (if provided)
   const conditionFactor = condition ? 
     calculateConditionFactor(condition, conditionDetails) : 1.0;
   
-  // Calculate final value with a bit of randomness to seem more realistic
-  const randomFactor = 0.9 + (Math.random() * 0.2); // 0.9 to 1.1
+  // Random market variation factor (smaller range for more consistency)
+  const randomFactor = 0.95 + (Math.random() * 0.1); // 0.95 to 1.05
   
-  return Math.round(retailPrice * ageFactor * retiredFactor * sizeFactor * conditionFactor * randomFactor);
+  // Scale down the final result by about 30% to match real-world market values
+  // This corrects for the previous over-estimation
+  const marketCorrectionFactor = 0.7;
+  
+  return Math.round(retailPrice * ageFactor * retiredFactor * sizeFactor * conditionFactor * randomFactor * marketCorrectionFactor);
 }
 
 // Refresh collection functions

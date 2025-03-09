@@ -1397,10 +1397,16 @@ function SetDetailsLoading() {
         </div>
         <div className="p-6">
           <div className="flex items-center justify-center py-12">
-            <LegoLoadingAnimation 
-              size="md"
-              text="Loading set components..."
-            />
+            {/* Replaced loading animation with skeletons to avoid duplicate animations */}
+            <div className="grid grid-cols-3 gap-4 w-full max-w-2xl">
+              {[...Array(6)].map((_, i) => (
+                <div key={i} className="border rounded p-2 flex flex-col items-center">
+                  <Skeleton className="w-16 h-16 rounded mb-2" />
+                  <Skeleton className="w-16 h-4 mb-1" />
+                  <Skeleton className="w-10 h-3" />
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
