@@ -43,20 +43,51 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     staleTime: 1000 * 60 * 5, // Consider data stale after 5 minutes
   });
 
-  // Login mutation
+  // Enhanced login mutation specifically for Replit environment
   const loginMutation = useMutation({
     mutationFn: async (credentials: LoginData) => {
       // Clear previous user data
       queryClient.setQueryData(["/api/user"], null);
       
+      // Log cookie state before login attempt
+      console.log("Cookies before login:", document.cookie || "No cookies found");
+      
       try {
         console.log("Attempting login for:", credentials.username);
-        const res = await apiRequest("POST", "/api/login", credentials);
-        const userData = await res.json();
+        
+        // Use the fetch API directly for better control over request
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json',
+          },
+          body: JSON.stringify(credentials),
+          credentials: 'include', // Critical for cookie handling
+          mode: 'cors', // Needed for Replit environment
+          cache: 'no-cache',
+        });
+        
+        // Log response status and headers for debugging
+        console.log("Auth response status:", response.status);
+        
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(errorData.error || "Authentication failed");
+        }
+        
+        const userData = await response.json();
         
         if (!userData || !userData.id) {
           throw new Error("Invalid response from server");
         }
+        
+        // Log cookies after successful login
+        console.log("Cookies after login:", document.cookie || "No cookies found");
+        
+        // Immediately check if we have a session cookie
+        const hasCookie = document.cookie.includes('connect.sid');
+        console.log("Session cookie present:", hasCookie);
         
         return userData;
       } catch (error) {
@@ -68,6 +99,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Update user data in cache
       queryClient.setQueryData(["/api/user"], user);
       console.log("Login successful for:", user.username);
+      
+      // Force a refetch of user data to verify session
+      setTimeout(() => {
+        refetchUser().then(result => {
+          if (!result.data) {
+            console.warn("Session verification failed - cookie not working");
+            // Clear user data if verification fails
+            queryClient.setQueryData(["/api/user"], null);
+            
+            toast({
+              title: "Session Error",
+              description: "Your login was successful but session persistence failed. This is likely due to cookies being blocked.",
+              variant: "destructive",
+            });
+          }
+        });
+      }, 500);
       
       // Force invalidate all queries to refresh user-dependent data
       queryClient.invalidateQueries();

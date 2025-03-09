@@ -4,14 +4,50 @@ import { fileURLToPath } from "url";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { storage } from "./storage";
+import cookieParser from "cookie-parser";
+import cors from "cors";
 
 // Get the directory path in ES module
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Create Express app with enhanced configuration for Replit environment
 const app = express();
+
+// Explicitly trust the Replit proxy
+app.set("trust proxy", true);
+
+// Configure CORS for Replit environment with detailed setup
+const corsOptions = {
+  origin: function(origin: any, callback: any) {
+    // In Replit development environment, allow all origins
+    return callback(null, true);
+  },
+  credentials: true, // Critical for cookie handling
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
+  exposedHeaders: ['Set-Cookie'], // Important for cookie handling
+  maxAge: 86400 // Cache preflight requests for 24 hours
+};
+
+// Apply CORS with options
+app.use(cors(corsOptions));
+
+// Add specific headers for better cookie handling across domains
+app.use((req, res, next) => {
+  // Ensure proper Access-Control-Allow-Origin
+  res.header('Access-Control-Allow-Credentials', 'true');
+  
+  // For security in Replit environment
+  res.header('X-Content-Type-Options', 'nosniff');
+  
+  next();
+});
+
+// Middleware for parsing JSON and form data
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+app.use(cookieParser()); // Add cookie parsing
 
 // Serve static files from the public directory
 app.use('/static', express.static(path.join(__dirname, '../client/public')));

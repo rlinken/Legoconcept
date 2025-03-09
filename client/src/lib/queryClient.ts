@@ -38,7 +38,7 @@ export async function apiRequest(
       body: data ? JSON.stringify(data) : undefined,
       credentials: "include",  // Always include credentials for all requests
       cache: "no-store",
-      mode: "same-origin"
+      mode: "cors" // Changed from same-origin to cors for Replit environment
     };
     
     // Implement retry logic for authentication requests
@@ -167,6 +167,7 @@ export const getQueryFn: <T>(options: {
             console.log('User not authenticated - clearing any invalid session');
             
             // Force clear cookies on auth failure to reset invalid sessions
+            document.cookie = 'connect.sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             document.cookie = 'bricktrax_sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
             
             if (unauthorizedBehavior === "returnNull") {

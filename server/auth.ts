@@ -31,22 +31,22 @@ async function comparePasswords(supplied: string, stored: string) {
 }
 
 export function setupAuth(app: Express) {
-  // Enhanced session configuration with improved reliability and debugging
+  // Enhanced session configuration specifically tuned for Replit environment
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || "bricktrax-super-secure-session-key-much-longer-than-before",
     resave: true, // Ensures session is always saved back to store
     saveUninitialized: true, // Sets cookie for all users (even unauthenticated)
     store: storage.sessionStore,
     cookie: {
-      secure: false, // Must be false for non-HTTPS development environment
+      secure: false, // Must be false in Replit development environment
       maxAge: 1000 * 60 * 60 * 24 * 30, // 30 days
       httpOnly: true, // Prevents JavaScript access to cookie
-      sameSite: "lax", // Protects against CSRF while allowing normal navigation
+      sameSite: "lax", // Allows cross-domain navigation while protecting against CSRF
       path: "/", // Available on all paths
-      domain: undefined, // Let browser set domain automatically
     },
-    name: "bricktrax_sid", // Custom session name
+    name: "connect.sid", // Use default Express session name for better compatibility
     rolling: true, // Reset expiration on each request
+    proxy: true, // Trust the proxy headers (important for Replit)
   };
   
   // Log session configuration
