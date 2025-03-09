@@ -24,6 +24,7 @@ import * as shareController from './api/shareController';
 import * as ebayMarketDataController from './api/ebayMarketDataController';
 import * as pricingController from './api/pricingController';
 import * as verificationController from './api/verificationController';
+import bricksetRoutes from './api/bricksetRoutes';
 import { z } from "zod";
 
 /**
@@ -2132,6 +2133,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // POST /api/pricing/collection/:userId/update - Update prices for all sets in a user's collection
   app.post("/api/pricing/collection/:userId/update", pricingController.updateCollectionPrices);
 
+  // Brickset API Routes - mount at /api/brickset
+  app.use("/api/brickset", bricksetRoutes);
+  
   // Admin Routes - mount at /api/admin with adminRoutes middleware
   app.use("/api/admin", adminRoutes);
 

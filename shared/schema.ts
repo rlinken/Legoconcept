@@ -42,6 +42,10 @@ export const legoSets = pgTable("lego_sets", {
   isRetired: boolean("is_retired").default(false).notNull(),
   pieceCount: integer("piece_count").notNull(),
   imageUrl: text("image_url").notNull(),
+  // Additional fields for enhanced metadata
+  minifigCount: integer("minifig_count").default(0),
+  tags: text("tags").default(''),
+  lastUpdated: timestamp("last_updated").defaultNow(),
 });
 
 // User collection schema (relates users to their lego sets)
@@ -244,6 +248,9 @@ export const insertLegoSetSchema = createInsertSchema(legoSets).pick({
   isRetired: true,
   pieceCount: true,
   imageUrl: true,
+  minifigCount: true,
+  tags: true,
+  lastUpdated: true,
 });
 
 export const insertUserCollectionSchema = createInsertSchema(userCollections).pick({
