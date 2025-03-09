@@ -619,7 +619,7 @@ export class DatabaseStorage implements IStorage {
   // Seller verification methods
   async createSellerVerification(insertVerification: InsertSellerVerification): Promise<SellerVerification> {
     const [verification] = await db.insert(sellerVerifications)
-      .values(insertVerification)
+      .values([insertVerification])
       .returning();
       
     return verification;

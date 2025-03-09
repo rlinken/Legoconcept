@@ -96,22 +96,16 @@ export function VerificationReview() {
   // Fetch pending verifications
   const { data: verifications, isLoading, isError } = useQuery<SellerVerification[]>({
     queryKey: ["/api/admin/verifications/pending"],
-    queryFn: async () => {
-      const response = await apiRequest({ 
-        url: "/api/admin/verifications/pending", 
-        method: "GET"
-      });
-      return response;
-    },
+    // Let the default queryFn handle this GET request
   });
   
   // Approve verification mutation
   const approveMutation = useMutation({
     mutationFn: async (id: number) => {
-      return await apiRequest({
-        url: `/api/admin/verifications/${id}/approve`,
-        method: "POST"
-      });
+      return await apiRequest(
+        "POST", 
+        `/api/admin/verifications/${id}/approve`
+      );
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/verifications/pending"] });
@@ -134,11 +128,11 @@ export function VerificationReview() {
   // Reject verification mutation
   const rejectMutation = useMutation({
     mutationFn: async ({ id, reason }: { id: number; reason: string }) => {
-      return await apiRequest({
-        url: `/api/admin/verifications/${id}/reject`,
-        method: "POST",
-        data: { reason }
-      });
+      return await apiRequest(
+        "POST",
+        `/api/admin/verifications/${id}/reject`,
+        { reason }
+      );
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/verifications/pending"] });

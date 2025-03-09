@@ -207,11 +207,11 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
       };
       
       // Submit to the API
-      await apiRequest({
-        url: "/api/verification",
-        method: "POST",
-        data: formattedData,
-      });
+      await apiRequest(
+        "POST",
+        "/api/verification",
+        formattedData
+      );
       
       toast({
         title: "Verification submitted",
