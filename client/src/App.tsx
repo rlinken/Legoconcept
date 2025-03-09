@@ -23,6 +23,8 @@ import SellerProfile from "@/pages/seller-profile";
 import Watchlist from "@/pages/watchlist";
 import Alerts from "@/pages/alerts";
 import Admin from "@/pages/admin";
+import AdminDashboard from "@/pages/admin/dashboard";
+import VerificationDetails from "@/pages/admin/verification-details";
 import ProfilePage from "@/pages/profile";
 import MessagingPage from "@/pages/messaging";
 import TransactionHistory from "@/pages/transaction-history";
@@ -70,6 +72,8 @@ function ProtectedLayout() {
         <Route path="/set/:id" component={SetDetails} />
         <Route path="/seller/:id" component={SellerProfile} />
         <Route path="/admin" component={Admin} />
+        <Route path="/admin/dashboard" component={AdminDashboard} />
+        <Route path="/admin/verifications/:id" component={VerificationDetails} />
         <Route path="/profile" component={ProfilePage} />
         <Route path="/help" component={HelpCenter} />
         <Route path="/loading-demo">

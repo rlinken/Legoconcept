@@ -1,0 +1,365 @@
+import React, { useState } from "react";
+import { useRoute, useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
+import { Loader2, CheckCircle, XCircle, ArrowLeft } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+// Define interface for API response data
+interface VerificationDetailsData {
+  verification: {
+    id: number;
+    userId: number;
+    status: string;
+    verificationType: string;
+    identityDocument: string | null;
+    addressDocument: string | null;
+    sellerStatement: string | null;
+    createdAt: string;
+    updatedAt: string;
+    notes: string | null;
+  };
+  user: {
+    id: number;
+    username: string;
+    email: string;
+    name: string | null;
+    createdAt: string;
+  };
+}
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { formatDistanceToNow, format } from "date-fns";
+import { apiRequest } from "@/lib/queryClient";
+
+const VerificationDetailsPage = () => {
+  const [, params] = useRoute("/admin/verifications/:id");
+  const verificationId = params?.id;
+  const [_, navigate] = useLocation();
+  const { user, isLoading: authLoading } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
+  const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false);
+  const [rejectionReason, setRejectionReason] = useState("");
+  const [adminNotes, setAdminNotes] = useState("");
+
+  // Fetch verification details
+  const {
+    data: verification,
+    isLoading,
+    error,
+  } = useQuery<VerificationDetailsData>({
+    queryKey: [`/api/admin/verifications/${verificationId}`],
+    enabled: !!verificationId && !!user?.isAdmin,
+  });
+
+  // Approve verification mutation
+  const approveMutation = useMutation({
+    mutationFn: () => {
+      return apiRequest("POST", `/api/admin/verifications/${verificationId}/approve`, { notes: adminNotes });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Verification Approved",
+        description: "The seller verification has been approved successfully.",
+      });
+      queryClient.invalidateQueries({
+        queryKey: [`/api/admin/verifications/${verificationId}`],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/admin/verifications/pending"],
+      });
+      navigate("/admin/dashboard");
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to approve verification. Please try again.",
+        variant: "destructive",
+      });
+      console.error("Error approving verification:", error);
+    },
+  });
+
+  // Reject verification mutation
+  const rejectMutation = useMutation({
+    mutationFn: () => {
+      return apiRequest("POST", `/api/admin/verifications/${verificationId}/reject`, { rejectionReason, notes: adminNotes });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Verification Rejected",
+        description: "The seller verification has been rejected.",
+      });
+      setIsRejectDialogOpen(false);
+      queryClient.invalidateQueries({
+        queryKey: [`/api/admin/verifications/${verificationId}`],
+      });
+      queryClient.invalidateQueries({
+        queryKey: ["/api/admin/verifications/pending"],
+      });
+      navigate("/admin/dashboard");
+    },
+    onError: (error) => {
+      toast({
+        title: "Error",
+        description: "Failed to reject verification. Please try again.",
+        variant: "destructive",
+      });
+      console.error("Error rejecting verification:", error);
+    },
+  });
+
+  // Redirect if not admin
+  if ((!authLoading && user && !user.isAdmin) || (!authLoading && !user)) {
+    navigate("/");
+    return null;
+  }
+
+  if (isLoading || authLoading) {
+    return (
+      <div className="flex justify-center items-center min-h-screen">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="container mx-auto py-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Error</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>Failed to load verification details. Please try again.</p>
+          </CardContent>
+          <CardFooter>
+            <Button variant="outline" onClick={() => navigate("/admin/dashboard")}>
+              Return to Dashboard
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!verification) {
+    return (
+      <div className="container mx-auto py-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Not Found</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p>Verification not found. It may have been deleted or processed.</p>
+          </CardContent>
+          <CardFooter>
+            <Button variant="outline" onClick={() => navigate("/admin/dashboard")}>
+              Return to Dashboard
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
+  const { verification: verificationData, user: userData } = verification;
+
+  return (
+    <div className="container mx-auto py-6 space-y-6">
+      <div className="flex items-center">
+        <Button
+          variant="ghost"
+          className="mr-2"
+          onClick={() => navigate("/admin/dashboard")}
+        >
+          <ArrowLeft className="h-4 w-4 mr-2" />
+          Back to Dashboard
+        </Button>
+        <h1 className="text-3xl font-bold tracking-tight">
+          Seller Verification Details
+        </h1>
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        {/* User Information */}
+        <Card>
+          <CardHeader>
+            <CardTitle>User Information</CardTitle>
+            <CardDescription>
+              Details about the user requesting verification
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <h3 className="font-medium text-sm text-muted-foreground">Username</h3>
+              <p className="text-lg font-medium">{userData.username}</p>
+            </div>
+            <div>
+              <h3 className="font-medium text-sm text-muted-foreground">Email</h3>
+              <p>{userData.email}</p>
+            </div>
+            <div>
+              <h3 className="font-medium text-sm text-muted-foreground">Name</h3>
+              <p>{userData.name || "Not provided"}</p>
+            </div>
+            <div>
+              <h3 className="font-medium text-sm text-muted-foreground">Member Since</h3>
+              <p>{format(new Date(userData.createdAt), "PPP")}</p>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Verification Details */}
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <div className="flex justify-between items-start">
+              <div>
+                <CardTitle>Verification Request</CardTitle>
+                <CardDescription>
+                  Submitted {formatDistanceToNow(new Date(verificationData.createdAt), { addSuffix: true })}
+                </CardDescription>
+              </div>
+              <Badge>{verificationData.status.toUpperCase()}</Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <h3 className="font-medium text-sm text-muted-foreground">Type</h3>
+              <p>{verificationData.verificationType || "Standard"}</p>
+            </div>
+            
+            <div>
+              <h3 className="font-medium text-sm text-muted-foreground">Identity Verification</h3>
+              <p>{verificationData.identityDocument || "No identity document provided"}</p>
+            </div>
+
+            <div>
+              <h3 className="font-medium text-sm text-muted-foreground">Address Verification</h3>
+              <p>{verificationData.addressDocument || "No address document provided"}</p>
+            </div>
+
+            <div>
+              <h3 className="font-medium text-sm text-muted-foreground">Seller Statement</h3>
+              <p className="bg-muted p-3 rounded text-sm">
+                {verificationData.sellerStatement || "No statement provided"}
+              </p>
+            </div>
+
+            <Separator />
+
+            <div>
+              <h3 className="font-medium text-sm text-muted-foreground mb-2">Admin Notes</h3>
+              <Textarea
+                placeholder="Add notes about this verification (only visible to admins)"
+                value={adminNotes}
+                onChange={(e) => setAdminNotes(e.target.value)}
+                rows={3}
+              />
+            </div>
+          </CardContent>
+          <CardFooter className="flex justify-between gap-2">
+            <Button
+              variant="outline"
+              onClick={() => setIsRejectDialogOpen(true)}
+              disabled={
+                verificationData.status !== "pending" ||
+                approveMutation.isPending ||
+                rejectMutation.isPending
+              }
+            >
+              <XCircle className="mr-2 h-4 w-4" />
+              Reject
+            </Button>
+            
+            <Button
+              onClick={() => approveMutation.mutate()}
+              disabled={
+                verificationData.status !== "pending" ||
+                approveMutation.isPending ||
+                rejectMutation.isPending
+              }
+            >
+              {approveMutation.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <CheckCircle className="mr-2 h-4 w-4" />
+              )}
+              Approve
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+
+      {/* Rejection Dialog */}
+      <Dialog open={isRejectDialogOpen} onOpenChange={setIsRejectDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Reject Seller Verification</DialogTitle>
+            <DialogDescription>
+              Please provide a reason for rejection. This will be sent to the user.
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="rejectionReason">Rejection Reason</Label>
+              <Textarea
+                id="rejectionReason"
+                placeholder="Please explain why this verification is being rejected..."
+                value={rejectionReason}
+                onChange={(e) => setRejectionReason(e.target.value)}
+                rows={4}
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setIsRejectDialogOpen(false)}
+              disabled={rejectMutation.isPending}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={() => rejectMutation.mutate()}
+              disabled={!rejectionReason.trim() || rejectMutation.isPending}
+            >
+              {rejectMutation.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                "Reject Verification"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default VerificationDetailsPage;
