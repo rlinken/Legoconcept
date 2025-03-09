@@ -127,7 +127,10 @@ export class DatabaseStorage implements IStorage {
     const PostgresStore = connectPgSimple(session);
     this.sessionStore = new PostgresStore({
       pool,
-      createTableIfMissing: true
+      createTableIfMissing: true,
+      tableName: 'session', // Explicit table name for clarity
+      pruneSessionInterval: 60 * 15, // Prune every 15 minutes (in seconds)
+      ttl: 60 * 60 * 24 * 30 // 30 days session expiration (in seconds)
     });
   }
 
