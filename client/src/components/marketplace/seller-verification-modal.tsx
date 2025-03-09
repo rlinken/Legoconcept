@@ -60,7 +60,7 @@ const verificationFormSchema = z.object({
   
   // ID document
   documentType: z.enum(["passport", "drivers_license", "national_id"]),
-  documentId: z.string().min(5, "Document ID must be at least 5 characters"),
+  documentId: z.string().optional(),
   documentExpiry: z.string().optional(),
   identityDocumentUrl: z.string().min(1, "Please upload an identity document"),
   
@@ -155,7 +155,7 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
       
       switch (currentStep) {
         case "identity":
-          fieldsToValidate = ["fullName", "dateOfBirth", "documentType", "documentId", "identityDocumentUrl"];
+          fieldsToValidate = ["fullName", "dateOfBirth", "documentType", "identityDocumentUrl"];
           break;
         case "address":
           fieldsToValidate = ["addressLine1", "city", "state", "postalCode", "country", "addressDocumentUrl"];
@@ -267,7 +267,7 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
           ))}
         </div>
         
-        <ScrollArea className="flex-1 px-1 h-[50vh] md:h-[60vh]">
+        <ScrollArea className="flex-1 px-1 h-[60vh] md:h-[60vh]">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
               {/* Identity Verification Step */}
@@ -343,9 +343,9 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
                       name="documentId"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Document Number</FormLabel>
+                          <FormLabel>Document Number (Optional)</FormLabel>
                           <FormControl>
-                            <Input {...field} />
+                            <Input {...field} placeholder="Leave empty if submitting photo ID" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -358,9 +358,9 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
                     name="documentExpiry"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Document Expiry Date (if applicable)</FormLabel>
+                        <FormLabel>Document Expiry Date (Optional)</FormLabel>
                         <FormControl>
-                          <Input type="date" {...field} />
+                          <Input type="date" {...field} placeholder="Leave empty if not applicable" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -532,7 +532,7 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
               
               {/* Inventory Verification Step */}
               {currentStep === "inventory" && (
-                <div className="space-y-4">
+                <div className="space-y-4 pb-6">
                   <div className="flex items-center gap-2 text-amber-600 bg-amber-50 p-3 rounded-md">
                     <Info className="h-5 w-5" />
                     <p className="text-sm">Please provide a photo of your LEGO inventory that you plan to sell. This helps us verify that you have the items you'll be listing.</p>
@@ -604,7 +604,7 @@ export function SellerVerificationModal({ isOpen, onClose, onSuccess }: {
               
               {/* Review & Submit Step */}
               {currentStep === "review" && (
-                <div className="space-y-4">
+                <div className="space-y-4 pb-6">
                   <div className="flex items-center gap-2 text-green-600 bg-green-50 p-3 rounded-md">
                     <Info className="h-5 w-5" />
                     <p className="text-sm">Please review your information before submitting. Once submitted, it will be reviewed by our team within 1-3 business days.</p>
