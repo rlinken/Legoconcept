@@ -3,29 +3,6 @@ import { useRoute, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2, CheckCircle, XCircle, ArrowLeft } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-
-// Define interface for API response data
-interface VerificationDetailsData {
-  verification: {
-    id: number;
-    userId: number;
-    status: string;
-    verificationType: string;
-    identityDocument: string | null;
-    addressDocument: string | null;
-    sellerStatement: string | null;
-    createdAt: string;
-    updatedAt: string;
-    notes: string | null;
-  };
-  user: {
-    id: number;
-    username: string;
-    email: string;
-    name: string | null;
-    createdAt: string;
-  };
-}
 import {
   Card,
   CardContent,
@@ -44,13 +21,56 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { formatDistanceToNow, format } from "date-fns";
 import { apiRequest } from "@/lib/queryClient";
+
+// Define interface for API response data
+interface VerificationDetailsData {
+  verification: {
+    id: number;
+    userId: number;
+    status: string;
+    submittedAt: string;
+    reviewedAt: string | null;
+    reviewedBy: number | null;
+    identityVerified: boolean;
+    addressVerified: boolean;
+    inventoryVerified: boolean;
+    rejectionReason: string | null;
+    fullName: string | null;
+    dateOfBirth: string | null;
+    documentType: string | null;
+    documentId: string | null;
+    documentExpiry: string | null;
+    address: {
+      zip: string;
+      city: string;
+      state: string;
+      street: string;
+      country: string;
+    } | null;
+    identityDocumentUrl: string | null;
+    addressDocumentUrl: string | null;
+    inventoryPhotoUrl: string | null;
+    notes: string | null;
+    adminNotes: string | null;
+    verificationData: any | null;
+    createdAt: string;
+    updatedAt: string;
+  };
+  user: {
+    id: number;
+    username: string;
+    email: string;
+    name: string | null;
+    password?: string; // This will be present but we don't need to use it
+    createdAt: string;
+  };
+}
 
 const VerificationDetailsPage = () => {
   const [, params] = useRoute("/admin/verifications/:id");
@@ -239,7 +259,7 @@ const VerificationDetailsPage = () => {
               <div>
                 <CardTitle>Verification Request</CardTitle>
                 <CardDescription>
-                  Submitted {formatDistanceToNow(new Date(verificationData.createdAt), { addSuffix: true })}
+                  Submitted {formatDistanceToNow(new Date(verificationData.submittedAt || verificationData.createdAt), { addSuffix: true })}
                 </CardDescription>
               </div>
               <Badge>{verificationData.status.toUpperCase()}</Badge>
@@ -247,24 +267,84 @@ const VerificationDetailsPage = () => {
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <h3 className="font-medium text-sm text-muted-foreground">Type</h3>
-              <p>{verificationData.verificationType || "Standard"}</p>
+              <h3 className="font-medium text-sm text-muted-foreground">Full Name</h3>
+              <p>{verificationData.fullName || "Not provided"}</p>
             </div>
             
             <div>
-              <h3 className="font-medium text-sm text-muted-foreground">Identity Verification</h3>
-              <p>{verificationData.identityDocument || "No identity document provided"}</p>
+              <h3 className="font-medium text-sm text-muted-foreground">Date of Birth</h3>
+              <p>{verificationData.dateOfBirth ? format(new Date(verificationData.dateOfBirth), "PPP") : "Not provided"}</p>
+            </div>
+            
+            <div>
+              <h3 className="font-medium text-sm text-muted-foreground">Document Info</h3>
+              <p>{verificationData.documentType || "None"} {verificationData.documentId || ""}</p>
+              {verificationData.documentExpiry && (
+                <p className="text-sm text-muted-foreground">
+                  Expires: {format(new Date(verificationData.documentExpiry), "PPP")}
+                </p>
+              )}
             </div>
 
             <div>
-              <h3 className="font-medium text-sm text-muted-foreground">Address Verification</h3>
-              <p>{verificationData.addressDocument || "No address document provided"}</p>
+              <h3 className="font-medium text-sm text-muted-foreground">Address</h3>
+              {verificationData.address ? (
+                <div className="text-sm">
+                  <p>{verificationData.address.street}</p>
+                  <p>{verificationData.address.city}, {verificationData.address.state} {verificationData.address.zip}</p>
+                  <p>{verificationData.address.country}</p>
+                </div>
+              ) : (
+                <p>No address provided</p>
+              )}
+            </div>
+            
+            <div>
+              <h3 className="font-medium text-sm text-muted-foreground">Verification Status</h3>
+              <div className="flex gap-4 mt-1">
+                <div className="flex items-center gap-1">
+                  <Badge variant={verificationData.identityVerified ? "default" : "outline"}>
+                    Identity
+                  </Badge>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Badge variant={verificationData.addressVerified ? "default" : "outline"}>
+                    Address
+                  </Badge>
+                </div>
+                <div className="flex items-center gap-1">
+                  <Badge variant={verificationData.inventoryVerified ? "default" : "outline"}>
+                    Inventory
+                  </Badge>
+                </div>
+              </div>
             </div>
 
             <div>
-              <h3 className="font-medium text-sm text-muted-foreground">Seller Statement</h3>
-              <p className="bg-muted p-3 rounded text-sm">
-                {verificationData.sellerStatement || "No statement provided"}
+              <h3 className="font-medium text-sm text-muted-foreground">Documents</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-1">
+                {verificationData.identityDocumentUrl && (
+                  <Button variant="outline" size="sm" onClick={() => window.open(verificationData.identityDocumentUrl!, "_blank")}>
+                    View ID Document
+                  </Button>
+                )}
+                {verificationData.addressDocumentUrl && (
+                  <Button variant="outline" size="sm" onClick={() => window.open(verificationData.addressDocumentUrl!, "_blank")}>
+                    View Address Document
+                  </Button>
+                )}
+                {verificationData.inventoryPhotoUrl && (
+                  <Button variant="outline" size="sm" onClick={() => window.open(verificationData.inventoryPhotoUrl!, "_blank")}>
+                    View Inventory Photo
+                  </Button>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <h3 className="font-medium text-sm text-muted-foreground">Notes</h3>
+              <p className="bg-muted p-3 rounded text-sm mt-1">
+                {verificationData.notes || "No notes provided"}
               </p>
             </div>
 
