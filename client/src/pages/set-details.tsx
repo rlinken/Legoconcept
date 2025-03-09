@@ -13,6 +13,7 @@ import * as z from "zod";
 import { AreaChart, LineChart, BarChart, XAxis, YAxis, Area, Line, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Legend, Bar } from 'recharts';
 import MarketAnalytics from "@/components/sets/MarketAnalytics";
 import { LegoLoadingAnimation } from "@/components/lego-loading-animation";
+import { VerificationFlow } from "@/components/marketplace/verification-flow";
 
 import {
   ArrowLeft,
@@ -552,11 +553,8 @@ export default function SetDetails() {
                     </Button>
                   ) : (
                     // User owns the set but hasn't listed it yet
-                    <Button 
-                      className="flex-1" 
-                      variant="default" 
-                      size="sm"
-                      onClick={() => {
+                    <VerificationFlow
+                      onVerified={() => {
                         toast({
                           title: "Create Listing",
                           description: "Opening the listing dialog...",
@@ -564,9 +562,19 @@ export default function SetDetails() {
                         setShowListingDialog(true);
                       }}
                     >
-                      <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
-                      List For Sale
-                    </Button>
+                      <Button 
+                        className="flex-1" 
+                        variant="default" 
+                        size="sm"
+                        onClick={() => {
+                          // This will trigger the verification flow if needed
+                          // or directly open the dialog if already verified
+                        }}
+                      >
+                        <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
+                        List For Sale
+                      </Button>
+                    </VerificationFlow>
                   )}
                   
                   {/* Watchlist button as an icon only */}
@@ -771,21 +779,28 @@ export default function SetDetails() {
                   <div className="flex items-center space-x-2 flex-1">
                     {/* Check if user owns this set in their collection */}
                     {userCollection.some(item => item.setId === setId) ? (
-                      <Button 
-                        className="flex-1" 
-                        variant="outline" 
-                        size="sm"
-                        onClick={() => {
-                          setShowListingDialog(true);
+                      <VerificationFlow
+                        onVerified={() => {
                           toast({
                             title: "Create Listing",
                             description: "Opening the listing dialog...",
                           });
+                          setShowListingDialog(true);
                         }}
                       >
-                        <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
-                        List This Set For Sale
-                      </Button>
+                        <Button 
+                          className="flex-1" 
+                          variant="outline" 
+                          size="sm"
+                          onClick={() => {
+                            // This will trigger the verification flow if needed
+                            // or directly open the dialog if already verified
+                          }}
+                        >
+                          <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
+                          List This Set For Sale
+                        </Button>
+                      </VerificationFlow>
                     ) : (
                       <Button 
                         className="flex-1" 
