@@ -247,7 +247,15 @@ const VerificationDetailsPage = () => {
             </div>
             <div>
               <h3 className="font-medium text-sm text-muted-foreground">Member Since</h3>
-              <p>{format(new Date(userData.createdAt), "PPP")}</p>
+              <p>
+                {(() => {
+                  try {
+                    return format(new Date(userData.createdAt), "PPP");
+                  } catch (e) {
+                    return "Unknown";
+                  }
+                })()}
+              </p>
             </div>
           </CardContent>
         </Card>
@@ -259,7 +267,7 @@ const VerificationDetailsPage = () => {
               <div>
                 <CardTitle>Verification Request</CardTitle>
                 <CardDescription>
-                  Submitted {formatDistanceToNow(new Date(verificationData.submittedAt || verificationData.createdAt), { addSuffix: true })}
+                  Submitted {verificationData.submittedAt ? formatDistanceToNow(new Date(verificationData.submittedAt), { addSuffix: true }) : "recently"}
                 </CardDescription>
               </div>
               <Badge>{verificationData.status.toUpperCase()}</Badge>
@@ -273,15 +281,31 @@ const VerificationDetailsPage = () => {
             
             <div>
               <h3 className="font-medium text-sm text-muted-foreground">Date of Birth</h3>
-              <p>{verificationData.dateOfBirth ? format(new Date(verificationData.dateOfBirth), "PPP") : "Not provided"}</p>
+              <p>
+                {verificationData.dateOfBirth && verificationData.dateOfBirth !== "null" 
+                  ? (() => {
+                      try {
+                        return format(new Date(verificationData.dateOfBirth), "PPP");
+                      } catch (e) {
+                        return "Invalid date format";
+                      }
+                    })()
+                  : "Not provided"}
+              </p>
             </div>
             
             <div>
               <h3 className="font-medium text-sm text-muted-foreground">Document Info</h3>
               <p>{verificationData.documentType || "None"} {verificationData.documentId || ""}</p>
-              {verificationData.documentExpiry && (
+              {verificationData.documentExpiry && verificationData.documentExpiry !== "null" && (
                 <p className="text-sm text-muted-foreground">
-                  Expires: {format(new Date(verificationData.documentExpiry), "PPP")}
+                  Expires: {(() => {
+                    try {
+                      return format(new Date(verificationData.documentExpiry), "PPP");
+                    } catch (e) {
+                      return "Invalid date format";
+                    }
+                  })()}
                 </p>
               )}
             </div>
