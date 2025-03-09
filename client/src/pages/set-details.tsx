@@ -119,6 +119,11 @@ export default function SetDetails() {
   // For listing dialog
   const [showListingDialog, setShowListingDialog] = useState(false);
   
+  // Add console log for debugging
+  useEffect(() => {
+    console.log("showListingDialog state changed:", showListingDialog);
+  }, [showListingDialog]);
+  
   // For purchase dialog
   const [showPurchaseDialog, setShowPurchaseDialog] = useState(false);
   const [selectedListing, setSelectedListing] = useState<MarketListingWithDetails | null>(null);
@@ -511,7 +516,10 @@ export default function SetDetails() {
                     <Button 
                       className="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-medium border-0" 
                       size="sm"
-                      onClick={() => {
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        
                         // Find user listing in marketplace
                         const userListing = marketListings.find(listing => 
                           listing.userId === userId && listing.setId === setId
@@ -572,10 +580,6 @@ export default function SetDetails() {
                         className="flex-1" 
                         variant="default" 
                         size="sm"
-                        onClick={() => {
-                          // This will trigger the verification flow if needed
-                          // or directly open the dialog if already verified
-                        }}
                       >
                         <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
                         List For Sale
@@ -798,10 +802,6 @@ export default function SetDetails() {
                           className="flex-1" 
                           variant="outline" 
                           size="sm"
-                          onClick={() => {
-                            // This will trigger the verification flow if needed
-                            // or directly open the dialog if already verified
-                          }}
                         >
                           <ShoppingCart className="mr-1 h-3 w-3 sm:mr-2 sm:h-4 sm:w-4" />
                           List This Set For Sale

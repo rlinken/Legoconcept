@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, ReactElement, ButtonHTMLAttributes } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { SellerVerificationModal } from "./seller-verification-modal";
 import {
@@ -33,6 +33,8 @@ export function VerificationFlow({
   children: React.ReactNode;
   onVerified?: () => void;
 }) {
+  // Add debugging
+  console.log("VerificationFlow rendered");
   const [showVerificationPrompt, setShowVerificationPrompt] = useState(false);
   const [showVerificationModal, setShowVerificationModal] = useState(false);
   const [showPendingDialog, setShowPendingDialog] = useState(false);
@@ -53,11 +55,8 @@ export function VerificationFlow({
   });
   
   useEffect(() => {
-    // If user is already a verified seller, no need for verification
-    if (user?.isSeller) {
-      if (onVerified) onVerified();
-      return;
-    }
+    // We no longer automatically call onVerified for verified sellers
+    // This prevents unexpected dialog openings
     
     // If user has a verification record, check its status
     if (verification) {
@@ -67,11 +66,11 @@ export function VerificationFlow({
         setRejectionReason(verification.rejectionReason || "Your verification did not meet our requirements.");
         setShowRejectedDialog(true);
       }
-    } else if (user?.id) {
+    } else if (user?.id && !user?.isSeller) {
       // If user is logged in but not verified and has no pending verification
       setShowVerificationPrompt(true);
     }
-  }, [user, verification, onVerified]);
+  }, [user, verification]);
   
   const handleStartVerification = () => {
     setShowVerificationPrompt(false);
@@ -88,13 +87,64 @@ export function VerificationFlow({
     setShowVerificationModal(true);
   };
   
-  // If user is already a verified seller, render children directly
-  if (user?.isSeller) {
-    return <>{children}</>;
-  }
+  // Handle button click in a controlled way
+  const handleVerificationButtonClick = () => {
+    console.log("handleVerificationButtonClick called");
+    
+    // If already verified, simply call the callback
+    if (user?.isSeller) {
+      console.log("User is a seller, calling onVerified");
+      if (onVerified) {
+        console.log("onVerified callback exists, calling it");
+        onVerified();
+      }
+    } else if (verification?.status === "pending") {
+      // If verification is pending, show the pending dialog
+      console.log("Verification pending, showing pending dialog");
+      setShowPendingDialog(true);
+    } else if (verification?.status === "rejected") {
+      // If verification was rejected, show the rejection dialog
+      console.log("Verification rejected, showing rejected dialog");
+      setShowRejectedDialog(true);
+    } else {
+      // If user needs to start verification, show the prompt
+      console.log("Need verification, showing prompt");
+      setShowVerificationPrompt(true);
+    }
+  };
   
+  // Instead of cloning the children with event handlers (which can cause type issues),
+  // just wrap the children in a span with our click handler (using display:contents to not affect layout)
+  const buttonContent = user?.isSeller ? 
+    // For verified sellers, keep original children and add our special handler
+    <span style={{ display: 'contents' }} onClick={(e) => {
+      console.log("Verified seller span clicked");
+      // For verified sellers, we allow the click to propagate to the original children
+      // but we also trigger onVerified when needed
+      if (onVerified) {
+        console.log("Calling onVerified from span click handler");
+        onVerified();
+      }
+    }}>
+      {children}
+    </span>
+    : 
+    // For non-verified users, intercept the click completely
+    <span style={{ display: 'contents', cursor: 'pointer' }} onClick={(e) => {
+      console.log("Non-verified user span clicked");
+      // Stop the original action from happening
+      e.preventDefault();
+      e.stopPropagation();
+      
+      // Show the appropriate dialog
+      handleVerificationButtonClick();
+    }}>
+      {children}
+    </span>;
+
   return (
     <>
+      {buttonContent}
       {/* Verification Prompt Dialog */}
       <Dialog open={showVerificationPrompt} onOpenChange={setShowVerificationPrompt}>
         <DialogContent className="sm:max-w-[425px]">
