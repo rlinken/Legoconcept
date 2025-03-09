@@ -20,7 +20,7 @@ app.set("trust proxy", true);
 
 // Configure CORS for Replit environment with detailed setup for cookie persistence
 const corsOptions = {
-  origin: true, // Allow all origins in development
+  origin: ['https://' + process.env.REPL_SLUG + '.' + process.env.REPL_OWNER + '.repl.co', 'https://' + process.env.REPLIT_SLUG + '-' + process.env.REPL_OWNER + '.replit.app', 'https://' + process.env.REPL_SLUG + '.' + process.env.REPL_OWNER + '.repl.dev', true], // Allow Replit domains and all origins in development
   credentials: true, // Critical for cookie handling
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Cookie', 'X-CSRF-Token'],
