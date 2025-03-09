@@ -1,0 +1,140 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "75105-1",
+    "name": "Millennium Falcon",
+    "theme": "Star Wars",
+    "subtheme": "The Force Awakens",
+    "year": 2015,
+    "pieces_count": 1329,
+    "minifigs_count": 7,
+    "minifigs": [
+      "sw0532",
+      "sw0661",
+      "sw0673",
+      "sw0674",
+      "sw0675",
+      "sw0676",
+      "sw0677"
+    ],
+    "availability": "retail",
+    "retail_price_us": 149.99,
+    "retail_price_uk": 129.99,
+    "retail_price_ca": 179.99,
+    "retail_price_eu": 149.99,
+    "retail_price_au": 249.99,
+    "ean": "5702015352659",
+    "upc": "673419231619",
+    "released_date": "2015-09-05",
+    "retired_date": "2017-11-20",
+    "current_value_new": 169.21,
+    "current_value_used": 88.39,
+    "current_value_used_low": 81.65,
+    "current_value_used_high": 106.07,
+    "forecast_value_new_2_years": 183.3,
+    "forecast_value_new_5_years": 204.11,
+    "rolling_growth_lastyear": 5.43,
+    "rolling_growth_12months": -0.94,
+    "price_events_new": [
+      {
+        "date": "2025-03-03",
+        "value": 169.21
+      },
+      {
+        "date": "2025-02-16",
+        "value": 164.84
+      },
+      {
+        "date": "2025-02-04",
+        "value": 160.95
+      },
+      {
+        "date": "2025-01-16",
+        "value": 163.61
+      },
+      {
+        "date": "2025-01-02",
+        "value": 163.13
+      },
+      {
+        "date": "2024-12-16",
+        "value": 157.48
+      },
+      {
+        "date": "2024-12-03",
+        "value": 164.19
+      },
+      {
+        "date": "2024-11-17",
+        "value": 163.63
+      },
+      {
+        "date": "2024-11-03",
+        "value": 162.13
+      },
+      {
+        "date": "2024-10-15",
+        "value": 156.8
+      },
+      {
+        "date": "2024-09-28",
+        "value": 159.96
+      },
+      {
+        "date": "2024-09-16",
+        "value": 160.07
+      }
+    ],
+    "price_events_used": [
+      {
+        "date": "2024-10-17",
+        "value": 88.39
+      },
+      {
+        "date": "2024-09-29",
+        "value": 89.38
+      },
+      {
+        "date": "2024-09-17",
+        "value": 88.86
+      },
+      {
+        "date": "2024-09-03",
+        "value": 87.47
+      },
+      {
+        "date": "2024-08-18",
+        "value": 88.65
+      },
+      {
+        "date": "2024-08-04",
+        "value": 89.78
+      },
+      {
+        "date": "2024-07-18",
+        "value": 87.29
+      },
+      {
+        "date": "2024-07-06",
+        "value": 85.13
+      },
+      {
+        "date": "2024-06-20",
+        "value": 85.79
+      },
+      {
+        "date": "2024-06-03",
+        "value": 85.95
+      },
+      {
+        "date": "2024-05-18",
+        "value": 85.52
+      },
+      {
+        "date": "2024-05-04",
+        "value": 85
+      }
+    ],
+    "currency": "USD"
+  }
+}
