@@ -1,0 +1,31 @@
+{
+  "data": {
+    "set_number": "21330-1",
+    "name": "Home Alone",
+    "theme": "Ideas",
+    "subtheme": "Licensed",
+    "year": 2021,
+    "pieces_count": 3955,
+    "minifigs_count": 5,
+    "minifigs": [
+      "idea099",
+      "idea100",
+      "idea101",
+      "idea102",
+      "idea103"
+    ],
+    "availability": "retaillimited",
+    "retail_price_us": 299.99,
+    "retail_price_uk": 259.99,
+    "retail_price_ca": 379.99,
+    "retail_price_eu": 299.99,
+    "retail_price_au": 449.99,
+    "ean": "5702017006178",
+    "upc": "673419345996",
+    "released_date": "2021-11-01",
+    "current_value_new": 299.99,
+    "forecast_value_new_2_years": 469.21,
+    "forecast_value_new_5_years": 550.17,
+    "currency": "USD"
+  }
+}

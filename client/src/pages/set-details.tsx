@@ -161,27 +161,38 @@ export default function SetDetails() {
   // Create or update listing mutation
   const createListingMutation = useMutation({
     mutationFn: async (data: ListingFormValues) => {
+      console.log("Creating listing with data:", data);
+      
       // Check if this is an update or a new listing
       const existingListing = marketListings.find(
         listing => listing.userId === userId && listing.setId === setId
       );
       
-      if (existingListing && existingListing.id) {
-        // This is an update to an existing listing
-        const res = await apiRequest(
-          "PATCH",
-          `/api/marketplace/${existingListing.id}`,
-          data
-        );
-        return { updated: true, data: await res.json() };
-      } else {
-        // This is a new listing
-        const res = await apiRequest(
-          "POST",
-          "/api/marketplace",
-          data
-        );
-        return { updated: false, data: await res.json() };
+      try {
+        if (existingListing && existingListing.id) {
+          // This is an update to an existing listing
+          console.log("Updating existing listing:", existingListing.id);
+          const res = await apiRequest(
+            "PATCH",
+            `/api/marketplace/${existingListing.id}`,
+            data
+          );
+          const responseData = await res.json();
+          return { updated: true, data: responseData };
+        } else {
+          // This is a new listing
+          console.log("Creating new listing");
+          const res = await apiRequest(
+            "POST",
+            "/api/marketplace",
+            data
+          );
+          const responseData = await res.json();
+          return { updated: false, data: responseData };
+        }
+      } catch (error) {
+        console.error("Error in listing mutation:", error);
+        throw error;
       }
     },
     throwOnError: true,
@@ -1007,12 +1018,53 @@ export default function SetDetails() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit((data) => {
               console.log('Form data submitted:', data);
+              
               // Check for errors before submitting
               if (Object.keys(form.formState.errors).length > 0) {
                 console.error('Form validation errors:', form.formState.errors);
+                
+                // Show errors in toast for better user feedback
+                toast({
+                  title: "Validation Errors",
+                  description: "Please fix the highlighted errors before submitting.",
+                  variant: "destructive"
+                });
                 return;
               }
-              createListingMutation.mutate(data);
+              
+              // Make sure required fields are present
+              if (!data.setId || !data.userId || !data.price) {
+                console.error('Missing required fields:', { setId: data.setId, userId: data.userId, price: data.price });
+                toast({
+                  title: "Missing Information",
+                  description: "Some required information is missing. Please try again.",
+                  variant: "destructive"
+                });
+                return;
+              }
+              
+              // Make sure price is a valid number
+              if (isNaN(data.price) || data.price <= 0) {
+                console.error('Invalid price:', data.price);
+                toast({
+                  title: "Invalid Price",
+                  description: "Please enter a valid price greater than $0.",
+                  variant: "destructive"
+                });
+                return;
+              }
+              
+              // Submit the form data to the mutation
+              try {
+                createListingMutation.mutate(data);
+              } catch (error) {
+                console.error('Error submitting listing:', error);
+                toast({
+                  title: "Submission Error",
+                  description: "There was an error creating your listing. Please try again.",
+                  variant: "destructive"
+                });
+              }
             })} className="space-y-4">
               <FormField
                 control={form.control}
