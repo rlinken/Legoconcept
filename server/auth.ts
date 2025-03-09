@@ -1,11 +1,18 @@
 import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
-import { Express } from "express";
+import { Express, Request, Response, NextFunction } from "express";
 import session from "express-session";
 import { scrypt, randomBytes, timingSafeEqual } from "crypto";
 import { promisify } from "util";
 import { storage } from "./storage";
 import { User as SelectUser } from "@shared/schema";
+
+// Interface for token-based authentication as a fallback
+interface AuthToken {
+  userId: number;
+  username: string;
+  timestamp: number;
+}
 
 declare global {
   namespace Express {
@@ -71,6 +78,59 @@ export function setupAuth(app: Express) {
   app.use(session(sessionSettings));
   app.use(passport.initialize());
   app.use(passport.session());
+  
+  // Middleware for token-based auth fallback
+  app.use(async (req: Request, res: Response, next: NextFunction) => {
+    // Skip if user is already authenticated through normal session
+    if (req.isAuthenticated()) {
+      return next();
+    }
+    
+    // Look for a token in the Authorization header (Bearer token)
+    const authHeader = req.headers.authorization;
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return next();
+    }
+    
+    try {
+      const token = authHeader.split(' ')[1];
+      
+      // Decode and validate the token
+      const decodedToken = Buffer.from(token, 'base64').toString('utf-8');
+      const [userId, username, timestamp] = decodedToken.split(':');
+      
+      // Basic validation - token format, timestamp not too old (30 days)
+      if (!userId || !username || !timestamp) {
+        return next();
+      }
+      
+      const tokenAge = Date.now() - parseInt(timestamp);
+      if (tokenAge > 30 * 24 * 60 * 60 * 1000) { // 30 days
+        console.log(`Token expired for user ${username} - age: ${tokenAge}ms`);
+        return next();
+      }
+      
+      // Lookup the user in the database
+      const user = await storage.getUser(parseInt(userId));
+      
+      // Verify the token matches our expected format
+      if (user && user.username === username) {
+        console.log(`Using fallback token auth for user ${username} (ID: ${userId})`);
+        
+        // Attach the user to the request just like Passport would do
+        req.user = user;
+        
+        // Set a flag indicating fallback auth was used
+        (req as any).usingFallbackAuth = true;
+        
+        return next();
+      }
+    } catch (error) {
+      console.error('Token auth error:', error);
+    }
+    
+    next();
+  });
 
   // Configure Passport local strategy with enhanced logging
   passport.use(
@@ -341,15 +401,21 @@ export function setupAuth(app: Express) {
     });
   });
 
-  // Current user route with improved error details
+  // Current user route with improved error details and fallback auth support
   app.get("/api/user", (req, res) => {
-    if (!req.isAuthenticated()) {
+    // User can be authenticated via session or fallback token
+    const isUsingFallbackAuth = (req as any).usingFallbackAuth === true;
+    const isAuthenticated = req.isAuthenticated() || isUsingFallbackAuth;
+    
+    if (!isAuthenticated) {
       console.log("Unauthorized user request");
       return res.status(401).json({ error: "Not authenticated" });
     }
     
     try {
-      console.log(`Current user request: ${req.user.username} (ID: ${req.user.id})`);
+      // Determine auth method for logging
+      const authMethod = isUsingFallbackAuth ? "token fallback" : "session";
+      console.log(`Current user request (${authMethod}): ${req.user.username} (ID: ${req.user.id})`);
       
       // Remove sensitive info before sending response
       const { password, ...userWithoutPassword } = req.user;

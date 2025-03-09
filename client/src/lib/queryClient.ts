@@ -1,5 +1,56 @@
 import { QueryClient, QueryFunction } from "@tanstack/react-query";
 
+// Constants for local storage
+const AUTH_TOKEN_KEY = 'bricktrax_auth_token';
+const USER_DATA_KEY = 'bricktrax_user_data';
+
+/**
+ * Helper to get stored auth data from local storage
+ * Used as a fallback when cookies don't work
+ */
+export function getStoredAuthData(): { token?: string, userData?: any } {
+  try {
+    const tokenValue = localStorage.getItem(AUTH_TOKEN_KEY);
+    const token = tokenValue !== null ? tokenValue : undefined;
+    
+    const userDataJson = localStorage.getItem(USER_DATA_KEY);
+    let userData: any = undefined;
+    
+    if (userDataJson !== null) {
+      userData = JSON.parse(userDataJson);
+    }
+    
+    return { token, userData };
+  } catch (error) {
+    console.error("Error retrieving stored auth data:", error);
+    return { token: undefined, userData: undefined };
+  }
+}
+
+/**
+ * Helper to store auth data in local storage
+ */
+export function storeAuthData(token: string, userData: any): void {
+  try {
+    localStorage.setItem(AUTH_TOKEN_KEY, token);
+    localStorage.setItem(USER_DATA_KEY, JSON.stringify(userData));
+  } catch (error) {
+    console.error("Error storing auth data:", error);
+  }
+}
+
+/**
+ * Helper to clear auth data from local storage
+ */
+export function clearAuthData(): void {
+  try {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem(USER_DATA_KEY);
+  } catch (error) {
+    console.error("Error clearing auth data:", error);
+  }
+}
+
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const contentType = res.headers.get('content-type');
@@ -17,9 +68,10 @@ export async function apiRequest(
   method: string, 
   url: string, 
   data?: unknown, 
-  options?: { on401?: "returnNull" | "throw" }
+  options?: { on401?: "returnNull" | "throw", useFallbackAuth?: boolean }
 ): Promise<Response> {
   const on401 = options?.on401 || "throw";
+  const useFallbackAuth = options?.useFallbackAuth || false;
   
   // Add debug logging for authentication requests
   if (url.includes('/api/login') || url.includes('/api/register') || url.includes('/api/user')) {
@@ -27,14 +79,26 @@ export async function apiRequest(
   }
   
   try {
+    // Get auth token from local storage for fallback
+    const { token } = getStoredAuthData();
+    
+    // Prepare headers
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      "Accept": "application/json",
+      "Cache-Control": "no-cache, no-store",
+      "Pragma": "no-cache"
+    };
+    
+    // Add auth token to header if using fallback auth
+    if (useFallbackAuth && token) {
+      headers["Authorization"] = `Bearer ${token}`;
+      console.log("Using fallback auth token from local storage");
+    }
+    
     const init: RequestInit = {
       method,
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-        "Cache-Control": "no-cache, no-store",
-        "Pragma": "no-cache"
-      },
+      headers,
       body: data ? JSON.stringify(data) : undefined,
       credentials: "include",  // Always include credentials for all requests
       cache: "no-store",
@@ -129,19 +193,38 @@ export const getQueryFn: <T>(options: {
       }
     }
     
+    // Get fallback auth data from local storage
+    const { token, userData } = getStoredAuthData();
+    
+    // For user requests, check if we have local storage auth as a fallback
+    if (url.includes('/api/user') && !cookies.includes('bricktrax_sid') && userData) {
+      console.log("No cookie auth, but have local storage auth data - using fallback");
+    }
+    
     // Implement retry logic for user data requests
     let retries = 0;
     const maxRetries = url.includes('/api/user') ? 2 : 0; // Only retry user requests
     
     while (true) {
       try {
+        // Prepare headers
+        const headers: Record<string, string> = {
+          "Accept": "application/json",
+          "Cache-Control": "no-cache, no-store", 
+          "Pragma": "no-cache"
+        };
+        
+        // Add auth token to headers if we're using fallback auth
+        if (token && !cookies.includes('bricktrax_sid')) {
+          headers["Authorization"] = `Bearer ${token}`;
+          if (url.includes('/api/user')) {
+            console.log("Adding fallback auth token to request headers");
+          }
+        }
+        
         const init: RequestInit = {
           method: 'GET',
-          headers: {
-            "Accept": "application/json",
-            "Cache-Control": "no-cache, no-store", 
-            "Pragma": "no-cache"
-          },
+          headers,
           credentials: "include", // Always include credentials
           cache: "no-store",
         };
