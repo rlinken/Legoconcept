@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, boolean, timestamp, doublePrecision, json, real } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, boolean, timestamp, doublePrecision, json, real, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -169,6 +169,52 @@ export const collectionShares = pgTable("collection_shares", {
   isActive: boolean("is_active").default(true).notNull(),
 });
 
+// Seller Verification schema (for tracking seller verification process)
+export const sellerVerifications = pgTable("seller_verifications", {
+  id: serial("id").primaryKey(),
+  userId: integer("user_id").notNull().references(() => users.id).unique(),
+  status: text("status").notNull().default("pending"), // "pending", "approved", "rejected"
+  submittedAt: timestamp("submitted_at").defaultNow().notNull(),
+  reviewedAt: timestamp("reviewed_at"),
+  reviewedBy: integer("reviewed_by").references(() => users.id), // Admin who reviewed the verification
+  identityVerified: boolean("identity_verified").default(false),
+  addressVerified: boolean("address_verified").default(false),
+  inventoryVerified: boolean("inventory_verified").default(false),
+  rejectionReason: text("rejection_reason"),
+  
+  // Personal information for verification
+  fullName: text("full_name").notNull(),
+  dateOfBirth: text("date_of_birth").notNull(),
+  // ID document details
+  documentType: text("document_type").notNull(), // "passport", "drivers_license", "national_id"
+  documentId: text("document_id").notNull(),
+  documentExpiry: text("document_expiry"),
+  
+  // Address information
+  address: jsonb("address").$type<{
+    line1: string;
+    line2?: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    country: string;
+    phone?: string;
+  }>().notNull(),
+  
+  // Document image URLs (would normally be securely stored)
+  identityDocumentUrl: text("identity_document_url").notNull(),
+  addressDocumentUrl: text("address_document_url").notNull(),
+  inventoryPhotoUrl: text("inventory_photo_url").notNull(),
+  
+  // Additional verification data
+  notes: text("notes"),
+  adminNotes: text("admin_notes"),
+  verificationData: jsonb("verification_data"), // Additional verification data as needed
+  
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).pick({
   name: true,
@@ -275,6 +321,20 @@ export const insertCollectionShareSchema = createInsertSchema(collectionShares).
   shareToken: true,
   expiresAt: true,
   isActive: true,
+});
+
+export const insertSellerVerificationSchema = createInsertSchema(sellerVerifications).pick({
+  userId: true,
+  fullName: true,
+  dateOfBirth: true,
+  documentType: true,
+  documentId: true,
+  documentExpiry: true,
+  address: true,
+  identityDocumentUrl: true,
+  addressDocumentUrl: true,
+  inventoryPhotoUrl: true,
+  notes: true,
 });
 
 // Types
