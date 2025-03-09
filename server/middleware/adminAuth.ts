@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { db } from "../db";
 import { users, adminLogs } from "../../shared/schema";
 import { eq } from "drizzle-orm";
+import jwt from "jsonwebtoken";
 
 /**
  * Middleware to check if a user is an admin
@@ -10,13 +11,52 @@ import { eq } from "drizzle-orm";
  * @param next Express next function
  */
 export const isAdmin = async (req: Request, res: Response, next: NextFunction) => {
-  if (!req.user || !req.user.id) {
+  // Check session-based authentication first
+  if (req.user && req.user.id) {
+    try {
+      const user = await db.query.users.findFirst({
+        where: eq(users.id, req.user.id),
+      });
+
+      if (!user || !user.isAdmin) {
+        return res.status(403).json({ error: "Access denied. Admin privileges required." });
+      }
+
+      // Add admin info to the request
+      req.admin = {
+        id: user.id,
+        username: user.username
+      };
+
+      // Log admin access
+      await logAdminAction(user.id, "admin_login", null, null, req);
+
+      next();
+      return;
+    } catch (error) {
+      console.error("Admin authentication error:", error);
+      return res.status(500).json({ error: "Admin authentication failed" });
+    }
+  }
+
+  // If no session, check for token-based auth
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
     return res.status(401).json({ error: "Not authenticated" });
   }
 
+  const token = authHeader.split(' ')[1];
+  if (!token) {
+    return res.status(401).json({ error: "Invalid authentication token" });
+  }
+
   try {
+    // Verify token (same logic as in auth.ts)
+    const secret = process.env.JWT_SECRET || 'your-secret-key';
+    const decoded = jwt.verify(token, secret) as { userId: number; username: string };
+    
     const user = await db.query.users.findFirst({
-      where: eq(users.id, req.user.id),
+      where: eq(users.id, decoded.userId),
     });
 
     if (!user || !user.isAdmin) {
@@ -34,8 +74,8 @@ export const isAdmin = async (req: Request, res: Response, next: NextFunction) =
 
     next();
   } catch (error) {
-    console.error("Admin authentication error:", error);
-    return res.status(500).json({ error: "Admin authentication failed" });
+    console.error("Token authentication error:", error);
+    return res.status(401).json({ error: "Invalid or expired token" });
   }
 };
 
