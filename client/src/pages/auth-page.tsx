@@ -136,7 +136,7 @@ export default function AuthPage() {
       
       // Handle specific error cases with user-friendly messages
       if (error.message.includes("Invalid username or password")) {
-        if (normalizedData.username.toLowerCase() === 'test') {
+        if (data.username.trim().toLowerCase() === 'test') {
           setFormError("Invalid password for test user. The correct password is 'test123'");
         } else {
           setFormError("Invalid username or password. Try using our test account: username 'test' with password 'test123'");

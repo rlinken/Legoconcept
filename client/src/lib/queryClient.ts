@@ -151,19 +151,24 @@ export const getQueryFn: <T>(options: {
         // Enhanced debugging for user routes
         if (url.includes('/api/user')) {
           console.log(`User data response status: ${res.status}`);
-          console.log('Response headers:', 
-            [...res.headers.entries()].reduce((obj, [key, val]) => {
-              obj[key] = val;
-              return obj;
-            }, {} as Record<string, string>)
-          );
+          
+          // Log headers in a safer way to avoid TypeScript errors
+          const headers: Record<string, string> = {};
+          res.headers.forEach((value, key) => {
+            headers[key] = value;
+          });
+          console.log('Response headers:', headers);
           
           if (res.ok) {
             const userData = await res.json();
             console.log(`User authenticated: ${userData.username}`);
             return userData;
           } else if (res.status === 401) {
-            console.log('User not authenticated');
+            console.log('User not authenticated - clearing any invalid session');
+            
+            // Force clear cookies on auth failure to reset invalid sessions
+            document.cookie = 'bricktrax_sid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:01 GMT;';
+            
             if (unauthorizedBehavior === "returnNull") {
               return null;
             }

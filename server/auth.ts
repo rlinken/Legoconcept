@@ -202,50 +202,105 @@ export function setupAuth(app: Express) {
     }
   });
 
-  // Login route with enhanced error handling
+  // Login route with improved session handling and debugging
   app.post("/api/login", (req, res, next) => {
     console.log("Login attempt for:", req.body.username);
     
-    // Basic validation
+    // Basic validation with enhanced logging
     if (!req.body.username || !req.body.password) {
+      console.log("Login rejected: Missing credentials");
       return res.status(400).json({ error: "Username and password are required" });
     }
     
-    passport.authenticate("local", (err: any, user: Express.User | false, info: { message: string } | undefined) => {
-      if (err) {
-        console.error("Login authentication error:", err);
-        return next(err);
+    // Regenerate session before login to prevent session fixation
+    req.session.regenerate((regenerateErr) => {
+      if (regenerateErr) {
+        console.error("Session regeneration error:", regenerateErr);
+        // Continue with authentication despite regeneration error
       }
       
-      if (!user) {
-        console.log(`Login failed for ${req.body.username}: ${info?.message || "Invalid credentials"}`);
-        return res.status(401).json({ error: info?.message || "Invalid credentials" });
-      }
-      
-      req.login(user, (loginErr) => {
-        if (loginErr) {
-          console.error("Session creation error:", loginErr);
-          return next(loginErr);
+      passport.authenticate("local", (err: any, user: Express.User | false, info: { message: string } | undefined) => {
+        if (err) {
+          console.error("Login authentication error:", err);
+          return next(err);
         }
         
-        console.log(`User logged in successfully: ${user.username} (ID: ${user.id})`);
+        if (!user) {
+          console.log(`Login failed for ${req.body.username}: ${info?.message || "Invalid credentials"}`);
+          return res.status(401).json({ error: info?.message || "Invalid credentials" });
+        }
         
-        // Explicitly save the session to ensure it persists
-        req.session.save((saveErr) => {
-          if (saveErr) {
-            console.error("Session save error:", saveErr);
-            return next(saveErr);
+        // Log session state before login
+        console.log("Session before login:", {
+          id: req.sessionID,
+          cookie: req.session?.cookie
+        });
+        
+        req.login(user, (loginErr) => {
+          if (loginErr) {
+            console.error("Session creation error:", loginErr);
+            return next(loginErr);
           }
           
-          // Add session debug info
-          console.log(`Session created with ID: ${req.sessionID}`);
+          console.log(`User logged in successfully: ${user.username} (ID: ${user.id})`);
           
-          // Remove sensitive info before sending response
-          const { password, ...userWithoutPassword } = user;
-          return res.json(userWithoutPassword);
+          // Store essential user info directly in session (as a backup)
+          // Using type assertion to avoid TypeScript errors with custom session properties
+          (req.session as any).userId = user.id;
+          (req.session as any).username = user.username;
+          
+          // Explicitly save the session with retry logic
+          const saveSession = (attempts = 0) => {
+            req.session.save((saveErr) => {
+              if (saveErr) {
+                console.error(`Session save error (attempt ${attempts + 1}):`, saveErr);
+                
+                // Retry session save up to 2 times
+                if (attempts < 2) {
+                  console.log(`Retrying session save (attempt ${attempts + 2})...`);
+                  setTimeout(() => saveSession(attempts + 1), 100);
+                  return;
+                }
+                
+                console.error("Failed to save session after multiple attempts");
+                return next(saveErr);
+              }
+              
+              // Log final session state
+              console.log(`Session created with ID: ${req.sessionID}`);
+              
+              // Use type assertions to access custom session properties
+              const sessionData = req.session as any;
+              console.log("Session data:", {
+                id: req.sessionID,
+                passport: sessionData.passport,
+                userId: sessionData.userId,
+                cookie: req.session.cookie
+              });
+              
+              // Check if session was properly saved
+              if (!sessionData.passport || !sessionData.passport.user) {
+                console.warn("Session saved but passport user data is missing!");
+              }
+              
+              // Send Set-Cookie header explicitly to reinforce cookie setting
+              // Use a more compatible cookie name and include secure flag in production
+              const isProduction = process.env.NODE_ENV === 'production';
+              res.setHeader('Set-Cookie', [
+                `connect.sid=${req.sessionID}; Path=/; HttpOnly; Max-Age=${60 * 60 * 24 * 30}; SameSite=Lax${isProduction ? '; Secure' : ''}`
+              ]);
+              
+              // Remove sensitive info before sending response
+              const { password, ...userWithoutPassword } = user;
+              return res.json(userWithoutPassword);
+            });
+          };
+          
+          // Start the session save process
+          saveSession();
         });
-      });
-    })(req, res, next);
+      })(req, res, next);
+    });
   });
 
   // Logout route with improved response handling and reliability
@@ -276,7 +331,10 @@ export function setupAuth(app: Express) {
         
         console.log(`User logged out successfully: ${username} (ID: ${userId})`);
         
-        // Clear any cookies that might be lingering
+        // Clear any cookies that might be lingering - match the cookie name used in login
+        res.clearCookie('connect.sid');
+        
+        // Also clear any other session cookies that might exist
         res.clearCookie('bricktrax_sid');
         res.status(200).json({ message: "Logged out successfully" });
       });
