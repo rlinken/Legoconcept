@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/hooks/use-auth";
 import {
   LayoutDashboard, 
   Layers, 
@@ -10,7 +11,8 @@ import {
   Bell,
   HelpCircle,
   TrendingUp,
-  Search
+  Search,
+  ShieldAlert
 } from "lucide-react";
 
 interface NavItemProps {
@@ -41,6 +43,7 @@ function NavItem({ href, icon, children, active, className }: NavItemProps) {
 
 export function Sidebar() {
   const [location] = useLocation();
+  const { user } = useAuth();
   
   return (
     <div className="hidden md:block w-64 bg-white border-r border-neutral-300 h-screen sticky top-16">
@@ -122,6 +125,18 @@ export function Sidebar() {
             >
               Help Center
             </NavItem>
+            
+            {/* Admin Dashboard link - only visible to admin users */}
+            {user?.isAdmin && (
+              <NavItem 
+                href="/admin/dashboard" 
+                icon={<ShieldAlert className="text-xl" />} 
+                active={location.startsWith("/admin")}
+                className="admin-dashboard-nav"
+              >
+                Admin Dashboard
+              </NavItem>
+            )}
           </ul>
         </div>
         
