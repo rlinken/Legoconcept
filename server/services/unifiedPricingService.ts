@@ -338,19 +338,31 @@ function estimateValueFromSetData(set: LegoSet): number {
   // Base value on retail price if available
   let estimatedValue = retailPrice || 0;
   
-  // If no retail price, estimate based on piece count
+  // If no retail price, estimate based on piece count (reduced by ~30%)
   if (estimatedValue === 0 && pieceCount > 0) {
-    estimatedValue = pieceCount * 0.1; // Simple heuristic: $0.10 per piece
+    estimatedValue = pieceCount * 0.07; // Reduced from $0.10 to $0.07 per piece
   }
   
-  // Apply age appreciation factor
-  const ageAppreciation = 1 + (ageInYears * 0.05); // 5% appreciation per year
+  // Apply more realistic age appreciation factor (reduced appreciation rate)
+  const ageAppreciation = 1 + (ageInYears * 0.035); // Reduced from 5% to 3.5% per year
   estimatedValue *= ageAppreciation;
   
-  // Apply retirement premium if applicable
+  // Apply more conservative retirement premium
   if (isRetired) {
-    estimatedValue *= 1.3; // 30% premium for retired sets
+    // Apply smaller premium for more recent retirements
+    const yearsRetired = Math.max(1, ageInYears - 1); // Assuming retirement after 1 year minimum
+    
+    if (yearsRetired <= 2) {
+      estimatedValue *= 1.1; // 10% premium for recently retired sets
+    } else if (yearsRetired <= 5) {
+      estimatedValue *= 1.2; // 20% premium for sets retired 3-5 years ago
+    } else {
+      estimatedValue *= 1.25; // 25% premium for sets retired more than 5 years ago
+    }
   }
+  
+  // Apply market fluctuation discount (to bring estimates more in line with real market data)
+  estimatedValue *= 0.85; // Apply a 15% overall reduction to better match real-world prices
   
   return Math.round(estimatedValue);
 }

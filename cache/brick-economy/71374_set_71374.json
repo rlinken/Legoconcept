@@ -1,0 +1,82 @@
+{
+  "data": {
+    "retired": true,
+    "set_number": "71374-1",
+    "name": "Nintendo Entertainment System",
+    "theme": "Super Mario",
+    "subtheme": "Miscellaneous",
+    "year": 2020,
+    "pieces_count": 2646,
+    "minifigs_count": 1,
+    "minifigs": [
+      "mar0036"
+    ],
+    "availability": "exclusive",
+    "retail_price_us": 269.99,
+    "retail_price_uk": 229.99,
+    "retail_price_ca": 349.99,
+    "retail_price_eu": 269.99,
+    "retail_price_au": 399.99,
+    "ean": "5702016618532",
+    "upc": "673419319560",
+    "released_date": "2020-08-02",
+    "retired_date": "2024-11-29",
+    "current_value_new": 329.99,
+    "current_value_used": 273.89,
+    "current_value_used_low": 268.69,
+    "current_value_used_high": 304.84,
+    "forecast_value_new_2_years": 351.54,
+    "forecast_value_new_5_years": 383.36,
+    "price_events_new": [
+      {
+        "date": "2025-03-02",
+        "value": 329.99
+      },
+      {
+        "date": "2025-02-15",
+        "value": 297.75
+      },
+      {
+        "date": "2025-02-03",
+        "value": 329.43
+      },
+      {
+        "date": "2025-01-15",
+        "value": 302.27
+      },
+      {
+        "date": "2025-01-01",
+        "value": 312.32
+      },
+      {
+        "date": "2024-12-25",
+        "value": 299.19
+      },
+      {
+        "date": "2024-12-15",
+        "value": 269.99
+      },
+      {
+        "date": "2024-12-02",
+        "value": 245.8
+      },
+      {
+        "date": "2024-11-15",
+        "value": 239.21
+      },
+      {
+        "date": "2024-11-01",
+        "value": 237.88
+      },
+      {
+        "date": "2024-10-14",
+        "value": 239.04
+      },
+      {
+        "date": "2024-09-27",
+        "value": 236.64
+      }
+    ],
+    "currency": "USD"
+  }
+}
