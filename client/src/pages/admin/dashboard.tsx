@@ -325,37 +325,48 @@ const AdminDashboard = () => {
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {pendingVerifications?.map((verification: any) => (
-                      <TableRow key={verification.verification.id}>
-                        <TableCell className="font-medium">
-                          {verification.user.username}
-                        </TableCell>
-                        <TableCell>
-                          {formatDistanceToNow(
-                            new Date(verification.verification.createdAt),
-                            { addSuffix: true }
-                          )}
-                        </TableCell>
-                        <TableCell>
-                          <Badge>
-                            {verification.verification.verificationType}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() =>
-                              navigate(
-                                `/admin/verifications/${verification.verification.id}`
-                              )
-                            }
-                          >
-                            Review
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))}
+                    {pendingVerifications?.map((verification: any) => {
+                      // Debug the verification object structure first time it renders
+                      console.log("Verification item structure:", verification);
+                      
+                      // Determine the correct structure based on what's available
+                      const verificationData = verification.verification || verification;
+                      const userData = verification.user || { username: 'Unknown' };
+                      const createdAt = verificationData.createdAt || new Date().toISOString();
+                      const verificationType = verificationData.verificationType || 'Standard';
+                      
+                      return (
+                        <TableRow key={verificationData.id}>
+                          <TableCell className="font-medium">
+                            {userData.username}
+                          </TableCell>
+                          <TableCell>
+                            {formatDistanceToNow(
+                              new Date(createdAt),
+                              { addSuffix: true }
+                            )}
+                          </TableCell>
+                          <TableCell>
+                            <Badge>
+                              {verificationType}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() =>
+                                navigate(
+                                  `/admin/verifications/${verificationData.id}`
+                                )
+                              }
+                            >
+                              Review
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
                   </TableBody>
                 </Table>
               )}
