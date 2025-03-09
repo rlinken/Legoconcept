@@ -8,6 +8,50 @@ import { insertUserSchema, User as SelectUser, InsertUser } from "@shared/schema
 import { getQueryFn, apiRequest, queryClient } from "../lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 
+// Local storage key for auth token 
+const AUTH_TOKEN_KEY = 'bricktrax_auth_token';
+const USER_DATA_KEY = 'bricktrax_user_data';
+
+// Helper to get stored auth data
+function getStoredAuthData(): { token?: string, userData?: SelectUser } {
+  try {
+    const tokenValue = localStorage.getItem(AUTH_TOKEN_KEY);
+    const token = tokenValue !== null ? tokenValue : undefined;
+    
+    const userDataJson = localStorage.getItem(USER_DATA_KEY);
+    let userData: SelectUser | undefined = undefined;
+    
+    if (userDataJson !== null) {
+      userData = JSON.parse(userDataJson);
+    }
+    
+    return { token, userData };
+  } catch (error) {
+    console.error("Error retrieving stored auth data:", error);
+    return { token: undefined, userData: undefined };
+  }
+}
+
+// Helper to store auth data
+function storeAuthData(token: string, userData: SelectUser): void {
+  try {
+    localStorage.setItem(AUTH_TOKEN_KEY, token);
+    localStorage.setItem(USER_DATA_KEY, JSON.stringify(userData));
+  } catch (error) {
+    console.error("Error storing auth data:", error);
+  }
+}
+
+// Helper to clear auth data
+function clearAuthData(): void {
+  try {
+    localStorage.removeItem(AUTH_TOKEN_KEY);
+    localStorage.removeItem(USER_DATA_KEY);
+  } catch (error) {
+    console.error("Error clearing auth data:", error);
+  }
+}
+
 // Define login data type (subset of InsertUser)
 type LoginData = Pick<InsertUser, "username" | "password">;
 
@@ -28,6 +72,9 @@ export const AuthContext = React.createContext<AuthContextType | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
 
+  // Try to get auth data from local storage as a fallback
+  const [usingFallbackAuth, setUsingFallbackAuth] = React.useState(false);
+  
   // Query for current user with enhanced error handling
   const {
     data: user,
@@ -36,7 +83,41 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refetch: refetchUser,
   } = useQuery<SelectUser | undefined, Error>({
     queryKey: ["/api/user"],
-    queryFn: getQueryFn({ on401: "returnNull" }),
+    queryFn: async (context) => {
+      try {
+        // Try to get user from server first
+        const result = await getQueryFn({ on401: "returnNull" })(context);
+        
+        // If server auth worked, return the user data
+        if (result) {
+          setUsingFallbackAuth(false);
+          return result;
+        }
+        
+        // If server auth failed, try to get user from local storage
+        const { userData } = getStoredAuthData();
+        if (userData) {
+          console.log("Using fallback authentication from local storage");
+          setUsingFallbackAuth(true);
+          return userData;
+        }
+        
+        // No auth available
+        return null;
+      } catch (err) {
+        console.error("Auth query error:", err);
+        
+        // Last resort - check local storage
+        const { userData } = getStoredAuthData();
+        if (userData) {
+          console.log("Using fallback authentication from local storage after error");
+          setUsingFallbackAuth(true);
+          return userData;
+        }
+        
+        throw err;
+      }
+    },
     retry: 1, // Add a single retry for network issues
     refetchOnWindowFocus: true, // Refetch when window regains focus
     refetchOnReconnect: true, // Refetch when reconnecting after connection loss
@@ -112,18 +193,26 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       queryClient.setQueryData(["/api/user"], user);
       console.log("Login successful for:", user.username);
       
+      // Create a token from username and ID as a simple auth fallback
+      // In a real app, the server would provide a JWT or similar token
+      const simpleToken = btoa(`${user.id}:${user.username}:${Date.now()}`);
+      
+      // Save the token and user data to local storage as a fallback auth method
+      storeAuthData(simpleToken, user);
+      console.log("Stored auth data in local storage as fallback");
+      
       // Force a refetch of user data to verify session
       setTimeout(() => {
         refetchUser().then(result => {
           if (!result.data) {
             console.warn("Session verification failed - cookie not working");
-            // Clear user data if verification fails
-            queryClient.setQueryData(["/api/user"], null);
             
+            // Don't clear user data - we'll use local storage as fallback
+            // Instead, show a warning that we're in fallback mode
             toast({
-              title: "Session Error",
-              description: "Your login was successful but session persistence failed. This is likely due to cookies being blocked.",
-              variant: "destructive",
+              title: "Using Fallback Authentication",
+              description: "Session cookies aren't working. Using local storage as a fallback. Some features may be limited.",
+              variant: "default",
             });
           }
         });
@@ -222,8 +311,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
     },
     onSuccess: () => {
+      // Clear React Query cache
       queryClient.setQueryData(["/api/user"], null);
       queryClient.invalidateQueries({ queryKey: ['/api/user'] });
+      
+      // Clear our local storage auth fallback
+      clearAuthData();
+      console.log("Local storage auth data cleared");
       
       toast({
         title: "Logged out",

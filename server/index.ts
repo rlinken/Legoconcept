@@ -17,25 +17,31 @@ const app = express();
 // Explicitly trust the Replit proxy
 app.set("trust proxy", true);
 
-// Configure CORS for Replit environment with detailed setup
+// Configure CORS for Replit environment with detailed setup for cookie persistence
 const corsOptions = {
-  origin: function(origin: any, callback: any) {
-    // In Replit development environment, allow all origins
-    return callback(null, true);
-  },
+  origin: true, // Allow all origins in development
   credentials: true, // Critical for cookie handling
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept'],
-  exposedHeaders: ['Set-Cookie'], // Important for cookie handling
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept', 'Cookie', 'X-CSRF-Token'],
+  exposedHeaders: ['Set-Cookie', 'Content-Type', 'Content-Length', 'ETag', 'Date'], // Expose cookie headers
   maxAge: 86400 // Cache preflight requests for 24 hours
 };
 
 // Apply CORS with options
 app.use(cors(corsOptions));
 
-// Add specific headers for better cookie handling across domains
+// Add specific headers to help with cookie handling in Replit
 app.use((req, res, next) => {
-  // Ensure proper Access-Control-Allow-Origin
+  // Using a wildcard origin isn't secure for production, but useful for debugging
+  // In production, we would set the specific domain here
+  const origin = req.get('origin') || req.headers.origin || '';
+  
+  if (origin) {
+    // For each request, make sure the specific origin is allowed
+    res.header('Access-Control-Allow-Origin', origin);
+  }
+  
+  // Critical for cookie-based authentication
   res.header('Access-Control-Allow-Credentials', 'true');
   
   // For security in Replit environment
