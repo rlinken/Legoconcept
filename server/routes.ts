@@ -24,6 +24,7 @@ import * as shareController from './api/shareController';
 import * as ebayMarketDataController from './api/ebayMarketDataController';
 import * as pricingController from './api/pricingController';
 import * as verificationController from './api/verificationController';
+import * as retailPricingController from './api/retailPricingController';
 import bricksetRoutes from './api/bricksetRoutes';
 import pricingRoutes from './api/pricingRoutes';
 import { z } from "zod";
@@ -2111,6 +2112,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Register pricing routes
   app.use("/api/pricing", pricingRoutes);
+
+  // Retail Pricing API Routes - for accurate multi-source pricing
+  app.get("/api/retail-pricing/:setNumber", retailPricingController.getCurrentPricing);
+  app.post("/api/retail-pricing/:setNumber/refresh", retailPricingController.refreshPricing);
+  app.get("/api/retail-pricing/test-connections", retailPricingController.testRetailConnections);
 
   // Brickset API Routes - mount at /api/brickset
   app.use("/api/brickset", bricksetRoutes);

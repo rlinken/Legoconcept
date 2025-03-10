@@ -158,6 +158,25 @@ export default function SetDetails() {
     retry: 1,
   });
   
+  // Fetch retail pricing data if available
+  const { data: retailPricing, isLoading: isLoadingRetailPricing } = useQuery({
+    queryKey: [`/api/retail-pricing/${set?.setNumber}`],
+    queryFn: async () => {
+      try {
+        const response = await fetch(`/api/retail-pricing/${set?.setNumber}`);
+        if (!response.ok) {
+          throw new Error(`Failed to fetch retail pricing: ${response.status}`);
+        }
+        return await response.json();
+      } catch (error) {
+        console.error("Error fetching retail pricing:", error);
+        return null;
+      }
+    },
+    enabled: !!set?.setNumber,
+    retry: 0, // Don't retry as the retail pricing API might be under development
+  });
+  
   const form = useForm<ListingFormValues>({
     resolver: zodResolver(listingFormSchema),
     defaultValues: {
@@ -542,12 +561,28 @@ export default function SetDetails() {
             <div className="grid grid-cols-2 gap-3 sm:gap-4 mb-3 sm:mb-6">
               <div className="flex flex-col">
                 <span className="text-xs sm:text-sm text-neutral-500">Retail Price</span>
-                <span className="text-lg sm:text-xl font-semibold">{formatPrice(set.retailPrice)}</span>
+                <span className="text-lg sm:text-xl font-semibold">
+                  {retailPricing && retailPricing.retailPrice 
+                    ? formatPrice(retailPricing.retailPrice) 
+                    : formatPrice(set.retailPrice)}
+                </span>
+                {retailPricing && retailPricing.isDiscounted && (
+                  <span className="text-xs text-green-600">
+                    {retailPricing.discountPercent}% off
+                  </span>
+                )}
               </div>
               <div className="flex flex-col">
                 <span className="text-xs sm:text-sm text-neutral-500">Current Value</span>
-                <span className="text-lg sm:text-xl font-semibold">{formatPrice(set.currentValue)}</span>
-                <span className={`text-xs sm:text-sm ${set.currentValue > set.retailPrice ? 'text-green-600' : 'text-red-600'}`}>
+                <span className="text-lg sm:text-xl font-semibold">
+                  {retailPricing && retailPricing.currentValue 
+                    ? formatPrice(retailPricing.currentValue) 
+                    : formatPrice(set.currentValue)}
+                </span>
+                <span className={`text-xs sm:text-sm ${
+                  (retailPricing?.currentValue || set.currentValue) > (retailPricing?.retailPrice || set.retailPrice) 
+                    ? 'text-green-600' 
+                    : 'text-red-600'}`}>
                   {formatGrowthPercentage(calculateGrowth())}
                 </span>
               </div>

@@ -309,22 +309,48 @@ function estimateValueFromSetData(set: LegoSet): number {
     estimatedValue = pieceCount * 0.07; // Approx $0.07 per piece
   }
   
-  // For non-retired sets, use retail price as the current value
+  // For non-retired sets, use a more sophisticated approach based on market dynamics
   if (!isRetired) {
-    // Non-retired sets should use their retail price as the current value
-    // (with a small adjustment based on very recent market trends)
     if (retailPrice > 0) {
-      // For brand new sets (< 1 year old), we might see slight discounts in the market
+      // Generate a more realistic market adjustment that considers:
+      // 1. Set popularity (approximated by theme)
+      // 2. Age of the set
+      // 3. Market availability (based on age and theme)
+      
+      // Popular themes that often experience high demand even for current sets
+      const popularThemes = ['Star Wars', 'Harry Potter', 'Ideas', 'Creator Expert', 'Icons', 'Architecture'];
+      const isPopularTheme = set.theme && popularThemes.some(theme => set.theme.includes(theme));
+      
+      // For brand new sets (< 1 year old), we often see retail discounts by 5-10%
       if (ageInYears < 1) {
-        return Math.round(retailPrice * 0.95); // 5% discount is common for new sets
-      }
-      // For sets 1-2 years old but not retired, price stays close to retail
+        // Popular new sets might be at retail or even have slight premium if hard to find
+        if (isPopularTheme) {
+          // UCS, exclusives and limited sets can command premiums even when new
+          if (set.name.includes('UCS') || set.name.includes('Exclusive') || set.name.includes('Limited Edition')) {
+            return Math.round(retailPrice * 1.05); // 5% premium for exclusive new sets
+          }
+          return Math.round(retailPrice); // Popular themes generally maintain retail price
+        }
+        // Most sets see discounts in the first year at major retailers
+        return Math.round(retailPrice * 0.9); // 10% average discount for new regular sets
+      } 
+      // For sets 1-2 years old but not retired
       else if (ageInYears < 2) {
-        return Math.round(retailPrice);
+        if (isPopularTheme) {
+          // Limited availability premium for popular sets approaching retirement
+          return Math.round(retailPrice * 1.05); // 5% premium
+        }
+        return Math.round(retailPrice * 0.95); // 5% discount on less popular themes
       }
-      // Sets older than 2 years but still not retired might see small premium
+      // Sets older than 2 years but still not retired often see price fluctuations
       else {
-        return Math.round(retailPrice * 1.05);
+        // Older non-retired sets from popular themes can command higher premiums
+        // as they're often nearing retirement and stock becomes limited
+        if (isPopularTheme) {
+          return Math.round(retailPrice * 1.15); // 15% premium for popular older sets
+        }
+        // Other older sets might still see mixed pricing
+        return Math.round(retailPrice * 1.0); // At retail or slight discount/premium
       }
     }
   } else {
