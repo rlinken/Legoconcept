@@ -139,9 +139,23 @@ export default function SetDetails() {
   type ListingFormValues = z.infer<typeof listingFormSchema>;
   
   // Fetch set data
-  const { data: set, isLoading: isLoadingSet } = useQuery<LegoSet>({
+  const { data: set, isLoading: isLoadingSet, error: setError } = useQuery<LegoSet>({
     queryKey: [`/api/sets/${setId}`],
+    queryFn: async () => {
+      try {
+        const response = await fetch(`/api/sets/${setId}`);
+        if (!response.ok) {
+          throw new Error(`Failed to fetch set details: ${response.status}`);
+        }
+        return await response.json();
+      } catch (error) {
+        console.error("Error fetching set details:", error);
+        throw error;
+      }
+    },
     enabled: !!setId,
+    throwOnError: false,
+    retry: 1,
   });
   
   const form = useForm<ListingFormValues>({
@@ -349,10 +363,13 @@ export default function SetDetails() {
   }, [set, priceHistory]);
   
   // Fetch minifigures from Rebrickable API
-  const { data: minifigures = [], isLoading: isLoadingMinifigures } = useQuery<any[]>({
+  const { data: minifiguresData, isLoading: isLoadingMinifigures } = useQuery<{count: number, minifigures: any[]}>({
     queryKey: [`/api/minifigures/${set?.setNumber}`],
     enabled: !!set?.setNumber,
   });
+  
+  // Extract minifigures array from the response or use empty array as fallback
+  const minifigures = minifiguresData?.minifigures || [];
   
   // Fetch parts data from Rebrickable API
   const { data: parts = [], isLoading: isLoadingParts } = useQuery<any[]>({
@@ -415,6 +432,37 @@ export default function SetDetails() {
     return <SetDetailsLoading />;
   }
 
+  // Handle errors more gracefully
+  if (setError) {
+    return (
+      <div className="container max-w-7xl mx-auto p-6">
+        <div className="flex items-center mb-6">
+          <Button variant="ghost" onClick={() => navigate("/")}>
+            <ArrowLeft className="mr-2 h-4 w-4" />
+            Back to Collection
+          </Button>
+        </div>
+        <div className="bg-white rounded-lg shadow-sm p-8 text-center">
+          <h1 className="text-2xl font-bold mb-4">Error Loading Set</h1>
+          <p className="text-neutral-500 mb-6">
+            There was a problem loading this LEGO set. Please try again.
+          </p>
+          <div className="text-sm text-red-500 mb-6">
+            {setError instanceof Error ? setError.message : "Unknown error"}
+          </div>
+          <div className="flex gap-4 justify-center">
+            <Button onClick={() => navigate("/")} variant="outline">
+              Go to Collection
+            </Button>
+            <Button onClick={() => window.location.reload()}>
+              Try Again
+            </Button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (!set) {
     return (
       <div className="container max-w-7xl mx-auto p-6">
@@ -426,8 +474,15 @@ export default function SetDetails() {
         </div>
         <div className="bg-white rounded-lg shadow-sm p-8 text-center">
           <h1 className="text-2xl font-bold mb-4">Set Not Found</h1>
-          <p className="text-neutral-500 mb-6">The LEGO set you're looking for doesn't exist.</p>
-          <Button onClick={() => navigate("/")}>Return to Collection</Button>
+          <p className="text-neutral-500 mb-6">The LEGO set you're looking for doesn't exist or hasn't been added to our database yet.</p>
+          <div className="flex gap-4 justify-center">
+            <Button onClick={() => navigate("/")} variant="outline">
+              Return to Collection
+            </Button>
+            <Button onClick={() => navigate("/search")}>
+              Search Sets
+            </Button>
+          </div>
         </div>
       </div>
     );
@@ -1026,10 +1081,10 @@ export default function SetDetails() {
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 {minifigures?.length > 0 ? (
                   minifigures.map((minifig: any, index: number) => (
-                    <div key={index} className="border rounded-lg p-3 flex flex-col items-center">
+                    <div key={minifig.id || index} className="border rounded-lg p-3 flex flex-col items-center">
                       <div className="w-24 h-24 bg-neutral-50 rounded-md flex items-center justify-center mb-2">
                         <img 
-                          src={minifig.set_img_url || 'https://placehold.co/200x200?text=Minifigure'} 
+                          src={minifig.imageUrl || minifig.set_img_url || 'https://placehold.co/200x200?text=Minifigure'} 
                           alt={minifig.name}
                           className="max-w-[90%] max-h-[90%] object-contain"
                           onError={(e) => {
@@ -1040,7 +1095,9 @@ export default function SetDetails() {
                         />
                       </div>
                       <h4 className="text-sm font-medium text-center">{minifig.name}</h4>
-                      <p className="text-xs text-neutral-500 mt-1">Parts: {minifig.num_parts}</p>
+                      <p className="text-xs text-neutral-500 mt-1">
+                        Parts: {minifig.numParts || minifig.num_parts || 0}
+                      </p>
                     </div>
                   ))
                 ) : (

@@ -109,15 +109,13 @@ export function AddSetDialog({ open, onOpenChange, onSuccess }: AddSetDialogProp
     },
   });
 
-  const { data: searchResults = [], isLoading: isSearching } = useQuery<LegoSet[]>({
-    queryKey: [`/api/pricing/search?q=${encodeURIComponent(searchTerm)}`],
-    // Transform response to match our expected format
-    select: (data) => {
-      // The pricing search API returns an object with a results array
-      return data.results || [];
-    },
+  const { data: searchResponse, isLoading: isSearching } = useQuery<{ results: LegoSet[] }>({
+    queryKey: [`/api/search?q=${encodeURIComponent(searchTerm)}`],
     enabled: searchTerm.length > 2,
   });
+  
+  // Extract the results from the response
+  const searchResults = searchResponse?.results || [];
 
   const addCollectionMutation = useMutation({
     mutationFn: async (data: FormValues) => {

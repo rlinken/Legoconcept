@@ -11,6 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 import { formatPrice } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 type SearchResultItem = LegoSet & {
   source?: 'local' | 'rebrickable';
@@ -33,6 +34,7 @@ export function UnifiedSearch({
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [, navigate] = useLocation();
+  const { toast } = useToast();
   
   // Close search results when clicking outside (only for dropdown variant)
   useClickOutside(containerRef, () => {
@@ -103,24 +105,54 @@ export function UnifiedSearch({
       return;
     }
 
-    if (set.source === 'rebrickable') {
+    // If the set doesn't have an ID but has a setNumber, we need to save it first
+    if (!set.id || set.id === 0) {
+      const setData = {
+        ...set,
+        // Make sure required fields are present
+        setNumber: set.setNumber,
+        name: set.name,
+        theme: set.theme || "Various",
+        retailPrice: set.retailPrice || 0,
+        currentValue: set.currentValue || 0,
+        releaseYear: set.releaseYear || new Date().getFullYear(),
+        pieceCount: set.pieceCount || 0,
+        imageUrl: set.imageUrl || '',
+        isRetired: set.isRetired || false
+      };
+      
+      console.log("Saving set before navigation:", setData);
+      
       fetch('/api/sets', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify(set),
+        body: JSON.stringify(setData),
       })
-        .then(res => res.json())
+        .then(res => {
+          if (!res.ok) {
+            throw new Error(`HTTP error ${res.status}`);
+          }
+          return res.json();
+        })
         .then(savedSet => {
+          console.log("Successfully saved set:", savedSet);
           navigate(`/set/${savedSet.id}`);
           setOpen(false);
           setSearchTerm('');
         })
         .catch(err => {
           console.error('Error saving set:', err);
+          toast({
+            title: "Error",
+            description: "There was a problem loading this set. Please try again.",
+            variant: "destructive"
+          });
         });
     } else {
+      // Set already has an ID, just navigate to it
+      console.log("Navigating to existing set:", set.id);
       navigate(`/set/${set.id}`);
       setOpen(false);
       setSearchTerm('');

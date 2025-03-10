@@ -140,15 +140,19 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
     };
   }
 
-  // Last resort: Estimate based on piece count from our database
+  // Last resort: Estimate based on set data from our database
   const legoSet = await storage.getLegoSetByNumber(setNumber);
   if (legoSet) {
+    // Calculate a value based on our estimation logic, which now
+    // prioritizes retail price for non-retired sets
+    const estimatedValue = estimateValueFromSetData(legoSet);
+    
     return {
-      currentValue: legoSet.currentValue || estimateValueFromSetData(legoSet),
+      currentValue: estimatedValue,
       retailPrice: legoSet.retailPrice || 0,
       lastUpdated: new Date().toISOString(),
-      source: 'estimated',
-      confidence: DataConfidence.LOW
+      source: legoSet.isRetired ? 'estimated' : 'retail-price',
+      confidence: legoSet.isRetired ? DataConfidence.LOW : DataConfidence.MEDIUM
     };
   }
 
@@ -300,19 +304,38 @@ function estimateValueFromSetData(set: LegoSet): number {
   // Base value on retail price if available
   let estimatedValue = retailPrice || 0;
   
-  // If no retail price, estimate based on piece count (reduced by ~30%)
+  // If no retail price, estimate based on piece count
   if (estimatedValue === 0 && pieceCount > 0) {
-    estimatedValue = pieceCount * 0.07; // Reduced from $0.10 to $0.07 per piece
+    estimatedValue = pieceCount * 0.07; // Approx $0.07 per piece
   }
   
-  // Apply more realistic age appreciation factor (reduced appreciation rate)
-  const ageAppreciation = 1 + (ageInYears * 0.035); // Reduced from 5% to 3.5% per year
-  estimatedValue *= ageAppreciation;
-  
-  // Apply more conservative retirement premium
-  if (isRetired) {
-    // Apply smaller premium for more recent retirements
-    const yearsRetired = Math.max(1, ageInYears - 1); // Assuming retirement after 1 year minimum
+  // For non-retired sets, use retail price as the current value
+  if (!isRetired) {
+    // Non-retired sets should use their retail price as the current value
+    // (with a small adjustment based on very recent market trends)
+    if (retailPrice > 0) {
+      // For brand new sets (< 1 year old), we might see slight discounts in the market
+      if (ageInYears < 1) {
+        return Math.round(retailPrice * 0.95); // 5% discount is common for new sets
+      }
+      // For sets 1-2 years old but not retired, price stays close to retail
+      else if (ageInYears < 2) {
+        return Math.round(retailPrice);
+      }
+      // Sets older than 2 years but still not retired might see small premium
+      else {
+        return Math.round(retailPrice * 1.05);
+      }
+    }
+  } else {
+    // For retired sets, apply appropriate appreciation factors
+    
+    // Apply realistic age appreciation factor
+    const ageAppreciation = 1 + (ageInYears * 0.035); // Approx 3.5% per year
+    estimatedValue *= ageAppreciation;
+    
+    // Apply retirement premium based on years retired
+    const yearsRetired = Math.max(1, ageInYears - 1);
     
     if (yearsRetired <= 2) {
       estimatedValue *= 1.1; // 10% premium for recently retired sets
@@ -321,10 +344,10 @@ function estimateValueFromSetData(set: LegoSet): number {
     } else {
       estimatedValue *= 1.25; // 25% premium for sets retired more than 5 years ago
     }
+    
+    // Apply market adjustment to align with real-world data
+    estimatedValue *= 0.85;
   }
-  
-  // Apply market fluctuation discount (to bring estimates more in line with real market data)
-  estimatedValue *= 0.85; // Apply a 15% overall reduction to better match real-world prices
   
   return Math.round(estimatedValue);
 }
