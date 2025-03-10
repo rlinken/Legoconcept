@@ -59,17 +59,15 @@ export function VerificationFlow({
     // This prevents unexpected dialog openings
     
     // If user has a verification record, check its status
+    // Only show dialogs when user attempts to perform an action that requires verification
     if (verification) {
-      if (verification.status === "pending") {
-        setShowPendingDialog(true);
-      } else if (verification.status === "rejected") {
+      // Don't automatically show dialogs - let the click handler handle it
+      // Store the status information for later use
+      if (verification.status === "rejected") {
         setRejectionReason(verification.rejectionReason || "Your verification did not meet our requirements.");
-        setShowRejectedDialog(true);
       }
-    } else if (user?.id && !user?.isSeller) {
-      // If user is logged in but not verified and has no pending verification
-      setShowVerificationPrompt(true);
     }
+    // No longer automatically showing verification prompt for non-verified users
   }, [user, verification]);
   
   const handleStartVerification = () => {
