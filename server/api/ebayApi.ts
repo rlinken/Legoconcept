@@ -97,23 +97,54 @@ type EbayFindingItem = z.infer<typeof ebayFindingItemSchema>;
 // Token refresh manager
 let tokenCache = {
   token: process.env.EBAY_OAUTH_TOKEN || '',
-  expiresAt: Date.now() + 7200000 // Default 2-hour expiration
+  expiresAt: Date.now() + 7200000, // Default 2-hour expiration
+  lastChecked: Date.now()
+};
+
+// If the environment variable is updated, this will detect it
+// This is especially useful if the API key is added after application startup
+const checkForTokenUpdate = (): void => {
+  // Only check once per minute to avoid excessive environment variable checking
+  if (Date.now() - tokenCache.lastChecked < 60000) return;
+  
+  const currentEnvToken = process.env.EBAY_OAUTH_TOKEN;
+  tokenCache.lastChecked = Date.now();
+  
+  // If environment variable has been added or changed, update cache
+  if (currentEnvToken && currentEnvToken !== tokenCache.token) {
+    console.log('Detected updated eBay OAuth token in environment variables');
+    tokenCache = {
+      token: currentEnvToken,
+      expiresAt: Date.now() + 7200000, // 2 hours
+      lastChecked: Date.now()
+    };
+  }
 };
 
 /**
  * Refreshes the OAuth token if needed
  * In a production environment, this would call the eBay OAuth API to get a new token
- * @returns The valid OAuth token
+ * @returns The valid OAuth token or null if not available
  */
-async function getValidToken(): Promise<string> {
+async function getValidToken(): Promise<string | null> {
+  // Check for a new token in environment variables
+  checkForTokenUpdate();
+  
+  // If we have a valid token in the cache, use it
+  if (tokenCache.token && Date.now() < tokenCache.expiresAt) {
+    return tokenCache.token;
+  }
+  
+  // No valid token in cache, check environment directly
   const token = process.env.EBAY_OAUTH_TOKEN;
   
   if (!token) {
-    console.error('No eBay OAuth token found in environment variables');
-    throw new Error('eBay OAuth token not configured');
+    console.log('No eBay OAuth token found in environment variables');
+    console.log('eBay API will operate in limited mode with cached data only');
+    return null;
   }
   
-  // Check if token is expired
+  // We have a token but cache is expired, refresh it
   if (Date.now() > tokenCache.expiresAt) {
     console.log('eBay token is expired, attempting to refresh...');
     
@@ -121,7 +152,8 @@ async function getValidToken(): Promise<string> {
       return await refreshEbayToken();
     } catch (error) {
       console.error('Error refreshing eBay token:', error);
-      throw new Error('Failed to refresh eBay token. Please provide a new token.');
+      console.log('eBay API will operate in limited mode with cached data only');
+      return null;
     }
   }
   
@@ -146,7 +178,8 @@ async function refreshEbayToken(): Promise<string> {
   // Update the token cache with the new token and expiration
   tokenCache = {
     token: newToken,
-    expiresAt: Date.now() + 7200000 // 2 hours
+    expiresAt: Date.now() + 7200000, // 2 hours
+    lastChecked: Date.now()
   };
   
   return newToken;
@@ -163,6 +196,12 @@ export async function searchEbayItems(query: string, limit: number = 10, offset:
   try {
     const token = await getValidToken();
     
+    // Check if we have a valid token - if not, throw an auth error to trigger fallback
+    if (!token) {
+      console.log('No valid eBay OAuth token available, skipping live API call');
+      throw new Error('eBay authentication token not available. Using cached data.');
+    }
+    
     // Get the configurable category ID from environment or use default
     const legoCategory = process.env.EBAY_LEGO_CATEGORY || '183448'; // eBay's category ID for LEGO
     
@@ -170,9 +209,12 @@ export async function searchEbayItems(query: string, limit: number = 10, offset:
     const url = `https://api.ebay.com/buy/browse/v1/item_summary/search?q=${encodeURIComponent(query)}&category_ids=${legoCategory}&limit=${limit}&offset=${offset}`;
     
     // Make the API request with the OAuth token
+    // We've already checked token is not null above, but let's be explicit for TypeScript
+    const authToken = token.startsWith('Bearer') ? token : `Bearer ${token}`;
+    
     const response = await axios.get(url, {
       headers: {
-        'Authorization': token.startsWith('Bearer') ? token : `Bearer ${token}`,
+        'Authorization': authToken,
         'Content-Type': 'application/json',
         'X-EBAY-C-MARKETPLACE-ID': 'EBAY_US'
       }
@@ -383,9 +425,22 @@ export async function testEbayConnection(): Promise<{
   data?: any;
 }> {
   try {
-    // Get a valid token
+    // Get a valid token - may be null if not configured
     const token = await getValidToken();
     
+    if (!token) {
+      // We don't have a valid token, but don't throw an error - just report the status
+      return {
+        connected: false,
+        message: 'No valid eBay OAuth token available. Please provide a token to enable live data.',
+        data: { 
+          tokenStatus: 'Missing',
+          dataSource: 'Operating with cached data only'
+        }
+      };
+    }
+    
+    // Token exists, try a real API call
     // Perform a simple search to test the connection
     const results = await searchEbayItems('lego star wars', 2);
     
@@ -402,9 +457,20 @@ export async function testEbayConnection(): Promise<{
           }))
         }
       };
-    } else {
+    } else if (results.error) {
+      // API returned an error
       return {
         connected: false,
+        message: `eBay API connection error: ${results.error.code}`,
+        data: { 
+          error: results.error,
+          fallbackStatus: 'Using cached data'
+        }
+      };
+    } else {
+      // No results but no error either
+      return {
+        connected: true,
         message: 'Connected to eBay API but received no results',
         data: results
       };

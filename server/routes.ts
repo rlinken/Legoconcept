@@ -25,6 +25,7 @@ import * as ebayMarketDataController from './api/ebayMarketDataController';
 import * as pricingController from './api/pricingController';
 import * as verificationController from './api/verificationController';
 import * as retailPricingController from './api/retailPricingController';
+import * as apiKeyController from './api/apiKeyController';
 import bricksetRoutes from './api/bricksetRoutes';
 import pricingRoutes from './api/pricingRoutes';
 import { z } from "zod";
@@ -250,6 +251,17 @@ const refreshMinifigureCollectionData = async (req: Request, res: Response) => {
 export async function registerRoutes(app: Express): Promise<Server> {
   // Set up authentication routes and middleware
   setupAuth(app);
+  
+  // API health check endpoint
+  app.get('/api/health', (req, res) => {
+    res.status(200).json({ status: 'ok', message: 'API is running', timestamp: new Date().toISOString() });
+  });
+  
+  // API keys and secrets status check
+  app.get('/api/keys/status', apiKeyController.getApiKeyStatus);
+  
+  // API connection test endpoint
+  app.get('/api/connections/test', apiKeyController.testApiConnections);
   
   // Lego search API endpoint using Brick Economy
   app.get('/api/lego/search', async (req, res) => {

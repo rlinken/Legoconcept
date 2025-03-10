@@ -6,6 +6,7 @@
 import * as brickEconomyApi from '../api/brickEconomyApi';
 import * as externalApis from '../api/externalApis';
 import * as rebrickableApi from '../api/rebrickableApi';
+import * as ebayApi from '../api/ebayApi';
 import { LegoSet } from '../../shared/schema';
 import { storage } from '../storage';
 
@@ -32,6 +33,7 @@ export interface PriceData {
   changePercent30Days?: number;
   changePercent90Days?: number;
   salesVelocity?: number;
+  isAtRetail?: boolean; // Indicates if the set is available at retail
 }
 
 /**
@@ -72,6 +74,36 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
   // Prioritize Brick Economy by trying it first directly instead of in parallel
   console.log(`[UnifiedPricingService] Getting price data for set ${setNumber}`);
   
+  // Start by getting the set data from our database to determine if it's retired
+  // This helps us prioritize data sources correctly
+  const legoSet = await storage.getLegoSetByNumber(setNumber);
+  const isRetired = legoSet ? legoSet.isRetired : false;
+  const releaseYear = legoSet ? legoSet.releaseYear : new Date().getFullYear();
+  const setRetailPrice = legoSet ? legoSet.retailPrice : 0;
+  
+  console.log(`[UnifiedPricingService] Set ${setNumber} details: retired=${isRetired}, releaseYear=${releaseYear}, retailPrice=${setRetailPrice}`);
+  
+  // For current sets, prioritize retail price if available
+  if (legoSet && !isRetired && setRetailPrice > 0) {
+    console.log(`[UnifiedPricingService] Using retail price for currently available set ${setNumber}`);
+    
+    // For current sets, market price should closely match retail price
+    // with some adjustments based on market conditions
+    const marketAdjustment = isNewSet(releaseYear) ? 0.95 : 1.05; // New sets often discounted, older ones with premium
+    
+    return {
+      currentValue: Math.round(setRetailPrice * marketAdjustment),
+      retailPrice: setRetailPrice,
+      lastUpdated: new Date().toISOString(),
+      source: 'retail-price',
+      confidence: DataConfidence.HIGH,
+      // Additional data to indicate this is an available set at retail
+      isAtRetail: true,
+      changePercent30Days: 0, // Retail prices are stable
+      salesVelocity: isNewSet(releaseYear) ? 0.8 : 0.6 // New sets sell faster
+    };
+  }
+  
   try {
     // Try Brick Economy API first (primary source)
     console.log(`[UnifiedPricingService] Trying Brick Economy API for set ${setNumber}`);
@@ -87,10 +119,13 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
     if (brickEconomyData && brickEconomyData.currentValue > 0) {
       console.log(`[UnifiedPricingService] Using Brick Economy data for set ${setNumber} with value: ${brickEconomyData.currentValue}`);
       
+      // Use retail price from our database if it's more accurate than API
+      const finalRetailPrice = (setRetailPrice > 0) ? setRetailPrice : (brickEconomyData.retailPrice || 0);
+      
       // Log the full transformed object
       const result = {
         currentValue: brickEconomyData.currentValue,
-        retailPrice: brickEconomyData.retailPrice || 0,
+        retailPrice: finalRetailPrice,
         minMarketPrice: brickEconomyData.minMarketPrice || undefined,
         maxMarketPrice: brickEconomyData.maxMarketPrice || undefined,
         lastUpdated: brickEconomyData.lastUpdated || new Date().toISOString(),
@@ -114,7 +149,7 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
   // Start with a default data structure
   const defaultData: PriceData = {
     currentValue: 0,
-    retailPrice: 0,
+    retailPrice: setRetailPrice || 0,
     lastUpdated: new Date().toISOString(),
     source: 'calculated',
     confidence: DataConfidence.LOW
@@ -131,9 +166,13 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
   // Third option: BrickLink data
   if (brickLinkData && brickLinkData.newAvg > 0) {
     console.log(`Using BrickLink data for set ${setNumber}`);
+    
+    // Use retail price from our database if available
+    const finalRetailPrice = (setRetailPrice > 0) ? setRetailPrice : (brickLinkData.currentRetailPrice || 0);
+    
     return {
       currentValue: brickLinkData.newAvg,
-      retailPrice: brickLinkData.currentRetailPrice || 0,
+      retailPrice: finalRetailPrice,
       lastUpdated: brickLinkData.lastUpdated || new Date().toISOString(),
       source: 'bricklink',
       confidence: DataConfidence.MEDIUM
@@ -141,7 +180,6 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
   }
 
   // Last resort: Estimate based on set data from our database
-  const legoSet = await storage.getLegoSetByNumber(setNumber);
   if (legoSet) {
     // Calculate a value based on our estimation logic, which now
     // prioritizes retail price for non-retired sets
@@ -149,14 +187,24 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
     
     return {
       currentValue: estimatedValue,
-      retailPrice: legoSet.retailPrice || 0,
+      retailPrice: setRetailPrice || 0,
       lastUpdated: new Date().toISOString(),
-      source: legoSet.isRetired ? 'estimated' : 'retail-price',
-      confidence: legoSet.isRetired ? DataConfidence.LOW : DataConfidence.MEDIUM
+      source: isRetired ? 'estimated' : 'retail-price',
+      confidence: isRetired ? DataConfidence.LOW : DataConfidence.MEDIUM
     };
   }
 
   return defaultData;
+}
+
+/**
+ * Determine if a set is new (released in current or previous year)
+ * @param releaseYear The year the set was released
+ * @returns true if the set is considered new
+ */
+function isNewSet(releaseYear: number): boolean {
+  const currentYear = new Date().getFullYear();
+  return releaseYear >= currentYear - 1;
 }
 
 /**
@@ -383,14 +431,27 @@ function estimateValueFromSetData(set: LegoSet): number {
  * @returns Results of connection tests
  */
 export async function testAllPricingConnections() {
-  const results = {
-    brickEconomy: await brickEconomyApi.testBrickEconomyConnection().catch(() => ({ 
-      success: false, 
-      message: 'Connection test failed' 
+  // Use Promise.all to run tests in parallel for efficiency
+  const [brickEconomyResult, ebayResult] = await Promise.all([
+    // BrickEconomy API test
+    brickEconomyApi.testBrickEconomyConnection().catch(() => ({ 
+      connected: false, 
+      message: 'Connection test failed',
+      data: { source: 'brick-economy', status: 'error' }
+    })),
+    
+    // eBay API test
+    ebayApi.testEbayConnection().catch(() => ({
+      connected: false,
+      message: 'Connection test failed',
+      data: { source: 'ebay', status: 'error' }
     }))
-  };
+  ]);
   
-  return results;
+  return {
+    brickEconomy: brickEconomyResult,
+    ebay: ebayResult
+  };
 }
 
 /**

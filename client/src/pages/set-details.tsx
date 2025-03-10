@@ -12,6 +12,7 @@ import { useForm } from "react-hook-form";
 import * as z from "zod";
 import { AreaChart, LineChart, BarChart, XAxis, YAxis, Area, Line, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer, Legend, Bar } from 'recharts';
 import MarketAnalytics from "@/components/sets/MarketAnalytics";
+import { ValueTrendChart } from "@/components/sets/ValueTrendChart";
 import { LegoLoadingAnimation } from "@/components/lego-loading-animation";
 import { VerificationFlow } from "@/components/marketplace/verification-flow";
 
@@ -1166,6 +1167,19 @@ export default function SetDetails() {
                 </div>
               </div>
             </div>
+            {/* New Interactive Value Trend Visualization */}
+            {set && (
+              <div className="mb-6">
+                <ValueTrendChart 
+                  priceHistory={priceHistory} 
+                  currentValue={set.currentValue}
+                  retailPrice={set.retailPrice}
+                  setNumber={set.setNumber}
+                />
+              </div>
+            )}
+            
+            {/* Existing Market Analytics Component */}
             {set && <MarketAnalytics setNumber={set.setNumber} setData={set} />}
           </TabsContent>
         </Tabs>
