@@ -7,6 +7,7 @@ import { Request, Response } from 'express';
 import * as brickEconomyApi from './brickEconomyApi';
 import * as brickLinkApi from './brickLinkApi';
 import * as unifiedPricingService from '../services/unifiedPricingService';
+import * as dataAccuracyService from './dataAccuracyService';
 
 /**
  * Search for LEGO sets using BrickEconomy API
@@ -113,12 +114,15 @@ export async function getSetDetails(req: Request, res: Response) {
 }
 
 /**
- * Get status of all pricing APIs
+ * Get status of all pricing APIs with data accuracy assessment
  * @param req Request object
  * @param res Response object
  */
 export async function getApiStatus(req: Request, res: Response) {
   try {
+    // Get comprehensive data source status
+    const dataSourceStatus = await dataAccuracyService.getDataSourceStatus();
+    
     // BrickEconomy status
     const brickEconomyStatus = await brickEconomyApi.testBrickEconomyConnection()
       .catch(() => ({ success: false, message: 'Connection failed' }));
@@ -127,12 +131,18 @@ export async function getApiStatus(req: Request, res: Response) {
     const brickLinkStatus = await brickLinkApi.testBrickLinkConnection()
       .catch(() => ({ connected: false, message: 'Connection failed' }));
     
-    // Return combined status
+    // Return comprehensive status including data accuracy
     res.json({
+      dataAccuracy: {
+        overall: dataSourceStatus.overall,
+        qualityDescription: dataSourceStatus.dataQuality,
+        recommendations: dataSourceStatus.recommendations
+      },
       brickEconomy: {
         connected: brickEconomyStatus.success,
         message: brickEconomyStatus.message,
-        apiKey: process.env.BRICK_ECONOMY_API_KEY ? 'Configured' : 'Missing'
+        apiKey: process.env.BRICK_ECONOMY_API_KEY ? 'Configured' : 'Missing',
+        reliability: 'Medium - supplementary pricing data'
       },
       brickLink: {
         connected: brickLinkStatus.connected,
@@ -140,7 +150,8 @@ export async function getApiStatus(req: Request, res: Response) {
         consumerKey: process.env.BRICKLINK_CONSUMER_KEY ? 'Configured' : 'Missing',
         consumerSecret: process.env.BRICKLINK_CONSUMER_SECRET ? 'Configured' : 'Missing',
         tokenValue: process.env.BRICKLINK_TOKEN_VALUE ? 'Configured' : 'Missing',
-        tokenSecret: process.env.BRICKLINK_TOKEN_SECRET ? 'Configured' : 'Missing'
+        tokenSecret: process.env.BRICKLINK_TOKEN_SECRET ? 'Configured' : 'Missing',
+        reliability: 'High - primary marketplace data'
       }
     });
   } catch (error) {
