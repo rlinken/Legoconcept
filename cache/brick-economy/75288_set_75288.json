@@ -26,15 +26,19 @@
     "upc": "673419326346",
     "released_date": "2020-08-01",
     "retired_date": "2023-12-31",
-    "current_value_new": 252.9,
+    "current_value_new": 222.35,
     "current_value_used": 145.3,
     "current_value_used_low": 140,
     "current_value_used_high": 174.36,
-    "forecast_value_new_2_years": 280.93,
-    "forecast_value_new_5_years": 340.75,
+    "forecast_value_new_2_years": 272.74,
+    "forecast_value_new_5_years": 329.31,
     "rolling_growth_lastyear": 5.18,
     "rolling_growth_12months": 2.67,
     "price_events_new": [
+      {
+        "date": "2025-03-16",
+        "value": 222.35
+      },
       {
         "date": "2025-03-02",
         "value": 252.9
@@ -78,10 +82,6 @@
       {
         "date": "2024-09-27",
         "value": 179.37
-      },
-      {
-        "date": "2024-09-15",
-        "value": 178.32
       }
     ],
     "price_events_used": [

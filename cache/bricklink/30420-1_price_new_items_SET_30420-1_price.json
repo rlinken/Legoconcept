@@ -1,0 +1,624 @@
+{
+  "item": {
+    "no": "30420-1",
+    "type": "SET"
+  },
+  "new_or_used": "N",
+  "currency_code": "USD",
+  "min_price": "3.0000",
+  "max_price": "10.0000",
+  "avg_price": "4.7988",
+  "qty_avg_price": "3.3639",
+  "unit_quantity": 76,
+  "total_quantity": 1037,
+  "price_detail": [
+    {
+      "quantity": 8,
+      "unit_price": "4.2500",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-10-24T22:09:17.467Z",
+      "qunatity": 8
+    },
+    {
+      "quantity": 2,
+      "unit_price": "3.4900",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-09T01:46:10.377Z",
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "4.0000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-09T13:06:52.963Z",
+      "qunatity": 2
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.4002",
+      "seller_country_code": "UK",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-09T21:45:35.570Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.4940",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-19T19:06:44.670Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.5000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-30T15:21:26.950Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 3,
+      "unit_price": "4.5000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-16T09:16:33.163Z",
+      "qunatity": 3
+    },
+    {
+      "quantity": 900,
+      "unit_price": "3.2008",
+      "seller_country_code": "NL",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-08T08:25:53.640Z",
+      "qunatity": 900
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.1124",
+      "seller_country_code": "NZ",
+      "buyer_country_code": "NZ",
+      "date_ordered": "2025-01-07T10:44:49.883Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "6.7880",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-06T17:51:41.030Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.9900",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-03T13:49:10.387Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.3982",
+      "seller_country_code": "NL",
+      "buyer_country_code": "PT",
+      "date_ordered": "2024-10-29T12:11:32.940Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.9900",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-10-24T00:56:14.410Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.6707",
+      "seller_country_code": "DE",
+      "buyer_country_code": "DE",
+      "date_ordered": "2024-10-20T18:19:46.290Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.3612",
+      "seller_country_code": "NL",
+      "buyer_country_code": "NL",
+      "date_ordered": "2024-10-16T19:42:25.047Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "6.0822",
+      "seller_country_code": "SI",
+      "buyer_country_code": "FI",
+      "date_ordered": "2024-10-13T07:59:01.923Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "8.3413",
+      "seller_country_code": "DE",
+      "buyer_country_code": "DE",
+      "date_ordered": "2024-10-06T18:15:52.777Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.8900",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-02-06T22:24:04.543Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.5689",
+      "seller_country_code": "UK",
+      "buyer_country_code": "UK",
+      "date_ordered": "2025-02-10T19:35:39.750Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.8341",
+      "seller_country_code": "HU",
+      "buyer_country_code": "HU",
+      "date_ordered": "2025-02-12T19:06:52.190Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.8633",
+      "seller_country_code": "HU",
+      "buyer_country_code": "SK",
+      "date_ordered": "2025-02-13T19:00:03.210Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "7.5000",
+      "seller_country_code": "US",
+      "buyer_country_code": "CA",
+      "date_ordered": "2025-02-13T19:06:14.290Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 3,
+      "unit_price": "4.1500",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-12-06T02:07:04.270Z",
+      "qunatity": 3
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.2397",
+      "seller_country_code": "FR",
+      "buyer_country_code": "FR",
+      "date_ordered": "2024-12-05T20:47:36.427Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.9150",
+      "seller_country_code": "NL",
+      "buyer_country_code": "NL",
+      "date_ordered": "2024-12-08T13:04:33.667Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 3,
+      "unit_price": "4.1644",
+      "seller_country_code": "NL",
+      "buyer_country_code": "KZ",
+      "date_ordered": "2025-03-03T07:19:49.070Z",
+      "qunatity": 3
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.9478",
+      "seller_country_code": "NO",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-12-25T22:33:16.193Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.1218",
+      "seller_country_code": "SK",
+      "buyer_country_code": "FR",
+      "date_ordered": "2024-12-30T00:09:16.000Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.8953",
+      "seller_country_code": "CZ",
+      "buyer_country_code": "IT",
+      "date_ordered": "2025-01-03T19:43:26.413Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 2,
+      "unit_price": "3.7236",
+      "seller_country_code": "DE",
+      "buyer_country_code": "DE",
+      "date_ordered": "2025-01-07T12:37:15.543Z",
+      "qunatity": 2
+    },
+    {
+      "quantity": 10,
+      "unit_price": "3.6424",
+      "seller_country_code": "CA",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-01-15T00:29:09.563Z",
+      "qunatity": 10
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.9501",
+      "seller_country_code": "DE",
+      "buyer_country_code": "PL",
+      "date_ordered": "2025-03-29T08:09:23.847Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "6.1989",
+      "seller_country_code": "AU",
+      "buyer_country_code": "AU",
+      "date_ordered": "2025-01-17T03:33:24.300Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.5000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-01-27T22:13:15.100Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 10,
+      "unit_price": "4.6768",
+      "seller_country_code": "SI",
+      "buyer_country_code": "CH",
+      "date_ordered": "2025-02-03T16:01:42.807Z",
+      "qunatity": 10
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.8847",
+      "seller_country_code": "FR",
+      "buyer_country_code": "FR",
+      "date_ordered": "2025-02-03T22:12:15.093Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "10.0000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-02-04T18:15:48.080Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.0000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-03-17T17:40:18.193Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.9860",
+      "seller_country_code": "SI",
+      "buyer_country_code": "TM",
+      "date_ordered": "2025-02-23T16:02:29.530Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.2114",
+      "seller_country_code": "CH",
+      "buyer_country_code": "UK",
+      "date_ordered": "2025-03-03T10:46:01.910Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.1656",
+      "seller_country_code": "NZ",
+      "buyer_country_code": "NZ",
+      "date_ordered": "2025-03-07T22:37:47.910Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.1656",
+      "seller_country_code": "NZ",
+      "buyer_country_code": "NZ",
+      "date_ordered": "2025-03-07T22:50:30.213Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.9000",
+      "seller_country_code": "NL",
+      "buyer_country_code": "NL",
+      "date_ordered": "2025-03-16T19:57:31.900Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.8500",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-03-22T20:23:05.107Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 2,
+      "unit_price": "3.8055",
+      "seller_country_code": "PL",
+      "buyer_country_code": "SG",
+      "date_ordered": "2025-02-12T05:13:41.660Z",
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "3.7330",
+      "seller_country_code": "UK",
+      "buyer_country_code": "UK",
+      "date_ordered": "2025-02-13T20:49:50.427Z",
+      "qunatity": 2
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.0000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-01-20T17:00:40.047Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.5000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-03-02T03:37:33.727Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "6.9930",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-03-07T04:55:52.260Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.5000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-01-17T23:31:08.840Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "6.4620",
+      "seller_country_code": "NL",
+      "buyer_country_code": "NL",
+      "date_ordered": "2025-03-27T20:49:49.103Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.9900",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-12-07T00:49:23.263Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 2,
+      "unit_price": "4.9468",
+      "seller_country_code": "UK",
+      "buyer_country_code": "UK",
+      "date_ordered": "2025-03-12T14:42:49.927Z",
+      "qunatity": 2
+    },
+    {
+      "quantity": 3,
+      "unit_price": "3.7959",
+      "seller_country_code": "PL",
+      "buyer_country_code": "SG",
+      "date_ordered": "2024-12-19T12:54:27.057Z",
+      "qunatity": 3
+    },
+    {
+      "quantity": 1,
+      "unit_price": "6.5000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-02-14T21:50:07.620Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.5000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-10-03T01:51:06.893Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.4594",
+      "seller_country_code": "BE",
+      "buyer_country_code": "BE",
+      "date_ordered": "2024-10-07T12:38:06.703Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "6.5086",
+      "seller_country_code": "NL",
+      "buyer_country_code": "NL",
+      "date_ordered": "2024-10-14T16:27:34.190Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.1000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-10-19T21:25:32.643Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 7,
+      "unit_price": "3.3826",
+      "seller_country_code": "UK",
+      "buyer_country_code": "UK",
+      "date_ordered": "2024-11-12T17:39:34.907Z",
+      "qunatity": 7
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.9900",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-13T04:20:35.720Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.1956",
+      "seller_country_code": "AT",
+      "buyer_country_code": "IT",
+      "date_ordered": "2024-11-23T13:41:27.850Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.1580",
+      "seller_country_code": "NL",
+      "buyer_country_code": "IT",
+      "date_ordered": "2024-12-25T18:53:13.210Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 14,
+      "unit_price": "3.4911",
+      "seller_country_code": "DE",
+      "buyer_country_code": "DE",
+      "date_ordered": "2024-11-24T23:57:59.960Z",
+      "qunatity": 14
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.0342",
+      "seller_country_code": "UK",
+      "buyer_country_code": "UK",
+      "date_ordered": "2024-12-06T08:41:55.033Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 5,
+      "unit_price": "4.7379",
+      "seller_country_code": "UK",
+      "buyer_country_code": "UK",
+      "date_ordered": "2024-12-06T11:36:55.510Z",
+      "qunatity": 5
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.2430",
+      "seller_country_code": "AT",
+      "buyer_country_code": "AT",
+      "date_ordered": "2024-12-03T13:43:48.880Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "5.0364",
+      "seller_country_code": "DE",
+      "buyer_country_code": "DE",
+      "date_ordered": "2024-11-15T19:43:16.070Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.1179",
+      "seller_country_code": "DE",
+      "buyer_country_code": "DE",
+      "date_ordered": "2025-02-03T14:29:57.777Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.4500",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-12-02T07:55:34.750Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "9.0072",
+      "seller_country_code": "MY",
+      "buyer_country_code": "BN",
+      "date_ordered": "2025-02-20T12:31:01.210Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "6.3600",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-01-20T01:00:42.080Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.9800",
+      "seller_country_code": "HU",
+      "buyer_country_code": "AU",
+      "date_ordered": "2021-06-01T07:56:38.543Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.2500",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-03-22T20:10:25.500Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "3.9800",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-01-02T22:31:53.097Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "4.9900",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-04-01T17:01:13.060Z",
+      "qunatity": 1
+    }
+  ]
+}

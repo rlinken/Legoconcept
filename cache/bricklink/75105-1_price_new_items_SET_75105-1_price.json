@@ -1,0 +1,160 @@
+{
+  "item": {
+    "no": "75105-1",
+    "type": "SET"
+  },
+  "new_or_used": "N",
+  "currency_code": "USD",
+  "min_price": "99.9900",
+  "max_price": "168.7919",
+  "avg_price": "139.5564",
+  "qty_avg_price": "138.6269",
+  "unit_quantity": 18,
+  "total_quantity": 19,
+  "price_detail": [
+    {
+      "quantity": 1,
+      "unit_price": "99.9900",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2017-03-30T17:06:15.463Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "160.0000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-10-02T14:48:38.197Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "126.9199",
+      "seller_country_code": "IT",
+      "buyer_country_code": "IT",
+      "date_ordered": "2024-10-11T19:17:42.107Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "149.9900",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-10-25T23:05:01.810Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "155.0000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-10-28T08:31:16.107Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "147.2000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-19T18:08:41.797Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "120.6593",
+      "seller_country_code": "DK",
+      "buyer_country_code": "PL",
+      "date_ordered": "2024-11-22T21:22:01.973Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "147.5875",
+      "seller_country_code": "FR",
+      "buyer_country_code": "FR",
+      "date_ordered": "2024-11-29T16:00:08.570Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "108.6485",
+      "seller_country_code": "BE",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-12-16T04:20:38.760Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "135.5760",
+      "seller_country_code": "AT",
+      "buyer_country_code": "CZ",
+      "date_ordered": "2025-01-02T11:06:55.727Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "159.9500",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-02-14T03:23:59.553Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "156.9002",
+      "seller_country_code": "CZ",
+      "buyer_country_code": "CZ",
+      "date_ordered": "2025-02-16T18:39:57.163Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "124.2193",
+      "seller_country_code": "CA",
+      "buyer_country_code": "CA",
+      "date_ordered": "2025-03-16T00:56:12.440Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 2,
+      "unit_price": "121.8966",
+      "seller_country_code": "DE",
+      "buyer_country_code": "PL",
+      "date_ordered": "2024-11-23T14:28:21.930Z",
+      "qunatity": 2
+    },
+    {
+      "quantity": 1,
+      "unit_price": "168.7919",
+      "seller_country_code": "UK",
+      "buyer_country_code": "UK",
+      "date_ordered": "2024-11-06T12:16:47.723Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "147.2765",
+      "seller_country_code": "AU",
+      "buyer_country_code": "AU",
+      "date_ordered": "2019-11-06T22:33:48.980Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "150.5155",
+      "seller_country_code": "UK",
+      "buyer_country_code": "UK",
+      "date_ordered": "2018-02-23T11:36:13.490Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "130.8935",
+      "seller_country_code": "NL",
+      "buyer_country_code": "DE",
+      "date_ordered": "2020-05-25T15:51:20.480Z",
+      "qunatity": 1
+    }
+  ]
+}

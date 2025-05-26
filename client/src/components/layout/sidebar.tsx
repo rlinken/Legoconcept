@@ -103,7 +103,7 @@ export function Sidebar() {
             active={location === "/search"}
             className="search-nav"
           >
-            Search Sets
+            Advanced Search
           </NavItem>
           <NavItem 
             href="/transactions" 

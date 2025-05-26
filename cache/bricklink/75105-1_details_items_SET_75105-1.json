@@ -1,0 +1,14 @@
+{
+  "no": "75105-1",
+  "name": "Millennium Falcon",
+  "type": "SET",
+  "category_id": 65,
+  "image_url": "//img.bricklink.com/SL/75105-1.jpg",
+  "thumbnail_url": "//img.bricklink.com/S/75105-1.jpg",
+  "weight": "2244.00",
+  "dim_x": "58.20",
+  "dim_y": "37.80",
+  "dim_z": "8.70",
+  "year_released": 2015,
+  "is_obsolete": false
+}

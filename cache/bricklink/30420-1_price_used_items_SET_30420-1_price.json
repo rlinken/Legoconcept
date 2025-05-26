@@ -1,0 +1,32 @@
+{
+  "item": {
+    "no": "30420-1",
+    "type": "SET"
+  },
+  "new_or_used": "U",
+  "currency_code": "USD",
+  "min_price": "2.4900",
+  "max_price": "2.9500",
+  "avg_price": "2.7200",
+  "qty_avg_price": "2.7200",
+  "unit_quantity": 2,
+  "total_quantity": 2,
+  "price_detail": [
+    {
+      "quantity": 1,
+      "unit_price": "2.9500",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-12-27T15:29:01.410Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "2.4900",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-01-24T02:31:34.893Z",
+      "qunatity": 1
+    }
+  ]
+}

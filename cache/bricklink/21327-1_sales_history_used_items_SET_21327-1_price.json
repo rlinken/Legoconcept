@@ -1,0 +1,80 @@
+{
+  "item": {
+    "no": "21327-1",
+    "type": "SET"
+  },
+  "new_or_used": "U",
+  "currency_code": "USD",
+  "min_price": "142.4905",
+  "max_price": "250.0000",
+  "avg_price": "187.1838",
+  "qty_avg_price": "187.1838",
+  "unit_quantity": 8,
+  "total_quantity": 8,
+  "price_detail": [
+    {
+      "quantity": 1,
+      "unit_price": "150.0000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-01T01:56:53.680Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "142.4905",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-02T05:10:51.447Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "180.0000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-12-21T05:36:59.583Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "199.9900",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-01-04T00:04:23.997Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "249.9900",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-01-22T17:40:13.867Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "250.0000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2025-01-11T21:06:05.173Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "155.0000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-11-25T08:35:32.477Z",
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "170.0000",
+      "seller_country_code": "US",
+      "buyer_country_code": "US",
+      "date_ordered": "2024-10-26T00:42:57.780Z",
+      "qunatity": 1
+    }
+  ]
+}

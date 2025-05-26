@@ -13,7 +13,7 @@ import { SellerVerification } from "@shared/schema";
  */
 export async function sendVerificationSubmissionEmail(
   verification: SellerVerification,
-  recipientEmail: string = "adam@sportofbusiness.com" // Default admin email
+  recipientEmail: string = "adam@sportofbusiness.com" // default admin email
 ): Promise<void> {
   // Format the address for display
   const formattedAddress = `${verification.address.line1}${verification.address.line2 ? ', ' + verification.address.line2 : ''}, ${verification.address.city}, ${verification.address.state} ${verification.address.postalCode}, ${verification.address.country}`;

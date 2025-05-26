@@ -1,0 +1,628 @@
+{
+  "item": {
+    "no": "21327-1",
+    "type": "SET"
+  },
+  "new_or_used": "N",
+  "currency_code": "USD",
+  "min_price": "178.0000",
+  "max_price": "540.7510",
+  "avg_price": "313.8432",
+  "qty_avg_price": "273.9765",
+  "unit_quantity": 102,
+  "total_quantity": 369,
+  "price_detail": [
+    {
+      "quantity": 71,
+      "unit_price": "324.4398",
+      "shipping_available": true,
+      "qunatity": 71
+    },
+    {
+      "quantity": 48,
+      "unit_price": "284.2205",
+      "shipping_available": true,
+      "qunatity": 48
+    },
+    {
+      "quantity": 45,
+      "unit_price": "178.0000",
+      "shipping_available": true,
+      "qunatity": 45
+    },
+    {
+      "quantity": 43,
+      "unit_price": "178.0000",
+      "shipping_available": true,
+      "qunatity": 43
+    },
+    {
+      "quantity": 14,
+      "unit_price": "178.0000",
+      "shipping_available": true,
+      "qunatity": 14
+    },
+    {
+      "quantity": 10,
+      "unit_price": "280.9922",
+      "shipping_available": true,
+      "qunatity": 10
+    },
+    {
+      "quantity": 7,
+      "unit_price": "309.0000",
+      "shipping_available": true,
+      "qunatity": 7
+    },
+    {
+      "quantity": 4,
+      "unit_price": "294.9461",
+      "shipping_available": true,
+      "qunatity": 4
+    },
+    {
+      "quantity": 4,
+      "unit_price": "196.6831",
+      "shipping_available": true,
+      "qunatity": 4
+    },
+    {
+      "quantity": 3,
+      "unit_price": "325.5227",
+      "shipping_available": true,
+      "qunatity": 3
+    },
+    {
+      "quantity": 3,
+      "unit_price": "268.1321",
+      "shipping_available": true,
+      "qunatity": 3
+    },
+    {
+      "quantity": 3,
+      "unit_price": "213.3948",
+      "shipping_available": true,
+      "qunatity": 3
+    },
+    {
+      "quantity": 3,
+      "unit_price": "224.0000",
+      "shipping_available": true,
+      "qunatity": 3
+    },
+    {
+      "quantity": 3,
+      "unit_price": "253.4405",
+      "shipping_available": true,
+      "qunatity": 3
+    },
+    {
+      "quantity": 3,
+      "unit_price": "399.9500",
+      "shipping_available": true,
+      "qunatity": 3
+    },
+    {
+      "quantity": 3,
+      "unit_price": "480.0000",
+      "shipping_available": true,
+      "qunatity": 3
+    },
+    {
+      "quantity": 2,
+      "unit_price": "499.8900",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "257.2884",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "263.7722",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "399.9900",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "195.3976",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "272.6294",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "319.0431",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "350.0000",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "323.3691",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "281.6411",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "346.0806",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "312.8312",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "388.3818",
+      "shipping_available": false,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "393.3922",
+      "shipping_available": false,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "306.3534",
+      "shipping_available": true,
+      "qunatity": 2
+    },
+    {
+      "quantity": 2,
+      "unit_price": "297.4130",
+      "shipping_available": false,
+      "qunatity": 2
+    },
+    {
+      "quantity": 1,
+      "unit_price": "450.0000",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "388.3948",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "270.2673",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "356.0156",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "259.8493",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "228.4765",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "324.4506",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "324.4506",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "356.8957",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "313.3159",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "314.3155",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "259.5605",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "358.5720",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "246.6761",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "291.9082",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "379.9900",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "400.0000",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "316.5850",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "350.0000",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "243.5536",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "257.0783",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "336.0302",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "315.4503",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "306.3534",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "322.5550",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "281.1905",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "349.9500",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "340.0000",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "339.2792",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "375.9791",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "280.3989",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "178.0000",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "475.0000",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "399.9500",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "222.8421",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "298.9484",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "270.3755",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "302.8206",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "354.9700",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "317.4935",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "284.1862",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "280.0000",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "432.6008",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "329.0668",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "350.0000",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "540.7510",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "290.2832",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "414.2153",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "339.9900",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "313.6248",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "179.9715",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "348.0940",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "289.8958",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "246.0231",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "231.9167",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "268.2125",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "256.8362",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "324.4506",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "365.0000",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "378.5149",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "329.1100",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "329.1100",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "278.5030",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "270.3647",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "324.9005",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "297.4130",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "355.9900",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "289.9759",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "519.8669",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "199.0000",
+      "shipping_available": true,
+      "qunatity": 1
+    }
+  ]
+}

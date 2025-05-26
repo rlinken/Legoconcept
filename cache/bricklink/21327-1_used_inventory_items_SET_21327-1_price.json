@@ -1,0 +1,94 @@
+{
+  "item": {
+    "no": "21327-1",
+    "type": "SET"
+  },
+  "new_or_used": "U",
+  "currency_code": "USD",
+  "min_price": "165.4916",
+  "max_price": "285.9800",
+  "avg_price": "227.2828",
+  "qty_avg_price": "227.2828",
+  "unit_quantity": 13,
+  "total_quantity": 13,
+  "price_detail": [
+    {
+      "quantity": 1,
+      "unit_price": "231.9167",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "186.5970",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "214.1374",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "251.2899",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "189.9900",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "265.9500",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "249.0000",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "215.2189",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "261.0966",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "285.9800",
+      "shipping_available": true,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "259.5605",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "165.4916",
+      "shipping_available": false,
+      "qunatity": 1
+    },
+    {
+      "quantity": 1,
+      "unit_price": "178.4478",
+      "shipping_available": false,
+      "qunatity": 1
+    }
+  ]
+}

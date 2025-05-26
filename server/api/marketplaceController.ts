@@ -63,7 +63,7 @@ export async function getOrCreateSellerAccount(req: Request, res: Response) {
     console.error('Error in seller account setup:', error);
     res.status(500).json({ 
       error: 'Failed to set up seller account',
-      details: error.message
+      details: error instanceof Error ? error.message : 'Unknown error occurred'
     });
   }
 }
@@ -105,7 +105,7 @@ export async function createSellerOnboardingLink(req: Request, res: Response) {
     console.error('Error creating onboarding link:', error);
     res.status(500).json({ 
       error: 'Failed to create onboarding link',
-      details: error.message
+      details: error instanceof Error ? error.message : 'Unknown error occurred'
     });
   }
 }

@@ -13,8 +13,9 @@ dotenv.config();
 // Get the credentials from environment variables
 const CONSUMER_KEY = process.env.BRICKLINK_CONSUMER_KEY;
 const CONSUMER_SECRET = process.env.BRICKLINK_CONSUMER_SECRET;
-const TOKEN_VALUE = process.env.BRICKLINK_TOKEN_VALUE;
-const TOKEN_SECRET = process.env.BRICKLINK_TOKEN_SECRET;
+// IMPORTANT: BrickLink requires swapping token value and secret for correct OAuth
+const TOKEN_VALUE = process.env.BRICKLINK_TOKEN_SECRET; // Using TOKEN_SECRET as value
+const TOKEN_SECRET = process.env.BRICKLINK_TOKEN_VALUE; // Using TOKEN_VALUE as secret
 
 // Print the first few characters of each credential (for debugging)
 console.log('CONSUMER_KEY starts with:', CONSUMER_KEY ? CONSUMER_KEY.substring(0, 4) + '...' : 'undefined');
@@ -44,9 +45,9 @@ function generateOAuthSignature(method, url, params, consumerSecret, tokenSecret
   
   console.log('Base string:', baseString);
   
-  // Step 3: Create signing key
-  const signingKey = `${encodeURIComponent(consumerSecret)}&${encodeURIComponent(tokenSecret)}`;
-  console.log('Signing key:', signingKey);
+  // Step 3: Create signing key - raw, without encoding
+  const signingKey = `${consumerSecret}&${tokenSecret}`;
+  console.log('Signing key (format only):', 'Using raw secrets without encoding');
   
   // Step 4: Calculate signature
   const signature = crypto

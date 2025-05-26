@@ -18,6 +18,7 @@ import * as rebrickableApi from './api/rebrickableApi';
 import * as brickEconomyApi from './api/brickEconomyApi';
 import * as integrationController from './api/integrationController';
 import * as marketplaceController from './api/marketplaceController';
+import * as marketApiController from './api/marketApiController';
 import adminRoutes from './routes/adminRoutes';
 import * as paymentController from './api/paymentController';
 import * as shareController from './api/shareController';
@@ -2095,6 +2096,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: "Internal server error" });
     }
   });
+
+  app.get("/api/market/:setNumber", marketApiController.getMarketData);
+  app.get("/api/market/:setNumber/price-guide", marketApiController.getPriceGuide);
+  app.get("/api/market/:setNumber/sales-history", marketApiController.getSalesHistory);
+  app.get("/api/market/:setNumber/details", marketApiController.getSetDetails);
+  app.get("/api/market/:setNumber/inventory", marketApiController.getCurrentInventory);
+  app.get("/api/market/:setNumber/price-history-chart", marketApiController.getPriceHistoryChart);
+  app.get("/api/market/:setNumber/recent-sales", marketApiController.getRecentSales);
+  app.get("/api/market/search", marketApiController.searchSets);
+  app.get("/api/market/minifigs/search", marketApiController.searchMinifigures);
+  app.get("/api/market/test-connection", marketApiController.testBrickLinkConnection);
 
   // Collection Sharing Routes
   // POST /api/shares/generate - Generate a share for a user's collection
