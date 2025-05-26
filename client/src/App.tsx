@@ -33,6 +33,7 @@ import HelpCenter from "@/pages/help";
 import InvestmentAnalytics from "@/pages/investment-analytics";
 import SharedCollection from "@/pages/shared-collection";
 import SearchPage from "@/pages/search";
+import ApiDiagnosticsPage from "@/pages/ApiDiagnosticsPage";
 
 import { Header } from "./components/layout/header";
 import { Sidebar } from "./components/layout/sidebar";
@@ -74,6 +75,7 @@ function ProtectedLayout() {
         <Route path="/admin" component={Admin} />
         <Route path="/admin/dashboard" component={AdminDashboard} />
         <Route path="/admin/verifications/:id" component={VerificationDetails} />
+        <Route path="/admin/api-diagnostics" component={ApiDiagnosticsPage} />
         <Route path="/profile" component={ProfilePage} />
         <Route path="/help" component={HelpCenter} />
         <Route path="/loading-demo">

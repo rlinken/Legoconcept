@@ -520,3 +520,23 @@ export async function updateSetPriceInDatabase(req: Request, res: Response) {
     });
   }
 }
+
+/**
+ * Get authentic pricing data with quality assessment
+ * @param req Request with set number
+ * @param res Response object
+ */
+export async function getAuthenticPriceData(req: Request, res: Response) {
+  try {
+    const setNumber = req.params.setNumber;
+    const data = await dataAccuracyService.getAuthenticPriceData(setNumber);
+    
+    res.json(data);
+  } catch (error) {
+    console.error(`Error getting authentic price data for set ${req.params.setNumber}:`, error);
+    res.status(500).json({
+      message: 'Error getting authentic price data',
+      error: error instanceof Error ? error.message : 'Unknown error'
+    });
+  }
+}
