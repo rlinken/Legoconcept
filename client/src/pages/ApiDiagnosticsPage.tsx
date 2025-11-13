@@ -52,7 +52,7 @@ export default function ApiDiagnosticsPage() {
 
   // Test individual APIs
   const testBrickEconomyMutation = useMutation({
-    mutationFn: () => apiRequest('/api/pricing/test-brick-economy'),
+    mutationFn: () => apiRequest('/api/pricing/brick-economy/test'),
     onSuccess: (data) => {
       setTestResults(prev => [
         ...prev.filter(r => r.endpoint !== 'Brick Economy'),
@@ -77,7 +77,7 @@ export default function ApiDiagnosticsPage() {
   });
 
   const testBrickLinkMutation = useMutation({
-    mutationFn: () => apiRequest('/api/pricing/test-bricklink'),
+    mutationFn: () => apiRequest('/api/pricing/bricklink/test'),
     onSuccess: (data) => {
       setTestResults(prev => [
         ...prev.filter(r => r.endpoint !== 'BrickLink'),
@@ -104,7 +104,7 @@ export default function ApiDiagnosticsPage() {
   // Test specific set pricing
   const [testSetNumber, setTestSetNumber] = useState('75192');
   const testSetPricingMutation = useMutation({
-    mutationFn: (setNumber: string) => apiRequest(`/api/pricing/sets/${setNumber}`),
+    mutationFn: (setNumber: string) => apiRequest(`/api/pricing/set/${setNumber}`),
     onSuccess: (data) => {
       setTestResults(prev => [
         ...prev.filter(r => r.endpoint !== `Set ${testSetNumber}`),
