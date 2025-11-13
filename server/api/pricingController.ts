@@ -123,13 +123,27 @@ export async function getApiStatus(req: Request, res: Response) {
     // Get comprehensive data source status
     const dataSourceStatus = await dataAccuracyService.getDataSourceStatus();
     
-    // BrickEconomy status
-    const brickEconomyStatus = await brickEconomyApi.testBrickEconomyConnection()
-      .catch(() => ({ success: false, message: 'Connection failed' }));
+    // BrickEconomy status - preserve actual error messages
+    let brickEconomyStatus;
+    try {
+      brickEconomyStatus = await brickEconomyApi.testBrickEconomyConnection();
+    } catch (error) {
+      brickEconomyStatus = {
+        success: false,
+        message: error instanceof Error ? error.message : 'Connection failed with unknown error'
+      };
+    }
     
-    // BrickLink status
-    const brickLinkStatus = await brickLinkApi.testBrickLinkConnection()
-      .catch(() => ({ connected: false, message: 'Connection failed' }));
+    // BrickLink status - preserve actual error messages
+    let brickLinkStatus;
+    try {
+      brickLinkStatus = await brickLinkApi.testBrickLinkConnection();
+    } catch (error) {
+      brickLinkStatus = {
+        connected: false,
+        message: error instanceof Error ? error.message : 'Connection failed with unknown error'
+      };
+    }
     
     // Return comprehensive status including data accuracy
     res.json({
