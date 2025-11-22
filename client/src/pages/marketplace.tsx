@@ -7,10 +7,29 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Search, Filter, Database, ChevronDown, ChevronUp, ShoppingBag, HelpCircle } from "lucide-react";
+import { Search, Filter, Database, ChevronDown, ChevronUp, ShoppingBag, HelpCircle, AlertTriangle } from "lucide-react";
 import { MarketListingWithDetails } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
+
+interface ApiStatus {
+  dataAccuracy: {
+    overall: 'excellent' | 'good' | 'poor' | 'critical';
+    qualityDescription: string;
+    recommendations: string[];
+  };
+  brickEconomy: {
+    connected: boolean;
+    message: string;
+  };
+  brickLink: {
+    connected: boolean;
+    message: string;
+  };
+}
 
 export default function Marketplace() {
   const { marketListings, isLoadingMarketplace } = useApp();
@@ -21,6 +40,12 @@ export default function Marketplace() {
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
   const [showMobileFilters, setShowMobileFilters] = useState(false);
   const [showDetailedDescriptionsOnly, setShowDetailedDescriptionsOnly] = useState(false);
+
+  // Fetch API status for transparency
+  const { data: apiStatus } = useQuery<ApiStatus>({
+    queryKey: ['/api/pricing/status'],
+    refetchInterval: 60000,
+  });
 
   // Get unique themes from listings
   const uniqueThemes = marketListings.length > 0
@@ -74,10 +99,34 @@ export default function Marketplace() {
             </div>
             <CardDescription className="flex items-center">
               <Database className="h-3 w-3 mr-2" />
-              Our platform integrates with BrickLink, Rebrickable, eBay, and Brickset to provide accurate price data
+              {apiStatus && apiStatus.brickLink.connected && apiStatus.brickEconomy.connected ? (
+                <span>Pricing data from BrickLink marketplace and Brick Economy</span>
+              ) : apiStatus && apiStatus.brickEconomy.connected ? (
+                <span>Pricing data from Brick Economy (BrickLink marketplace data unavailable)</span>
+              ) : (
+                <span>Limited pricing data available - some sources offline</span>
+              )}
             </CardDescription>
           </CardHeader>
         </Card>
+
+        {/* Data Quality Warning */}
+        {apiStatus && !apiStatus.brickLink.connected && (
+          <Alert className="mb-6 border-amber-500 bg-amber-50" data-testid="alert-marketplace-data-quality">
+            <AlertTriangle className="h-5 w-5 text-amber-600" />
+            <AlertTitle className="text-amber-900 font-semibold">Marketplace Data Limitations</AlertTitle>
+            <AlertDescription className="text-amber-800">
+              <p className="mb-2">
+                BrickLink marketplace data is currently unavailable. Seller asking prices may not reflect current market values. We recommend verifying prices on BrickLink before purchasing.
+              </p>
+              <p className="text-sm">
+                <Link href="/admin/api-diagnostics">
+                  <span className="underline cursor-pointer font-medium">View API diagnostics</span>
+                </Link>
+              </p>
+            </AlertDescription>
+          </Alert>
+        )}
         
         {/* Main content tabs: Browse & Help Center */}
         <Tabs defaultValue="browse" className="mb-6">
