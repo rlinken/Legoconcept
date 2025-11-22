@@ -11,7 +11,25 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Boxes, Plus, TrendingUp, DollarSign } from "lucide-react";
+import { Boxes, Plus, TrendingUp, DollarSign, AlertTriangle, Info } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { useQuery } from "@tanstack/react-query";
+
+interface ApiStatus {
+  dataAccuracy: {
+    overall: 'excellent' | 'good' | 'poor' | 'critical';
+    qualityDescription: string;
+    recommendations: string[];
+  };
+  brickEconomy: {
+    connected: boolean;
+    message: string;
+  };
+  brickLink: {
+    connected: boolean;
+    message: string;
+  };
+}
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -23,6 +41,12 @@ export default function Dashboard() {
     isLoadingMarketplace,
     hasCollection
   } = useApp();
+
+  // Fetch API status to show data quality banner
+  const { data: apiStatus } = useQuery<ApiStatus>({
+    queryKey: ['/api/pricing/status'],
+    refetchInterval: 60000, // Refresh every minute
+  });
 
   return (
     <div className="container mx-auto">
@@ -97,6 +121,42 @@ export default function Dashboard() {
             </div>
           </CardContent>
         </Card>
+      )}
+
+      {/* Data Quality Banner */}
+      {apiStatus && !apiStatus.brickLink.connected && (
+        <Alert className="mb-6 border-amber-500 bg-amber-50" data-testid="alert-data-quality">
+          <AlertTriangle className="h-5 w-5 text-amber-600" />
+          <AlertTitle className="text-amber-900 font-semibold">Limited Pricing Data Available</AlertTitle>
+          <AlertDescription className="text-amber-800">
+            <p className="mb-2">
+              BrickLink marketplace data is currently unavailable. Prices are sourced from Brick Economy and may not reflect real-time marketplace buy/sell values.
+            </p>
+            <p className="text-sm">
+              Investment metrics and price history are limited until BrickLink connectivity is restored. 
+              <Link href="/admin/api-diagnostics">
+                <span className="ml-1 underline cursor-pointer font-medium">View API diagnostics</span>
+              </Link>
+            </p>
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {apiStatus && apiStatus.dataAccuracy.overall === 'critical' && apiStatus.brickLink.connected === false && apiStatus.brickEconomy.connected === false && (
+        <Alert className="mb-6 border-red-500 bg-red-50" data-testid="alert-data-critical">
+          <AlertTriangle className="h-5 w-5 text-red-600" />
+          <AlertTitle className="text-red-900 font-semibold">No External Pricing Data Available</AlertTitle>
+          <AlertDescription className="text-red-800">
+            <p className="mb-2">
+              All external pricing sources are currently offline. Displayed values are estimates only and should not be used for investment decisions.
+            </p>
+            <p className="text-sm">
+              <Link href="/admin/api-diagnostics">
+                <span className="underline cursor-pointer font-medium">Check API status and diagnostics</span>
+              </Link>
+            </p>
+          </AlertDescription>
+        </Alert>
       )}
       
       {/* Portfolio Overview */}

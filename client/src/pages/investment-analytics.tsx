@@ -223,12 +223,13 @@ export default function InvestmentAnalytics() {
         recommendedAction = "buy"; // Good investment opportunity
       }
       
-      // Confidence score (0-100)
+      // Confidence score (0-100) - based on deterministic factors only
+      // Note: Without BrickLink historical data, these are estimates
       const confidence = Math.round(
         (isRetired ? 30 : 15) + // Retired sets have more predictable trajectories
         (age > 3 ? 25 : 10) +   // Older sets have more data points
         (pieceCount > 500 ? 20 : 10) + // Complex sets have more stable markets
-        (Math.random() * 20)     // Random component for variety
+        (theme.includes("star wars") || theme.includes("harry potter") ? 15 : 10) // Popular themes more predictable
       );
       
       return {

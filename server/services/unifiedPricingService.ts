@@ -123,6 +123,7 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
       const finalRetailPrice = (setRetailPrice > 0) ? setRetailPrice : (brickEconomyData.retailPrice || 0);
       
       // Log the full transformed object
+      // Note: Brick Economy alone provides medium confidence since BrickLink is the primary marketplace source
       const result = {
         currentValue: brickEconomyData.currentValue,
         retailPrice: finalRetailPrice,
@@ -130,7 +131,7 @@ export async function getUnifiedPriceData(setNumber: string): Promise<PriceData>
         maxMarketPrice: brickEconomyData.maxMarketPrice || undefined,
         lastUpdated: brickEconomyData.lastUpdated || new Date().toISOString(),
         source: 'brick-economy',
-        confidence: DataConfidence.HIGH,
+        confidence: DataConfidence.MEDIUM, // Medium confidence - missing primary BrickLink marketplace data
         changePercent30Days: brickEconomyData.valueChangePercent30Days || undefined,
         changePercent90Days: brickEconomyData.valueChangePercent90Days || undefined,
         salesVelocity: brickEconomyData.salesVelocity || undefined

@@ -188,14 +188,11 @@ function estimateCurrentValue(numParts: number, releaseYear: number, isRetired: 
   const conditionFactor = condition ? 
     calculateConditionFactor(condition, conditionDetails) : 1.0;
   
-  // Random market variation factor (smaller range for more consistency)
-  const randomFactor = 0.95 + (Math.random() * 0.1); // 0.95 to 1.05
-  
   // Scale down the final result by about 30% to match real-world market values
   // This corrects for the previous over-estimation
   const marketCorrectionFactor = 0.7;
   
-  return Math.round(retailPrice * ageFactor * retiredFactor * sizeFactor * conditionFactor * randomFactor * marketCorrectionFactor);
+  return Math.round(retailPrice * ageFactor * retiredFactor * sizeFactor * conditionFactor * marketCorrectionFactor);
 }
 
 // Refresh collection functions
